@@ -5,7 +5,11 @@
 #define ATOM_MOTOR_ENABLED 1
 #endif
 #ifndef ATOM_MOTOR_HARDWARE_CONFIRMED
+#if defined(ARDUINO_XIAO_ESP32S3)
+#define ATOM_MOTOR_HARDWARE_CONFIRMED 0 // Replacement wiring/electrical levels not yet checked.
+#else
 #define ATOM_MOTOR_HARDWARE_CONFIRMED 1 // User STS3215; successful mode/feedback query, 2026-10-03.
+#endif
 #endif
 #ifndef ATOM_MOTOR_ID
 #define ATOM_MOTOR_ID 1       // Confirmed PING. Never broadcast.

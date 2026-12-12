@@ -1,0 +1,218 @@
+{
+  "units": "mm",
+  "parameters": {
+    "grip_width_mm": 22,
+    "shaft_projection_mm": 26,
+    "tip_diameter_mm": 8,
+    "guide_radial_gap_mm": 0.2,
+    "spacer_mm": 0,
+    "switch_axis_height_mm": 17.25,
+    "detent_adjust_mm": 0
+  },
+  "cam_samples": 801,
+  "trigger": {
+    "depth": 4.23,
+    "upper": 9.751518440112253,
+    "lower": 9.899899997499876,
+    "cap": 11.751518440112253,
+    "op_margin": 0.0015184401122532165,
+    "free_gap": 0.0,
+    "main_length": 23.77,
+    "lower_length": 5.300100002500124
+  },
+  "detent_peak": {
+    "depth": 4.25,
+    "upper": 9.758185106778921,
+    "lower": 9.9,
+    "cap": 11.758185106778921,
+    "op_margin": 0.008185106778920925,
+    "free_gap": 0.0,
+    "main_length": 23.75,
+    "lower_length": 5.3
+  },
+  "states": {
+    "released": {
+      "depth": 0.0,
+      "upper": 8.9,
+      "lower": 9.1,
+      "cap": 11.35,
+      "op_margin": -0.40000000000000036,
+      "free_gap": 0.4499999999999993,
+      "main_length": 28.0,
+      "lower_length": 6.1000000000000005,
+      "checked_pairs": 37,
+      "step_solids": 23
+    },
+    "trip": {
+      "depth": 4.23,
+      "upper": 9.751518440112253,
+      "lower": 9.899899997499876,
+      "cap": 11.751518440112253,
+      "op_margin": 0.0015184401122532165,
+      "free_gap": 0.0,
+      "main_length": 23.77,
+      "lower_length": 5.300100002500124,
+      "checked_pairs": 37,
+      "step_solids": 23
+    },
+    "end": {
+      "depth": 8.0,
+      "upper": 9.9,
+      "lower": 9.25,
+      "cap": 11.9,
+      "op_margin": 0.15000000000000036,
+      "free_gap": 0.0,
+      "main_length": 20.0,
+      "lower_length": 5.95,
+      "checked_pairs": 36,
+      "step_solids": 23
+    }
+  },
+  "limits": "Nominal rigid geometry only. No friction, tolerances, contact forces or switch internals.",
+  "stl": {
+    "02_camshaft": {
+      "triangles": 7896,
+      "vertices": 3950,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        71.0,
+        15.8,
+        15.79688
+      ],
+      "mesh_volume_mm3": 7145.501109902333,
+      "volume_relative_error": 0.00040089214404305355,
+      "sha256": "b9ef11bbc5a8664d3a0e39c2555272df0b9032af1c8eaaee367dd5d68ec7cfb1",
+      "bytes": 394884
+    },
+    "03_stop_sleeve": {
+      "triangles": 1264,
+      "vertices": 632,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        18.0,
+        11.997620000000001,
+        12.0
+      ],
+      "mesh_volume_mm3": 1075.588801342157,
+      "volume_relative_error": 0.00026353691931487523,
+      "sha256": "c2495861f01911e49d5c208231eb9402d6285d1a6b166a45261d0c1fb0eaef5f",
+      "bytes": 63284
+    },
+    "10_housing": {
+      "triangles": 9430,
+      "vertices": 4699,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        102.0,
+        29.0,
+        46.0
+      ],
+      "mesh_volume_mm3": 32809.52197703466,
+      "volume_relative_error": 0.00010575198669017035,
+      "sha256": "2c21e9345b6f68f4bb7ab824f5e9d27eb3426c5520025088d220f84968e5a1dd",
+      "bytes": 471584
+    },
+    "11_spring_seat": {
+      "triangles": 2104,
+      "vertices": 1052,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        48.0,
+        15.6,
+        15.6
+      ],
+      "mesh_volume_mm3": 6288.139871935127,
+      "volume_relative_error": 0.00024133837218658603,
+      "sha256": "335bf1299bf0b3fc40b559011d06aba5c885f246b53874536c0c96309603cd78",
+      "bytes": 105284
+    },
+    "tip_5": {
+      "triangles": 14532,
+      "vertices": 7268,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        13.0,
+        11.997620000000001,
+        12.0
+      ],
+      "mesh_volume_mm3": 685.5112901355934,
+      "volume_relative_error": 0.0002667938749092386,
+      "sha256": "cab8f47b7d192b33a1bc516e79f409b8e4ebe558539818551c63022f50a1c06b",
+      "bytes": 726684
+    },
+    "tip_8": {
+      "triangles": 14532,
+      "vertices": 7268,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        13.0,
+        11.997620000000001,
+        12.0
+      ],
+      "mesh_volume_mm3": 928.8515417113126,
+      "volume_relative_error": 0.0002676018775734285,
+      "sha256": "7a389391097747f36cb241383950c0391d30defa9f398fcc581b2c2f8c490a32",
+      "bytes": 726684
+    },
+    "tip_12": {
+      "triangles": 13900,
+      "vertices": 6952,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        13.0,
+        11.997620000000001,
+        12.0
+      ],
+      "mesh_volume_mm3": 1429.1880369280043,
+      "volume_relative_error": 0.0002676171929817982,
+      "sha256": "8b415913993a7391132f55633f0d958ba7bd03ebc56cd7105b6831f66b6123b6",
+      "bytes": 695084
+    },
+    "shim_2": {
+      "triangles": 1264,
+      "vertices": 632,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        2.0,
+        14.997039999999998,
+        15.0
+      ],
+      "mesh_volume_mm3": 304.088842536133,
+      "volume_relative_error": 0.00026353173479529986,
+      "sha256": "c648b9c7e174c673b4aa48020771f161eb8906051f340c970d64d6d8c8f2f727",
+      "bytes": 63284
+    },
+    "shim_4": {
+      "triangles": 1264,
+      "vertices": 632,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        4.0,
+        14.997039999999998,
+        15.0
+      ],
+      "mesh_volume_mm3": 608.177685072266,
+      "volume_relative_error": 0.00026353173479529986,
+      "sha256": "2de697c551f1cded637a8a319843299ebbac26a03cff9b5191f6f865498d6f90",
+      "bytes": 63284
+    }
+  }
+}

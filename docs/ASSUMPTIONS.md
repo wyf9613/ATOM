@@ -1,5 +1,21 @@
 # Assumptions and Open Questions
 
+## 2026-12-12 — V2 按压笔越峰与开关公差
+
+[V2](../source_cad/button_tool/v2/README.md) 的开关动作点与下球峰顶仅为名义几何。需验证球孔配合、径向游隙、开关动作及超程、两个弹簧的实际刚度和压并余量、不同姿态下的回位、峰后力降、磨损与动态停止峰值。实际下部凸台、线束及夹爪净空待测。
+
+## 2026-12-12 — 通用按压笔试配
+
+[V1 通用样机](../source_cad/button_tool/v1/README.md) 尚无实物样本。握柄配合、弹簧规格与压并余量、锥面随动、触点低压可靠性、工具复位和停止峰值待测。目标仪器及按钮尺寸未知。模拟台架的手动状态开关仅验证采集流程，真实设备的运行识别、重试许可和时限仍待确认。
+
+## 2026-12-03 — 仪器启动按钮工具待测项
+
+目标仪器和按钮仍待确认。需测量有效按压面积、凹入深度、法向、按下/释放的力–位移曲线、夹爪握持尺寸和工位线缆空间，并确认仪器允许载荷及按压时序。独立的就绪、运行、报警反馈和最迟启动窗口需要验证后才能启用自动重试。详见 [V0 设计及测量表](mechanical/BUTTON_PRESS_TOOL_DESIGN.md)。
+
+## 2026-10-23 — Supplementary battery funding form and quotation gap
+
+The [battery funding discussion form](research/BATTERY_FUNDING_JUSTIFICATION_20261023.md) supplements, rather than revises, Rev06. Its proposed AUD1,399 discussion ceiling uses an observed AUD1,299 BLUETTI product-page reference plus AUD100 allowance; public promotional displays differed and subsequent retrieval was intermittent. The historical AUD999 station / AUD1,099 request is not reconfirmed. Obtain a university quotation before changing the accepted budget; the higher ceiling is not user-approved funding. Current modular example uses Amptron battery AUD999, charger add-on AUD279, Enerdrive manufacturer price AUD1,731 and project allowance AUD500, totalling AUD3,509; this is not the cheapest-build claim or a like-for-like capacity comparison. Manufacturer intended-use confirmation, school electrical review, measured AC demand/runtime and adequate installation allowance remain open; no order, supplier contact or physical test was made for this form.
+
 ## 2026-10-21 — Laser-cut cuvette-rack prototype unresolved inputs
 
 The user confirms nominal 3 mm MDF and separate five-hole small/large racks. Measured thickness/variation, actual vessel shape/max diameter/cap envelope, same-machine kerf and friction retention remain open. The v1 nominal 0.15 mm full kerf, 0.05 mm interference and 0.60 mm diametral vessel clearance have zero physical test samples. Also verify 3 mm panel deflection/retention and tipping under real loads; gripper approach clearance; tag-ID inventory, MDF engraving contrast, view angles and measured tag-to-slot/TCP transforms; TCS internal format/template/layers/material acceptance. Existing four-slot runtime scenes have not been migrated. See [prototype and validation plan](mechanical/CUVETTE_RACK_LASER_V1.md).
@@ -172,3 +188,7 @@ The user wants all printed structural parts and subsequently corrected PLA to pr
 ## 2026-10-21 — Teaching handle v1 prototype inputs
 
 Handle STL exported for printing; backplate revision deferred. The 16 mm ring uses provisional robot-side pilot OD31.45 x 2 mm, tool-side recess OD31.8 x 2.4 mm, four OD6.8 holes on PCD50 and a locating-pin clearance channel OD6.4. Delivered flange fit, printed tolerances, pin usage/length, M6 screw length/washer/head access and real wrist/cable/hand clearance remain unverified. PETG grade/process, printed strength, creep and actual load envelope are unknown; no load rating. The optional 7 mm fit coupon checks geometry only and cannot stand in for the 16 mm load-bearing ring. [Print guide](mechanical/TEACHING_HANDLE_V1_PRINT_GUIDE.md).
+
+## 2026-10-23 — XIAO replacement inputs awaiting physical checks
+
+User confirms standard XIAO ESP32-S3, headers pointing to its back and reuse of the existing mount. Exact PCB revision, solder/header/plug envelopes, original failure mechanism, supply voltages/currents and interface TX voltage remain unmeasured. Official board STEP dimensions and the old carrier CAD hole pattern are nominal source geometry, not new physical measurements. Carrier uses existing 8 mm spacers, M3 fasteners/clearances and prototype PETG clips; real spacer threads, as-printed holes, clip fit/retention, cable bend clearance and full assembly envelope require checking. The inherited sensor address 0x14, servo ID1/1 Mbit/s and old motion limits must be rechecked on replacement wiring. [Details](gripper/XIAO_ESP32S3_MIGRATION.md).

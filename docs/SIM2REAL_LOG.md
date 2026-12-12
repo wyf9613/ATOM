@@ -136,3 +136,7 @@ but no new force/holding data collected; force requests remain blocked.
 ## 2026-10-21 — Proposed handle prototype offset; not installed or simulated
 
 A separate teaching-handle print prototype introduces a nominal 16 mm axial ring between the current backplate and robot flange. No hardware installation or robot-description/control configuration change is asserted. Before eventual hardware use, measure and update the full tool transform/TCP, assembled payload and eccentric CoM; the current simulated tool does not include this candidate handle. Confirm the physical wrist/connector envelope and motion/hand clearance independently. [Prototype print guide](mechanical/TEACHING_HANDLE_V1_PRINT_GUIDE.md).
+
+## 2026-10-23 — XIAO electronics carrier prepared, not physically installed
+
+Replacement MCU firmware cross-compilation and native mocked motion checks do not establish native-USB reconnect behaviour, new sensor noise, real UART timing, stopping latency or actual replacement-board function. Carrier STEP/STL checks use Seeed's nominal board geometry, assumed header/USB envelopes and the old bracket CAD. The carrier adds an outward electronics envelope but is not added to the current URDF or treated as measured mass/inertia. Verify installed geometry, cables and whole-system clearance before eventual physical robot operation; keep detailed PCB CAD as mechanical reference rather than exporting a monolithic robot model. [Migration](gripper/XIAO_ESP32S3_MIGRATION.md).

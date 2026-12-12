@@ -1,0 +1,21 @@
+{
+  "date": "2026-10-23",
+  "units": "mm; import at 100%",
+  "layout": "Two separate unchanged STL objects; arrange in slicer for the actual printer",
+  "files": [
+    {
+      "file": "xiao_esp32s3_carrier_v1_mm.stl",
+      "source": "source_cad/print_pack/2026-10-23_xiao/xiao_esp32s3_carrier_v1_mm.stl",
+      "sha256": "be0eb473a6f8d9144be8988866d6d4908f27ff430a51b58deccc88ed2d374dbe",
+      "bytes": 220684,
+      "quantity": 1
+    },
+    {
+      "file": "radial_teaching_handle_v1_mm.stl",
+      "source": "source_cad/print_pack/2026-10-21_handle/radial_teaching_handle_v1_mm.stl",
+      "sha256": "faedf33302802f36554bcef8633163ccb8fc7f0f247a21c7fb1a5dd98982d114",
+      "bytes": 9118784,
+      "quantity": 1
+    }
+  ]
+}

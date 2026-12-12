@@ -135,3 +135,11 @@ vendor commit. Four offline geometry/semantics tests passed: six complete visual
 vertex envelopes, prefixed/unprefixed tree and semantic references, narrow arm/tool
 collision exclusions and CAD mounting values. No ROS/urdfdom/MoveIt/FCL runtime
 or physical acceptance claimed. Details in GRIPPER_MOUNT_V2_INTEGRATION.md.
+
+## 2026-10-23 — XIAO ESP32-S3 migration, offline checks
+
+User reports the previous MCU failed and confirms a standard XIAO ESP32-S3 with back-facing headers and the existing mounting location. Arduino ESP32 core 3.3.1 cross-compilation passed for XIAO native hardware USB CDC (OPI PSRAM) and classic ESP32, with MLX90393 2.0.5, BusIO 1.17.4, Unified Sensor 1.1.15 and pinned FTServo 2.0.0. XIAO maps I2C to GPIO5/6 and UART2 RX/TX to GPIO1/2, keeping UART0 boot output away from the servo link. XIAO defaults to hardware-confirmed=false; classic configuration unchanged.
+
+Three existing native C++ regressions passed (policy, motor state machine, continuous position/stop/resume). A further mock check rejected ARM and all tested motion requests with an unconfirmed replacement despite a valid mock sensor. Profile checks accepted classic/XIAO-with-CDC and rejected XIAO-without-CDC/unknown-S3 configurations. Each records a single successful offline execution; physical sample count is zero. No firmware upload, serial connection or real servo commands were performed. [Machine-readable results](../data/gripper/xiao_esp32s3_20261023/validation.json).
+
+Carrier and fit-coupon CAD passed single-solid STEP roundtrip and watertight, consistently wound, single-component STL checks. Official board STEP, assumed header/USB envelopes and old bracket showed no nominal overlap; all four lips intersect the PCB after a synthetic 1 mm outward lift. This checks geometric capture only, not clip force, print fit or compliance. Physical board revision, solder, cable bend space, new-board measurements and print retention remain pending. [Migration and print files](XIAO_ESP32S3_MIGRATION.md).

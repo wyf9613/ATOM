@@ -1,0 +1,79 @@
+{
+  "date": "2026-10-23",
+  "scope": "Offline Arduino cross-compilation and native mocks; no upload, serial access or physical movement",
+  "platform": "Arduino esp32:esp32 3.3.1 on macOS",
+  "libraries": {
+    "Adafruit MLX90393": "2.0.5",
+    "Adafruit BusIO": "1.17.4",
+    "Adafruit Unified Sensor": "1.1.15",
+    "FTServo": "2.0.0 / 64922cda46e56b21b8c1d9e830d936a1941645ae"
+  },
+  "compile": [
+    {
+      "board": "xiao",
+      "fqbn": "esp32:esp32:XIAO_ESP32S3:USBMode=hwcdc,CDCOnBoot=default,PSRAM=opi",
+      "passed": true,
+      "flash_bytes": 381711,
+      "global_ram_bytes": 22660,
+      "log": "tmp/xiao_esp32s3_20261023/compile_xiao.log"
+    },
+    {
+      "board": "classic",
+      "fqbn": "esp32:esp32:esp32",
+      "passed": true,
+      "flash_bytes": 366591,
+      "global_ram_bytes": 22600,
+      "log": "tmp/xiao_esp32s3_20261023/compile_classic.log"
+    }
+  ],
+  "native_checks": {
+    "motor_policy": "passed",
+    "motor_control": "passed",
+    "continuous_position": "passed",
+    "unconfirmed_replacement_rejects_arm_and_motion": "passed"
+  },
+  "profile_checks": [
+    {
+      "case": "classic",
+      "expected_compile_success": true,
+      "passed": true
+    },
+    {
+      "case": "xiao_usb",
+      "expected_compile_success": true,
+      "passed": true
+    },
+    {
+      "case": "xiao_no_usb",
+      "expected_compile_success": false,
+      "passed": true
+    },
+    {
+      "case": "other_s3",
+      "expected_compile_success": false,
+      "passed": true
+    }
+  ],
+  "final_xiao_wiring_gpio": {
+    "sda": 5,
+    "scl": 6,
+    "servo_rx": 1,
+    "servo_tx": 2
+  },
+  "new_board_hardware_confirmed_default": false,
+  "source_sha256": {
+    "firmware/atom_gripper_esp32/atom_gripper_esp32.ino": "d3a8c2a068f8a730de1edeaac7ee95d25a694a52ed6213637a1090b20453b1f6",
+    "firmware/atom_gripper_esp32/board_config.h": "12be64c5cda75b845f4d7750565144fb18ba0246932295d9aba17d1e2ea80c4a",
+    "firmware/atom_gripper_esp32/motor_config.h": "952eee61bdad951495badf05d3ccdc8ee591ba70f7fdad830829ff696bbe6d0a",
+    "firmware/atom_gripper_esp32/motor_control.h": "3ca87973157717c8614c6b25f17b61401649a5174e3f59090fece9142a951d39",
+    "firmware/atom_gripper_esp32/motor_policy.h": "27bad5211e2e194590370920822071bd4dfa7c5d4220ea0e9b68dfae7f7819a0",
+    "source_cad/xiao_esp32s3_bracket/v1/build_bracket.py": "68e621a6f8bdfa2fe103c012e5ea38bc959fb53b9e956cb00000de03b306b346"
+  },
+  "cad_report": "source_cad/xiao_esp32s3_bracket/v1/parameters_and_checks.json",
+  "physical_sample_count": 0,
+  "limitations": [
+    "Compile size is tool output, not runtime performance.",
+    "Mock checks do not exercise physical GPIO, timing, power, watchdog stopping latency or USB reconnect.",
+    "Print/retention fit and full robot clearance require physical checks."
+  ]
+}

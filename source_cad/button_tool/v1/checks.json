@@ -1,0 +1,159 @@
+{
+  "parameters": {
+    "grip_width_mm": 22,
+    "shaft_projection_mm": 26,
+    "tip_diameters_mm": [
+      5,
+      8,
+      12
+    ],
+    "tip_diameter_mm": 8,
+    "spacer_mm": 0,
+    "guide_radial_gap_mm": 0.3,
+    "switch_hole_height_mm": 14.45
+  },
+  "units": "mm",
+  "stl": {
+    "body": {
+      "triangles": 5488,
+      "vertices": 2730,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        84.0,
+        29.0,
+        31.0
+      ],
+      "mesh_volume_mm3": 26114.650309231714,
+      "volume_relative_error": 0.00014422345078423111,
+      "sha256": "76a0e4a0e3657ee9a6924bf3b24455fa2a9b41a5321c7b393cf7c9d93a841e69",
+      "bytes": 274484
+    },
+    "piston": {
+      "triangles": 3630,
+      "vertices": 1817,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        53.0,
+        15.79688,
+        15.8
+      ],
+      "mesh_volume_mm3": 3782.6023704158856,
+      "volume_relative_error": 0.0004049471634169156,
+      "sha256": "e0c22d28eb05a42c370599100737d91e6fde17f7d11f3de7c372e1ab05739ac5",
+      "bytes": 181584
+    },
+    "rear_plug": {
+      "triangles": 2104,
+      "vertices": 1052,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        48.0,
+        15.6,
+        15.6
+      ],
+      "mesh_volume_mm3": 6288.139871935127,
+      "volume_relative_error": 0.00024133837218658603,
+      "sha256": "b44d32084044080a2258f3907acb15571b3f895aee5d7b30d12682493b7c76ed",
+      "bytes": 105284
+    },
+    "tip_5": {
+      "triangles": 14532,
+      "vertices": 7268,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        13.0,
+        7.998419999999999,
+        8.0
+      ],
+      "mesh_volume_mm3": 371.43481629135766,
+      "volume_relative_error": 0.00026955068947596197,
+      "sha256": "306235fa86921d9007826e6acb47115d8831508bdb0a416543cc9830e659f907",
+      "bytes": 726684
+    },
+    "tip_8": {
+      "triangles": 13900,
+      "vertices": 6952,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        13.0,
+        7.998419999999999,
+        8.0
+      ],
+      "mesh_volume_mm3": 614.7750680789148,
+      "volume_relative_error": 0.0002696799352772544,
+      "sha256": "94b9d5ae36c2a6e107226be7e9e66992512677e08fc6ee90dc69e59b9947d976",
+      "bytes": 695084
+    },
+    "tip_12": {
+      "triangles": 14532,
+      "vertices": 7268,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        13.0,
+        11.997620000000001,
+        12.0
+      ],
+      "mesh_volume_mm3": 1115.1115653256584,
+      "volume_relative_error": 0.00026876534707958926,
+      "sha256": "e20a3b048912d954ab3e97e32735936faad1e893a17676de6a7b2253b5cbc138",
+      "bytes": 726684
+    },
+    "shim_2": {
+      "triangles": 1264,
+      "vertices": 632,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        2.0,
+        14.997039999999998,
+        15.0
+      ],
+      "mesh_volume_mm3": 304.088842536133,
+      "volume_relative_error": 0.00026353173479529986,
+      "sha256": "c648b9c7e174c673b4aa48020771f161eb8906051f340c970d64d6d8c8f2f727",
+      "bytes": 63284
+    },
+    "shim_4": {
+      "triangles": 1264,
+      "vertices": 632,
+      "connected_components": 1,
+      "closed_two_manifold": true,
+      "consistent_winding": true,
+      "dimensions_xyz_mm": [
+        4.0,
+        14.997039999999998,
+        15.0
+      ],
+      "mesh_volume_mm3": 608.177685072266,
+      "volume_relative_error": 0.00026353173479529986,
+      "sha256": "2de697c551f1cded637a8a319843299ebbac26a03cff9b5191f6f865498d6f90",
+      "bytes": 63284
+    }
+  },
+  "rigid_samples_mm": [
+    0,
+    2,
+    4,
+    6,
+    8
+  ],
+  "spring_installed_mm": 28,
+  "spring_at_8_mm": 20,
+  "pilot_gap_at_8_mm": 1,
+  "tip_x_mm": -39,
+  "length_mm": 123,
+  "scope": "Nominal rigid fit only. Switch travel, loads and real fit untested."
+}

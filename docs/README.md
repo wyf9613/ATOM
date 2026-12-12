@@ -46,6 +46,14 @@ docs/
 
 ## 专题资料索引
 
+### 采购与移动供电
+
+- [电池经费讨论申请表（2026-10-23）](research/BATTERY_FUNDING_JUSTIFICATION_20261023.md)：说明移动供电必要性、成品与分体成本、功率/容量选型及讨论审批栏；[可编辑 Word](../output/docx/ATOM_Battery_Funding_Justification_2026-10-23.docx)、[PDF](../output/pdf/ATOM_Battery_Funding_Justification_2026-10-23.pdf)。独立补充 Rev06，报价和资助尚待确认。
+- [Rev06 BOM 依据](research/BOM_PRICED_20261019.md)与[电源适配审查](research/BATTERY_COMPATIBILITY_AUDIT_20261019.md)：历史预算与未完成验证。
+
+### 机械补充资料
+
+- [仪器启动按钮工具](mechanical/BUTTON_PRESS_TOOL_DESIGN.md) · [V2 双钢球触发机构与装配](../source_cad/button_tool/v2/README.md)、[剖切 STEP](../source_cad/button_tool/v2/trigger_cutaway.step)、[台架接线与采集](../tools/button_bench/README.md)。
 - [五孔 MDF 比色皿架：激光切割初稿、尺寸、装配及试切](mechanical/CUVETTE_RACK_LASER_V1.md)
 
 ### 夹爪：优先阅读现有接口和接入计划
@@ -115,3 +123,5 @@ docs/
 - 移动文件须同步 Markdown、仓库内文本路径和 LaTeX 引用。文件名保持稳定，便于全文检索与 Obsidian 名称链接。
 
 新增 main 资料：[新法兰与夹爪模型集成](mechanical/GRIPPER_MOUNT_V2_INTEGRATION.md)，记录 CAD 坐标恢复、模块化 URDF/SRDF、碰撞覆盖及实机接入边界。
+
+夹爪换板：[XIAO ESP32-S3 接线、固件和打印托架](gripper/XIAO_ESP32S3_MIGRATION.md)（2026-10-23，编译/数字几何验证；新板与打印件未实物验收）。

@@ -182,3 +182,7 @@ After Arduino IDE firmware upload and gateway startup recovery, user explicitly 
 
 
 2026-10-07 本地同步补充：此前工作区的 source_cad/backplate、camera_bracket、esp32_bracket 和 print_pack 已恢复。上文“source STEP files absent locally”描述原提交环境；文件现已存在不代表已完成源模型复核、打印装配或物理验证。
+
+## 2026-10-23 — Original MCU board failed; replacement not commissioned
+
+User reports the original ESP32 is broken; root cause is unknown. The XIAO ESP32-S3 firmware profile cross-compiles, but no replacement board has been flashed or queried by the agent. New-board motion confirmation remains off. Check supplies, UART voltage level, soldering and sensor/servo feedback before enabling motion; the old board's acceptance does not transfer automatically. The new carrier is a first-fit print prototype. [Migration and outstanding checks](gripper/XIAO_ESP32S3_MIGRATION.md).

@@ -49,6 +49,10 @@ void initialiseSensor() {
 
 void setup() {
   Serial.begin(115200);
+  // Do not wait for a USB host: sampling/watchdogs must run independently.
+  Serial.printf("# board=%s SDA=%d SCL=%d servo_RX=%d servo_TX=%d\n",
+                ATOM_BOARD_NAME, ATOM_SDA_PIN, ATOM_SCL_PIN,
+                ATOM_SERVO_RX_PIN, ATOM_SERVO_TX_PIN);
   // VIN is a physical power rail, not a GPIO; firmware cannot enable/test it.
   motor.begin();
   Wire.begin(ATOM_SDA_PIN, ATOM_SCL_PIN);

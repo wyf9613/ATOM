@@ -1,0 +1,103 @@
+{
+  "date": "2026-10-23",
+  "parameters": {
+    "units": "mm",
+    "board_nominal_length_width": [
+      21.0,
+      17.8
+    ],
+    "board_pcb_thickness_from_vendor_step": 1.25,
+    "carrier_length_width_thickness": [
+      56.0,
+      36.0,
+      3.0
+    ],
+    "mount_hole_pitch": [
+      46.5,
+      23.5
+    ],
+    "mount_hole_diameter": 3.4,
+    "existing_standoff_length": 8.0,
+    "board_underside_z": 12.0,
+    "header_row_centres_y": [
+      -7.62,
+      7.62
+    ],
+    "header_clearance_slot_length_width": [
+      18.4,
+      5.5
+    ],
+    "clip_inner_wall_x_abs": 10.8,
+    "clip_outer_wall_x_abs": 11.9,
+    "clip_tip_x_abs": 9.6,
+    "clip_tip_z": 14.45,
+    "clip_max_z": 15.65,
+    "clip_centres_y": [
+      -7.7,
+      7.7
+    ],
+    "clip_width": 1.4,
+    "usb_strain_relief_slot_centres_xy": [
+      [
+        18,
+        -8
+      ],
+      [
+        18,
+        8
+      ]
+    ],
+    "usb_strain_relief_slot_size": [
+      3.0,
+      4.0
+    ],
+    "board_variant": "standard, no Sense expansion; headers projecting from PCB back",
+    "status": "first-fit PETG prototype; no physical fit/retention test"
+  },
+  "parts": [
+    {
+      "part": "xiao_esp32s3_carrier_v1",
+      "dimensions_xyz_mm": [
+        56.000439387601936,
+        36.00043938760193,
+        15.650219793800972
+      ],
+      "volume_mm3": 6347.040678616584,
+      "valid_single_solid": true,
+      "step_roundtrip": true,
+      "mesh_watertight_single_component": true,
+      "stl_sha256": "be0eb473a6f8d9144be8988866d6d4908f27ff430a51b58deccc88ed2d374dbe"
+    },
+    {
+      "part": "xiao_esp32s3_fit_coupon_v1",
+      "dimensions_xyz_mm": [
+        28.00043938760193,
+        26.00043938760193,
+        15.650219793800968
+      ],
+      "volume_mm3": 2663.991111843077,
+      "valid_single_solid": true,
+      "step_roundtrip": true,
+      "mesh_watertight_single_component": true,
+      "stl_sha256": "a34f82e2e45c86b281ad67dfac562e708efcf30d851abe3bbfed8db2b3b2e3eb"
+    }
+  ],
+  "official_step_sha256": "870ad45c7af5d92324cec4c6ae65fbf86e3b049d5a97ab9ffd9039ebd73455dd",
+  "official_model_url": "https://files.seeedstudio.com/wiki/SeeedStudio-XIAO-ESP32S3/res/seeed-studio-xiao-esp32s3-3d_model.zip",
+  "mount_interface_source": "source_cad/esp32_bracket/v1/esp32_bracket_v1.step",
+  "mount_interface_source_sha256": "d67beb0eebbf9f4a84a163aa3f6a0109243b82b79d6f5037699f9c8e23638f62",
+  "checks": {
+    "official_board_no_overlap": true,
+    "representative_headers_and_usb_no_overlap": true,
+    "pcb_captured_after_1mm_lift": true,
+    "all_four_lips_capture_pcb": true,
+    "old_bracket_no_overlap": true
+  },
+  "limits": [
+    "CAD nominal geometry only; no physical fit or retention evidence.",
+    "Socket bodies, solder, actual PCB revision and USB cable require measurement.",
+    "PETG clip flex, print shrinkage, fatigue and thermal creep unqualified.",
+    "Header/USB proxy shapes are assumed envelopes; not measured parts.",
+    "Existing clamp, whole gripper, cables and wrist not re-qualified."
+  ]
+}

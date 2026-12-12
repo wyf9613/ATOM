@@ -1,5 +1,13 @@
 # Decision Log
 
+## 2026-12-12 — V2 按压笔触发件细化
+
+为分别观察和调校机械越峰与电气触发，[V2](../source_cad/button_tool/v2/README.md) 用独立的下球、弹簧座和径向压簧提供触感，上球推动 D2F-01F 柱塞，沿用台架 SPDT 输入。版本内提供三个完整姿态、剖切和爆炸装配。此决定限于台架原型。
+
+## 2026-12-12 — 通用按压笔 V1 台架设计
+
+用户确认先做通用可调设计，目标仪器与按钮尺寸待定。[机械样机](../source_cad/button_tool/v1/README.md) 使用可换圆头、分档预紧片、可调杠杆开关和参数化握柄。为分别验证工具触发、面板动作和启动观测，[台架](../tools/button_bench/README.md) 使用独立 XIAO ESP32-S3、USB 和手动模拟状态输入。首版已通过 CAD 数字检查、固件编译及模拟采集，实物标定与真实设备接入待完成。
+
 ## 2026-10-21 — Laser-cut MDF five-position cuvette-rack prototype
 
 The user confirms 3 mm nominal MDF, two separate five-position racks for Ø15 × 50 mm and Ø25 × 75 mm vessels, and one 40 mm AprilTag per position. Use six planar panels with friction-fit tab/slot assembly, and reserve front-panel space below the vessel seats. Continue the existing 36h11 family for this prototype; IDs 0–9 are proposed allocations, not an approved lab inventory. DXF/SVG masters and a fit/tag coupon are under `source_cad/cuvette_rack/v1/`. TCS final file format, measured sheet thickness, kerf, fit, loads and camera contrast remain unconfirmed. No physical capability, runtime scene update or final manufacturing release is implied. See [design and source evidence](mechanical/CUVETTE_RACK_LASER_V1.md).
@@ -322,3 +330,7 @@ User requests maximum contour refinement subject to strength, two separate backp
 ## 2026-10-21 — Radial handle print prototype; backplate revision deferred
 
 User authorizes an STL handle for printing on 2026-10-22 and explicitly defers backplate work. Generate the separate radial handle and an optional interface fit coupon, preserving the current v2 backplate byte-for-byte. The prototype uses the existing nominal flange pattern, a 16 mm independent mounting ring with inherited pilot dimensions carried through to the robot, a continuous core and a rounded palm surface. Material remains provisionally PETG, all printed structural parts. Authorization is for prototype CAD/STL and printing preparation, not validated load capacity or hardware commissioning. Shared flange screws require revised grip-length selection; real fit, wrist clearance, preload and PETG performance remain unverified. See [print guide](mechanical/TEACHING_HANDLE_V1_PRINT_GUIDE.md).
+
+## 2026-10-23 — XIAO ESP32-S3 replacement profile and carrier prototype
+
+User reports a failed original ESP32 board and selects a standard XIAO ESP32-S3 with soldered headers pointing to the PCB back, retaining the original mounting location and holes. Implement board-selected I2C GPIO5/6 and UART2 servo RX/TX GPIO1/2 using Seeed's official pin map and Arduino ESP32 3.3.1 variant; avoid default UART0 GPIO43/44 because of ROM boot output. Host communication uses native USB CDC. Keep the same firmware controller, serial protocol and host gripper boundary. New-board motion confirmation defaults off pending electrical/wiring/feedback checks; classic-board confirmation is unchanged. No upload or physical test performed. A separate printed carrier reuses the old bracket's nominal 46.5 x 23.5 mm PCB pattern and 8 mm spacers, retaining its 15 mm gripper-side attachment. PETG snap retention is a prototype choice, without physical fit/retention qualification. [Migration, sources and print links](gripper/XIAO_ESP32S3_MIGRATION.md).
