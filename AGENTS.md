@@ -1,3 +1,7 @@
+# Historical archive only · 2026-12-21
+
+This snapshot preserves the old end-effector-test workspace. For ongoing ATOM work use 研究生/capstone/ATOM on integrate/mobile-base-gripper-jazzy. Do not treat these notes as current project status or merge this snapshot wholesale.
+
 # Project instructions
 
 ## Scope

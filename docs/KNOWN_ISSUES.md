@@ -30,3 +30,11 @@
 - The one failure was attributed to manual setup, but the system also lacked autonomous detection/recovery for that misplacement.
 - Long-term pad wear, quick-release repeatability and varying object geometries were not evaluated.
 
+
+## 2026-12-14 · G1 absolute alignment
+
+The original four-slot approach preserves the measured starting pitch. A small change in tilt does not establish a horizontal tool or optical centering. The two observed initial pitches were both negative. Separate feedback-based absolute pitch from the image residual before evaluating the blind advance. The lighter camera recorder still needs a complete run under continuous host uptime. See [Gazebo evidence](GAZEBO_G1_REVIEW.md).
+
+## 2026-12-15 · Four-slot recording recovered
+
+The lighter spectator setup completed a full capture in g1_1215_morning. Absolute pitch remained −4.886° at the second lock. Separate planned pre-observation endpoint orientation from actual tracking before attributing the error to either source. A single offline JPEG miss at sim time 38.8 s occurred with ID 1 still in frame. [Review](GAZEBO_G1_REVIEW.md)

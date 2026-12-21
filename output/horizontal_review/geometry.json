@@ -1,0 +1,375 @@
+{
+  "jaw_midpoint_x": -1.8402753295898435,
+  "nominal_gap": 39.68054962158203,
+  "units": "mm",
+  "sim_source": "156d28bee7701928371d0beb26b4f732d026fce4",
+  "mechanical_source": "78778117a79541afc780145c9fd0c9cf6bdb373c",
+  "hardware_samples": 0,
+  "camera_face": 162.05,
+  "collision_face": 162.55,
+  "grip_section": 210.0,
+  "tip": 219.9999969482422,
+  "section_z": [
+    63.45000019073486,
+    83.4999984741211
+  ],
+  "cases": {
+    "gazebo4": {
+      "rack": {
+        "name": "gazebo4",
+        "ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "pitch": 70.0,
+        "depth": 99.5,
+        "rail_start": 1.5,
+        "rail_thick": 6.0,
+        "rail_top": 26.5,
+        "rail_bottom": -28.5,
+        "seat": -20.0,
+        "guide_front": 85.5,
+        "guide_end": 113.5,
+        "guide_top": 23.0,
+        "guide_thick": 8.0,
+        "tube_top": 75.0,
+        "diameter": 14.0,
+        "opening": 20.0,
+        "end_wall": null
+      },
+      "ideal_camera": {
+        "near_clip": 80.0,
+        "centered_target_and_neighbor_min": 155.88413189752134,
+        "centered_full_array_min": 216.50573874655743,
+        "remaining_from_lens_240": 291.55
+      },
+      "retreat": {
+        "0": {
+          "face_to_tag": -51.55000000000001,
+          "box_to_tag": -52.05000000000001,
+          "box_to_rail": -50.55000000000001
+        },
+        "10": {
+          "face_to_tag": -41.55000000000001,
+          "box_to_tag": -42.05000000000001,
+          "box_to_rail": -40.55000000000001
+        },
+        "20": {
+          "face_to_tag": -31.55000000000001,
+          "box_to_tag": -32.05000000000001,
+          "box_to_rail": -30.55000000000001
+        },
+        "40": {
+          "face_to_tag": -11.550000000000011,
+          "box_to_tag": -12.050000000000011,
+          "box_to_rail": -10.550000000000011
+        },
+        "50": {
+          "face_to_tag": -1.5500000000000114,
+          "box_to_tag": -2.0500000000000114,
+          "box_to_rail": -0.5500000000000114
+        },
+        "55": {
+          "face_to_tag": 3.4499999999999886,
+          "box_to_tag": 2.9499999999999886,
+          "box_to_rail": 4.449999999999989
+        },
+        "60": {
+          "face_to_tag": 8.449999999999989,
+          "box_to_tag": 7.949999999999989,
+          "box_to_rail": 9.449999999999989
+        },
+        "65": {
+          "face_to_tag": 13.449999999999989,
+          "box_to_tag": 12.949999999999989,
+          "box_to_rail": 14.449999999999989
+        }
+      },
+      "rail_clearance": {
+        "base": -15.00000076293945,
+        "camera_bracket": -25.000000762939464,
+        "flange_adapter": 59.999999237060536
+      },
+      "camera_drop_sensitivity": {
+        "0": {
+          "finger_to_guide": 40.45000019073486,
+          "lower_tip_below_vessel_top": 11.549999809265138
+        },
+        "10": {
+          "finger_to_guide": 50.45000019073487,
+          "lower_tip_below_vessel_top": 1.5499998092651381
+        },
+        "12": {
+          "finger_to_guide": 52.45000019073487,
+          "lower_tip_below_vessel_top": -0.45000019073486186
+        },
+        "15": {
+          "finger_to_guide": 55.45000019073487,
+          "lower_tip_below_vessel_top": -3.450000190734862
+        },
+        "18": {
+          "finger_to_guide": 58.45000019073487,
+          "lower_tip_below_vessel_top": -6.450000190734862
+        }
+      },
+      "centered_edge_trial": null,
+      "finger_lowest_swept": 63.45000019073486,
+      "finger_to_guide_projection": 40.45000019073486,
+      "guide_point_x_height_depth": null,
+      "end_points_x_height_from_outer_edge": [],
+      "section_exposed_overlap": 11.549999809265138,
+      "minimum_lift_level_with_guide": 43.0
+    },
+    "small": {
+      "rack": {
+        "name": "small",
+        "ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "pitch": 60.0,
+        "depth": 39.0,
+        "rail_start": 0.0,
+        "rail_thick": 3.0,
+        "rail_bottom": -31.5,
+        "rail_top": 31.5,
+        "seat": 31.5,
+        "guide_front": 3.0,
+        "guide_end": 75.0,
+        "guide_top": 59.5,
+        "guide_thick": 3.0,
+        "tube_top": 81.5,
+        "diameter": 15.0,
+        "opening": 15.6,
+        "end_wall": 37.0
+      },
+      "ideal_camera": {
+        "near_clip": 80.0,
+        "centered_target_and_neighbor_min": 138.56367279779676,
+        "centered_full_array_min": 242.4864273961443,
+        "remaining_from_lens_240": 231.05
+      },
+      "retreat": {
+        "0": {
+          "face_to_tag": 8.949999999999989,
+          "box_to_tag": 8.449999999999989,
+          "box_to_rail": 8.449999999999989
+        },
+        "10": {
+          "face_to_tag": 18.94999999999999,
+          "box_to_tag": 18.44999999999999,
+          "box_to_rail": 18.44999999999999
+        },
+        "20": {
+          "face_to_tag": 28.94999999999999,
+          "box_to_tag": 28.44999999999999,
+          "box_to_rail": 28.44999999999999
+        },
+        "40": {
+          "face_to_tag": 48.94999999999999,
+          "box_to_tag": 48.44999999999999,
+          "box_to_rail": 48.44999999999999
+        },
+        "50": {
+          "face_to_tag": 58.94999999999999,
+          "box_to_tag": 58.44999999999999,
+          "box_to_rail": 58.44999999999999
+        },
+        "55": {
+          "face_to_tag": 63.94999999999999,
+          "box_to_tag": 63.44999999999999,
+          "box_to_rail": 63.44999999999999
+        },
+        "60": {
+          "face_to_tag": 68.94999999999999,
+          "box_to_tag": 68.44999999999999,
+          "box_to_rail": 68.44999999999999
+        },
+        "65": {
+          "face_to_tag": 73.94999999999999,
+          "box_to_tag": 73.44999999999999,
+          "box_to_rail": 73.44999999999999
+        }
+      },
+      "rail_clearance": {
+        "base": 43.99999923706055,
+        "camera_bracket": 33.999999237060536,
+        "flange_adapter": 118.99999923706054
+      },
+      "camera_drop_sensitivity": {
+        "0": {
+          "finger_to_guide": 3.950000190734862,
+          "lower_tip_below_vessel_top": 18.049999809265138
+        },
+        "10": {
+          "finger_to_guide": 13.950000190734869,
+          "lower_tip_below_vessel_top": 8.049999809265138
+        },
+        "12": {
+          "finger_to_guide": 15.950000190734869,
+          "lower_tip_below_vessel_top": 6.049999809265138
+        },
+        "15": {
+          "finger_to_guide": 18.95000019073487,
+          "lower_tip_below_vessel_top": 3.049999809265138
+        },
+        "18": {
+          "finger_to_guide": 21.95000019073487,
+          "lower_tip_below_vessel_top": 0.04999980926513814
+        }
+      },
+      "centered_edge_trial": {
+        "inward_each": 9.0,
+        "gap": 21.68054962158203,
+        "radial_entry_margin": 3.3402748107910156,
+        "outside_to_end": 3.0907568043675866
+      },
+      "finger_lowest_swept": 63.45000019073486,
+      "finger_to_guide_projection": 3.950000190734862,
+      "guide_point_x_height_depth": null,
+      "end_points_x_height_from_outer_edge": [
+        [
+          -38.5,
+          63.45000019073486,
+          20.13732210540772
+        ],
+        [
+          38.5,
+          63.500000381469725,
+          8.277785346137165
+        ]
+      ],
+      "section_exposed_overlap": 18.049999809265138,
+      "minimum_lift_level_with_guide": 28.0
+    },
+    "large": {
+      "rack": {
+        "name": "large",
+        "ids": [
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "pitch": 60.0,
+        "depth": 39.0,
+        "rail_start": 0.0,
+        "rail_thick": 3.0,
+        "rail_bottom": -31.5,
+        "rail_top": 31.5,
+        "seat": 31.5,
+        "guide_front": 3.0,
+        "guide_end": 75.0,
+        "guide_top": 74.5,
+        "guide_thick": 3.0,
+        "tube_top": 106.5,
+        "diameter": 25.0,
+        "opening": 25.6,
+        "end_wall": 37.0
+      },
+      "ideal_camera": {
+        "near_clip": 80.0,
+        "centered_target_and_neighbor_min": 138.56367279779676,
+        "centered_full_array_min": 242.4864273961443,
+        "remaining_from_lens_240": 231.05
+      },
+      "retreat": {
+        "0": {
+          "face_to_tag": 8.949999999999989,
+          "box_to_tag": 8.449999999999989,
+          "box_to_rail": 8.449999999999989
+        },
+        "10": {
+          "face_to_tag": 18.94999999999999,
+          "box_to_tag": 18.44999999999999,
+          "box_to_rail": 18.44999999999999
+        },
+        "20": {
+          "face_to_tag": 28.94999999999999,
+          "box_to_tag": 28.44999999999999,
+          "box_to_rail": 28.44999999999999
+        },
+        "40": {
+          "face_to_tag": 48.94999999999999,
+          "box_to_tag": 48.44999999999999,
+          "box_to_rail": 48.44999999999999
+        },
+        "50": {
+          "face_to_tag": 58.94999999999999,
+          "box_to_tag": 58.44999999999999,
+          "box_to_rail": 58.44999999999999
+        },
+        "55": {
+          "face_to_tag": 63.94999999999999,
+          "box_to_tag": 63.44999999999999,
+          "box_to_rail": 63.44999999999999
+        },
+        "60": {
+          "face_to_tag": 68.94999999999999,
+          "box_to_tag": 68.44999999999999,
+          "box_to_rail": 68.44999999999999
+        },
+        "65": {
+          "face_to_tag": 73.94999999999999,
+          "box_to_tag": 73.44999999999999,
+          "box_to_rail": 73.44999999999999
+        }
+      },
+      "rail_clearance": {
+        "base": 43.99999923706055,
+        "camera_bracket": 33.999999237060536,
+        "flange_adapter": 118.99999923706054
+      },
+      "camera_drop_sensitivity": {
+        "0": {
+          "finger_to_guide": -11.049999809265138,
+          "lower_tip_below_vessel_top": 43.04999980926514
+        },
+        "10": {
+          "finger_to_guide": -1.049999809265131,
+          "lower_tip_below_vessel_top": 33.04999980926514
+        },
+        "12": {
+          "finger_to_guide": 0.950000190734869,
+          "lower_tip_below_vessel_top": 31.049999809265138
+        },
+        "15": {
+          "finger_to_guide": 3.950000190734869,
+          "lower_tip_below_vessel_top": 28.049999809265138
+        },
+        "18": {
+          "finger_to_guide": 6.950000190734869,
+          "lower_tip_below_vessel_top": 25.049999809265138
+        }
+      },
+      "centered_edge_trial": null,
+      "finger_lowest_swept": 63.45000019073486,
+      "finger_to_guide_projection": -11.049999809265138,
+      "guide_point_x_height_depth": [
+        24.000003295898438,
+        73.0,
+        38.878521728515636
+      ],
+      "end_points_x_height_from_outer_edge": [
+        [
+          -38.5,
+          71.42838779552517,
+          20.13732210540772
+        ],
+        [
+          38.5,
+          63.500000381469725,
+          8.277785346137165
+        ]
+      ],
+      "section_exposed_overlap": 8.9999984741211,
+      "minimum_lift_level_with_guide": 43.0
+    }
+  }
+}

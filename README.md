@@ -1,3 +1,11 @@
+# ATOM 旧版归档 · 2026-12-21 · 仅供历史查阅
+
+> **请勿在此分支继续开发或整体合并到主线。** 后续研发请查看 [整合分支](https://github.com/wyf9613/ATOM/tree/integrate/mobile-base-gripper-jazzy)，本地主目录为 `研究生/capstone/ATOM`。
+
+归档来自原 `研究生/ATOM` 的 `end-effector-test` 工作区，基于 `3467fa6`，包含当时未提交的按压机构设计、试管取放仿真、视觉复观和交接文件。日期为归档日。下文及各文档中的项目进度仅代表历史记录。Git 忽略的 `tmp/` 和缓存未纳入，部分报告中的本地链接可能失效。
+
+---
+
 # Project ATOM
 
 **ATOM — Autonomous Transport & Object Manipulation for the Autonomous Chemical Laboratory** 是墨尔本大学 2026 S2--2027 S1 的机电一体化 Capstone 项目，目标是逐步构建一个用于自主化学实验室样品运输与物体操作的移动操作平台。
