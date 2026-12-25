@@ -1,0 +1,309 @@
+{
+  "scope": "A07 dynamic fixed-station transfer (small rack, ID 2 -> ID 1) on DART + atom_gripper_gz; uses explicit temporary +34.34 mm camera-to-jaw offset pending A05 lab calibration.",
+  "rack": "small",
+  "source_slot": 2,
+  "target_slot": 1,
+  "x_grasp_m": 0.232,
+  "temp_cam_to_jaw_y_mm": 34.3403,
+  "steps": 18500,
+  "keyframes": {
+    "01_observe_src": {
+      "rgb": {
+        "file": "01_observe_src.rgb.png",
+        "sim_time_s": 1.0
+      },
+      "side": {
+        "file": "01_observe_src.side.png",
+        "sim_time_s": 1.0
+      },
+      "overview": {
+        "file": "01_observe_src.overview.png",
+        "sim_time_s": 1.0
+      }
+    },
+    "02_grasp_src": {
+      "rgb": {
+        "file": "02_grasp_src.rgb.png",
+        "sim_time_s": 6.0
+      },
+      "side": {
+        "file": "02_grasp_src.side.png",
+        "sim_time_s": 6.0
+      },
+      "overview": {
+        "file": "02_grasp_src.overview.png",
+        "sim_time_s": 6.0
+      }
+    },
+    "03_reobserve_dst_held": {
+      "rgb": {
+        "file": "03_reobserve_dst_held.rgb.png",
+        "sim_time_s": 11.0
+      },
+      "side": {
+        "file": "03_reobserve_dst_held.side.png",
+        "sim_time_s": 11.0
+      },
+      "overview": {
+        "file": "03_reobserve_dst_held.overview.png",
+        "sim_time_s": 11.0
+      }
+    },
+    "04_release_dst": {
+      "rgb": {
+        "file": "04_release_dst.rgb.png",
+        "sim_time_s": 16.0
+      },
+      "side": {
+        "file": "04_release_dst.side.png",
+        "sim_time_s": 16.0
+      },
+      "overview": {
+        "file": "04_release_dst.overview.png",
+        "sim_time_s": 16.0
+      }
+    },
+    "05_retreat_clear": {
+      "rgb": {
+        "file": "05_retreat_clear.rgb.png",
+        "sim_time_s": 18.0
+      },
+      "side": {
+        "file": "05_retreat_clear.side.png",
+        "sim_time_s": 18.0
+      },
+      "overview": {
+        "file": "05_retreat_clear.overview.png",
+        "sim_time_s": 18.0
+      }
+    }
+  },
+  "tag_detections_wrist_only": {
+    "01_observe_src": {
+      "sim_time_s": 1.0,
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "observations": [
+        {
+          "id": 0,
+          "offset_px": [
+            -287.0,
+            -0.5
+          ],
+          "optical_mm": [
+            -123.37,
+            -0.22,
+            245.63
+          ]
+        },
+        {
+          "id": 1,
+          "offset_px": [
+            -144.0,
+            -0.5
+          ],
+          "optical_mm": [
+            -61.81,
+            -0.22,
+            245.43
+          ]
+        },
+        {
+          "id": 2,
+          "offset_px": [
+            -1.0,
+            -0.5
+          ],
+          "optical_mm": [
+            -0.43,
+            -0.22,
+            244.39
+          ]
+        },
+        {
+          "id": 3,
+          "offset_px": [
+            142.0,
+            -0.75
+          ],
+          "optical_mm": [
+            60.75,
+            -0.29,
+            244.6
+          ]
+        },
+        {
+          "id": 4,
+          "offset_px": [
+            284.0,
+            -0.25
+          ],
+          "optical_mm": [
+            121.36,
+            -0.09,
+            244.13
+          ]
+        }
+      ]
+    },
+    "02_grasp_src": {
+      "sim_time_s": 6.0,
+      "visible_ids": [],
+      "observations": []
+    },
+    "03_reobserve_dst_held": {
+      "sim_time_s": 11.0,
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "observations": [
+        {
+          "id": 0,
+          "offset_px": [
+            -142.75,
+            90.0
+          ],
+          "optical_mm": [
+            -60.71,
+            38.28,
+            242.82
+          ]
+        },
+        {
+          "id": 1,
+          "offset_px": [
+            -0.75,
+            90.0
+          ],
+          "optical_mm": [
+            -0.36,
+            38.39,
+            243.64
+          ]
+        },
+        {
+          "id": 2,
+          "offset_px": [
+            141.25,
+            90.0
+          ],
+          "optical_mm": [
+            60.29,
+            38.39,
+            243.8
+          ]
+        },
+        {
+          "id": 3,
+          "offset_px": [
+            283.0,
+            90.0
+          ],
+          "optical_mm": [
+            120.43,
+            38.3,
+            243.09
+          ]
+        }
+      ]
+    },
+    "04_release_dst": {
+      "sim_time_s": 16.0,
+      "visible_ids": [],
+      "observations": []
+    },
+    "05_retreat_clear": {
+      "sim_time_s": 18.0,
+      "visible_ids": [
+        0,
+        1,
+        2
+      ],
+      "observations": [
+        {
+          "id": 0,
+          "offset_px": [
+            -61.0,
+            -1.0
+          ],
+          "optical_mm": [
+            -25.96,
+            -0.43,
+            243.09
+          ]
+        },
+        {
+          "id": 1,
+          "offset_px": [
+            80.75,
+            -1.0
+          ],
+          "optical_mm": [
+            34.41,
+            -0.49,
+            243.17
+          ]
+        },
+        {
+          "id": 2,
+          "offset_px": [
+            222.5,
+            -1.0
+          ],
+          "optical_mm": [
+            94.76,
+            -0.43,
+            243.19
+          ]
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "src_tag2_detected_at_240mm": true,
+    "dst_tag1_detected_while_holding_tube": true,
+    "pre_approach_premature_contact_steps": 0,
+    "grasp_hold_bilateral_steps": 401,
+    "grasp_hold_total_steps": 401,
+    "carry_bilateral_contact_pct": 100.0,
+    "carry_median_pair_diff_mm": 0.0,
+    "carry_p99_pair_diff_mm": 0.01355,
+    "carry_max_pair_diff_mm": 0.12,
+    "tube_start_xyz_mm": [
+      441.05,
+      -27.5,
+      -16.5
+    ],
+    "tube_lifted_z_mm": 21.693,
+    "tube_lift_gain_mm": 38.193,
+    "tube_bottom_clearance_above_guide_mm": 10.193,
+    "elevated_z_slip_mm": 0.3399,
+    "tube_final_xyz_mm": [
+      441.028,
+      32.542,
+      -16.5
+    ],
+    "dst_slot1_err_xyz_mm": [
+      0.022,
+      0.042,
+      0.0
+    ],
+    "final_released_contact_steps": 0,
+    "engine_warn": false
+  },
+  "safety_interlock": {
+    "nominal_lift_permitted": true,
+    "injected_drop_tripped": true,
+    "tripped_step": 6500,
+    "passed": true
+  },
+  "all_passed": true
+}

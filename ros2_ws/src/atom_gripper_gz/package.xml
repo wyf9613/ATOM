@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>atom_gripper_gz</name>
+  <version>0.1.0</version>
+  <description>Gazebo Harmonic (DART) simulation plugin and 4-segment finger collision wrapper for the inherited ATOM gripper (read-only asset compatible).</description>
+  <maintainer email="project-atom@unimelb.edu.au">Project ATOM</maintainer>
+  <license>Proprietary</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>atom_gripper_description</exec_depend>
+  <exec_depend>xacro</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

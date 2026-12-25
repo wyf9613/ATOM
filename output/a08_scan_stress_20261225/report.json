@@ -1,0 +1,937 @@
+{
+  "rmw": "rmw_fastrtps_cpp",
+  "receiver_pid": 7,
+  "sender_pid": 30,
+  "test_1_recorded_arrival_spacing": {
+    "cases": {
+      "empty": {
+        "expected": [
+          true,
+          true
+        ],
+        "frames": 7,
+        "all_matched": true,
+        "sample": [
+          {
+            "t_ns": 300000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.838,
+            "actual_wall_gap_ms": 10.888,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 400000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.742,
+            "actual_wall_gap_ms": 9.672,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 500000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 0.678,
+            "actual_wall_gap_ms": 3.948,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 600000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.86,
+            "actual_wall_gap_ms": 8.995,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 700000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.081,
+            "actual_wall_gap_ms": 9.091,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 800000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.585,
+            "actual_wall_gap_ms": 9.954,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 900000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 7.586,
+            "actual_wall_gap_ms": 9.994,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          }
+        ]
+      },
+      "far": {
+        "expected": [
+          false,
+          false
+        ],
+        "frames": 7,
+        "all_matched": true,
+        "sample": [
+          {
+            "t_ns": 300000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.882,
+            "actual_wall_gap_ms": 8.592,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              false,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 400000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.927,
+            "actual_wall_gap_ms": 8.304,
+            "after_first": [
+              false,
+              false
+            ],
+            "after_second": [
+              false,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 500000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 3.188,
+            "actual_wall_gap_ms": 6.22,
+            "after_first": [
+              false,
+              false
+            ],
+            "after_second": [
+              false,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 600000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.027,
+            "actual_wall_gap_ms": 10.485,
+            "after_first": [
+              false,
+              false
+            ],
+            "after_second": [
+              false,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 700000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 7.297,
+            "actual_wall_gap_ms": 11.587,
+            "after_first": [
+              false,
+              false
+            ],
+            "after_second": [
+              false,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 800000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.028,
+            "actual_wall_gap_ms": 9.423,
+            "after_first": [
+              false,
+              false
+            ],
+            "after_second": [
+              false,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 900000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.231,
+            "actual_wall_gap_ms": 9.319,
+            "after_first": [
+              false,
+              false
+            ],
+            "after_second": [
+              false,
+              false
+            ],
+            "matches_expected": true
+          }
+        ]
+      },
+      "low": {
+        "expected": [
+          true,
+          true
+        ],
+        "frames": 7,
+        "all_matched": true,
+        "sample": [
+          {
+            "t_ns": 300000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.264,
+            "actual_wall_gap_ms": 9.371,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 400000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.848,
+            "actual_wall_gap_ms": 8.711,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 500000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 4.257,
+            "actual_wall_gap_ms": 7.265,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 600000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.645,
+            "actual_wall_gap_ms": 9.12,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 700000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.673,
+            "actual_wall_gap_ms": 8.761,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 800000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.28,
+            "actual_wall_gap_ms": 8.64,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 900000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.658,
+            "actual_wall_gap_ms": 10.811,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          }
+        ]
+      },
+      "high": {
+        "expected": [
+          true,
+          true
+        ],
+        "frames": 7,
+        "all_matched": true,
+        "sample": [
+          {
+            "t_ns": 300000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.28,
+            "actual_wall_gap_ms": 9.147,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 400000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.185,
+            "actual_wall_gap_ms": 7.73,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 500000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.201,
+            "actual_wall_gap_ms": 8.713,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 600000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 7.057,
+            "actual_wall_gap_ms": 10.955,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 700000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 8.297,
+            "actual_wall_gap_ms": 11.719,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 800000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 7.504,
+            "actual_wall_gap_ms": 11.252,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 900000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 4.922,
+            "actual_wall_gap_ms": 9.085,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              true
+            ],
+            "matches_expected": true
+          }
+        ]
+      },
+      "both": {
+        "expected": [
+          true,
+          false
+        ],
+        "frames": 7,
+        "all_matched": true,
+        "sample": [
+          {
+            "t_ns": 300000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.486,
+            "actual_wall_gap_ms": 11.314,
+            "after_first": [
+              true,
+              true
+            ],
+            "after_second": [
+              true,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 400000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 6.152,
+            "actual_wall_gap_ms": 8.898,
+            "after_first": [
+              true,
+              false
+            ],
+            "after_second": [
+              true,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 500000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 3.384,
+            "actual_wall_gap_ms": 6.503,
+            "after_first": [
+              true,
+              false
+            ],
+            "after_second": [
+              true,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 600000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 4.992,
+            "actual_wall_gap_ms": 6.807,
+            "after_first": [
+              true,
+              false
+            ],
+            "after_second": [
+              true,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 700000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.895,
+            "actual_wall_gap_ms": 9.053,
+            "after_first": [
+              true,
+              false
+            ],
+            "after_second": [
+              true,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 800000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 5.37,
+            "actual_wall_gap_ms": 8.285,
+            "after_first": [
+              true,
+              false
+            ],
+            "after_second": [
+              true,
+              false
+            ],
+            "matches_expected": true
+          },
+          {
+            "t_ns": 900000000,
+            "order": [
+              "/scan",
+              "/scan_low"
+            ],
+            "recorded_gap_ms": 4.983,
+            "actual_wall_gap_ms": 7.538,
+            "after_first": [
+              true,
+              false
+            ],
+            "after_second": [
+              true,
+              false
+            ],
+            "matches_expected": true
+          }
+        ]
+      }
+    },
+    "passed": true
+  },
+  "test_2_asymmetric_jitter_sweep": {
+    "sweep": [
+      {
+        "target_delay_ms": 10,
+        "actual_wall_gap_ms": 12.7,
+        "first": "/scan",
+        "second": "/scan_low",
+        "blocked": [
+          false,
+          false
+        ],
+        "expected": [
+          false,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "target_delay_ms": 80,
+        "actual_wall_gap_ms": 83.3,
+        "first": "/scan_low",
+        "second": "/scan",
+        "blocked": [
+          false,
+          false
+        ],
+        "expected": [
+          false,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "target_delay_ms": 250,
+        "actual_wall_gap_ms": 252.94,
+        "first": "/scan",
+        "second": "/scan_low",
+        "blocked": [
+          false,
+          false
+        ],
+        "expected": [
+          false,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "target_delay_ms": 420,
+        "actual_wall_gap_ms": 422.78,
+        "first": "/scan_low",
+        "second": "/scan",
+        "blocked": [
+          false,
+          false
+        ],
+        "expected": [
+          false,
+          false
+        ],
+        "passed": true
+      },
+      {
+        "target_delay_ms": 540,
+        "actual_wall_gap_ms": 542.87,
+        "first": "/scan",
+        "second": "/scan_low",
+        "blocked": [
+          true,
+          true
+        ],
+        "expected": [
+          true,
+          true
+        ],
+        "passed": true
+      }
+    ],
+    "recovered_after_breach": true,
+    "passed": true
+  },
+  "test_3_upper_dropout": {
+    "dropped_topic": "/scan",
+    "alive_topic": "/scan_low",
+    "events": [
+      {
+        "stage": "initial_clear",
+        "t_ns": 300000000,
+        "blocked": [
+          false,
+          false
+        ]
+      },
+      {
+        "stage": "dropout_4",
+        "t_ns": 400000000,
+        "topic": "/scan_low",
+        "blocked": [
+          false,
+          false
+        ]
+      },
+      {
+        "stage": "dropout_5",
+        "t_ns": 500000000,
+        "topic": "/scan_low",
+        "blocked": [
+          true,
+          true
+        ]
+      },
+      {
+        "stage": "dropout_6",
+        "t_ns": 600000000,
+        "topic": "/scan_low",
+        "blocked": [
+          true,
+          true
+        ]
+      },
+      {
+        "stage": "recovery_half",
+        "t_ns": 700000000,
+        "blocked": [
+          true,
+          true
+        ]
+      },
+      {
+        "stage": "recovery_full",
+        "t_ns": 700000000,
+        "blocked": [
+          false,
+          false
+        ]
+      }
+    ],
+    "passed": true
+  },
+  "test_4_lower_dropout": {
+    "dropped_topic": "/scan_low",
+    "alive_topic": "/scan",
+    "events": [
+      {
+        "stage": "initial_clear",
+        "t_ns": 300000000,
+        "blocked": [
+          false,
+          false
+        ]
+      },
+      {
+        "stage": "dropout_4",
+        "t_ns": 400000000,
+        "topic": "/scan",
+        "blocked": [
+          false,
+          false
+        ]
+      },
+      {
+        "stage": "dropout_5",
+        "t_ns": 500000000,
+        "topic": "/scan",
+        "blocked": [
+          true,
+          true
+        ]
+      },
+      {
+        "stage": "dropout_6",
+        "t_ns": 600000000,
+        "topic": "/scan",
+        "blocked": [
+          true,
+          true
+        ]
+      },
+      {
+        "stage": "recovery_half",
+        "t_ns": 700000000,
+        "blocked": [
+          true,
+          true
+        ]
+      },
+      {
+        "stage": "recovery_full",
+        "t_ns": 700000000,
+        "blocked": [
+          false,
+          false
+        ]
+      }
+    ],
+    "passed": true
+  },
+  "test_5_total_blackout": {
+    "initial": [
+      false,
+      false
+    ],
+    "gate_fresh_after_600ms_blackout": false,
+    "fine_ready_after_600ms_blackout": false,
+    "after_stale_top": [
+      true,
+      true
+    ],
+    "after_stale_low": [
+      true,
+      true
+    ],
+    "after_fresh_half": [
+      true,
+      true
+    ],
+    "after_fresh_pair": [
+      false,
+      false
+    ],
+    "passed": true
+  },
+  "test_6_low_obstacle_jitter": {
+    "initial": [
+      false,
+      false
+    ],
+    "after_early_low_obstacle": [
+      true,
+      true
+    ],
+    "after_late_clear_upper": [
+      true,
+      true
+    ],
+    "wall_gap_ms": 123.71,
+    "recovery_half": [
+      true,
+      true
+    ],
+    "recovery_full": [
+      false,
+      false
+    ],
+    "passed": true
+  },
+  "all_passed": true
+}

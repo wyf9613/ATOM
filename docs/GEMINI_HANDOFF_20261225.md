@@ -142,3 +142,16 @@ bash tools/gripper/sightline/run.sh replay
 # 源码：tools/gripper/contact_observer/narrowphase_diag/ 与 tools/gripper/dart_mimic/
 # 归档：output/a03_narrowphase_diag_20261225/ 与 output/a03_dart_mimic_20261225/
 ```
+
+---
+
+## 五、第二批增量（Track 1 仿真集成四项全通）
+
+在 `776c366` 基础上继续完成了 Track 1 的全部 4 项仿真集成任务，并保持 31 项继承夹爪资产零改动：
+
+| 序号 | 任务 | 核心交付与结果 | 文档与归档 |
+|---|---|---|---|
+| **5** | **A03 ROS 2 包合入与极端压测** | 新建 `ros2_ws/src/atom_gripper_gz`（`libatom_rack_pinion_coupling.so` 含条件积分抗饱和 + `GZ_SIM_SYSTEM_PLUGIN_PATH` 钩子 + 四段指面 Xacro）。发现并修复单输入主驱动 `JointTrajectoryController` 积分饱和（`position_i_min/max = ±0.15 N`）。通过 `colcon build`、6/6 偏心夹持（`±1,+2,−3 mm` → 自定心 `< 0.0007 mm`、`801/801` 双侧零滑移）、2/2 `5 N` 单侧顶死与突然失夹（`+13 ms` 失触、`+48 ms` 超程、`30.0 mm/s` 限速） | [A03_ROS2_STRESS_20261225.md](A03_ROS2_STRESS_20261225.md) · `output/a03_ros2_stress_20261225/` |
+| **6** | **A04 基线对齐与 MoveIt 2 整机规划** | 保留 `2026-12-23/24` 冻结快照脚本不变；更新 `check_mobile_moveit.py` 兼容 `0.169 m` 并通过；新建 `tools/base/plan_mobile_arm.py` 验过双层激光/IMU 净空（`+81/+11/+31 mm`）、2/2 主动碰撞反例拦截、`parked_zero → stow → pre_observe → approach_ready → stow` 四段 OMPL 规划（474 密集插值点 `0` 碰撞，`move_group_exit = 0`） | [A04_MOVEIT_PLAN_20261225.md](A04_MOVEIT_PLAN_20261225.md) · `output/a04_moveit_plan_20261225/` |
+| **7** | **A07 五孔小架首次 DART 动态取放闭环** | 新建 `tools/gripper/dart_mimic/a07_dynamic_loop.py`（3 轴水平龙门 + `atom_gripper_gz` + 带碰撞体五孔小架 + `15 mm` 动态管 + 腕部 RGB）。完成 `18.5 s` `ID 2 → ID 1` 完整闭环：腕部 RGB 检出源 Tag 2 与持管重检目标 Tag 1（0% 遮挡）、提升 `+38.19 mm`（高出导板 `+10.19 mm`）、全程 `100.0%` 双侧接触（中位差 `0.0 mm`/P99 `0.0136 mm`）、终态落位误差 `(0.022, 0.042, 0.000) mm`，含失夹停机互锁与 15 张三视角关键帧（已人工目视核验）。显式使用临时 `+34.34 mm` 相机偏移，待 A05 实物标定替换 | [A07_DYNAMIC_LOOP_20261225.md](A07_DYNAMIC_LOOP_20261225.md) · `output/a07_dynamic_loop_20261225/` |
+| **8** | **A08 双层激光抖动/丢包/黑障压测** | 新建 `tools/base/static_sensors/jitter_drop_stress.py`，在断网双进程 ROS 2 DDS 下通过 6/6 场景：5 场景真实到达顺序/间隔、`10–420 ms` 抖动放行 vs `540 ms` 拦截、3 帧上/下层单路丢包与恢复、`600 ms` 全黑障 + 陈旧帧拒绝、早到低层障碍（`123.71 ms` 抖动）即时拦截 | [A08_SCAN_STRESS_20261225.md](A08_SCAN_STRESS_20261225.md) · `output/a08_scan_stress_20261225/` |

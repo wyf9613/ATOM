@@ -1,5 +1,13 @@
 # Known Issues
 
+## 2026-12-25 — Track 1 simulation updates and remaining physical gates
+
+- **A03 (Resolved in `atom_gripper_gz` DART simulation)**: `atom_gripper_gz` passes `colcon build`, eccentric grasp (`±1, +2, −3 mm`), `5 N` unilateral stall (with leader `position_i_min/max = ±0.15 N` anti-windup), and sudden tube-drop fault injection ([A03_ROS2_STRESS_20261225.md](A03_ROS2_STRESS_20261225.md)). Remaining gap: physical gripper force/friction/encoder calibration (G-002).
+- **A04 (Resolved in simulation; hardware measurements pending)**: Official TRACER 2.0 `0.169 m` deck clears parked self-collision (`collision=0`) and passes 4-leg MoveIt 2 OMPL+FCL whole-robot stow/pre-observe/approach planning with 2/2 negative collision controls rejected ([A04_MOVEIT_PLAN_20261225.md](A04_MOVEIT_PLAN_20261225.md)). Remaining gap: physical tape measurement of the custom aluminum pedestal footprint (`0.36 × 0.32 m` placeholder) and real Livox mount, plus adding external bench/rack collision geometry into MoveIt.
+- **A05 (Still open — blocks real transfer accuracy)**: Temporary wrist optical model still has a `+34.34 mm` lateral offset from jaw midline; A07 dynamic simulation explicitly compensates this known simulation offset, whereas physical deployment requires measured V3 bracket optical center, intrinsics, principal point, mounting angle, and TCP.
+- **A06 (Deferred to native Ubuntu GPU OpenGL)**: MacBook Docker CPU soft-rendering (`LIBGL_ALWAYS_SOFTWARE=1`) + thermal throttling dominates `150 ms` dual-clock latency ([A06_ENV_DIAG_20261225.md](A06_ENV_DIAG_20261225.md)); remains unaccepted until native Ubuntu verification.
+- **A07 (Fixed-station `small` rack dynamic loop passed on DART)**: 18.5 s `ID 2 → ID 1` transfer passed with 3-axis horizontal gantry + `atom_gripper_gz` ([A07_DYNAMIC_LOOP_20261225.md](A07_DYNAMIC_LOOP_20261225.md)); remaining gaps are full 6-DOF xArm 850 dynamic coupling, real `0.30 mm/side` circular-hole insertion repeatability under calibrated A05 noise, and four-slot rack held-tube occlusion (`100%` Tag 0 overlap in [SIGHTLINE_20261224.md](SIGHTLINE_20261224.md)).
+
 ## 2026-12-12 — Mobile assembly collision at nominal deck height
 
 The parked MoveIt whole-state validity query at zero joint angles reports

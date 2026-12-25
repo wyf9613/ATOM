@@ -1,0 +1,186 @@
+{
+  "package": "atom_gripper_gz",
+  "physics_engine": "gz-physics-dartsim-plugin",
+  "test_0_package_urdf": {
+    "check_urdf_ok": true,
+    "mimic_count": 0,
+    "plugins": [
+      {
+        "name": "atom::RackPinionCoupling",
+        "filename": "libatom_rack_pinion_coupling.so"
+      }
+    ],
+    "left_collisions": [
+      "left_finger_fixed_joint_lump__left_0_collision",
+      "left_finger_fixed_joint_lump__left_1_collision_1",
+      "left_finger_fixed_joint_lump__left_2_collision_2",
+      "left_finger_fixed_joint_lump__left_3_collision_3"
+    ],
+    "right_collisions": [
+      "right_finger_fixed_joint_lump__right_0_collision",
+      "right_finger_fixed_joint_lump__right_1_collision_1",
+      "right_finger_fixed_joint_lump__right_2_collision_2",
+      "right_finger_fixed_joint_lump__right_3_collision_3"
+    ],
+    "left_sensor_collision": "left_finger_fixed_joint_lump__left_3_collision_3",
+    "right_sensor_collision": "right_finger_fixed_joint_lump__right_3_collision_3",
+    "sensor_targets_exist": true,
+    "plugin_path_hook_ok": true,
+    "passed": true
+  },
+  "test_1_eccentric_grasp": {
+    "cases": {
+      "d15_dyp1mm": {
+        "diam_mm": 15,
+        "initial_dy_mm": 1.0,
+        "final_center_err_mm": 8e-05,
+        "hold_steps": 801,
+        "bilateral_hold_steps": 801,
+        "hold_left_depth_mean_mm": 5e-05,
+        "hold_right_depth_mean_mm": 6e-05,
+        "hold_z_slip_mm": 0.0,
+        "max_pair_diff_all_mm": 0.16996,
+        "max_pair_diff_hold_mm": 0.00044,
+        "final_q_left_mm": -11.84054,
+        "final_q_right_mm": -11.84011,
+        "engine_warn": false,
+        "passed": true
+      },
+      "d15_dyp2mm": {
+        "diam_mm": 15,
+        "initial_dy_mm": 2.0,
+        "final_center_err_mm": 0.0,
+        "hold_steps": 801,
+        "bilateral_hold_steps": 801,
+        "hold_left_depth_mean_mm": 0.0001,
+        "hold_right_depth_mean_mm": 8e-05,
+        "hold_z_slip_mm": 0.0,
+        "max_pair_diff_all_mm": 0.18591,
+        "max_pair_diff_hold_mm": 2e-05,
+        "final_q_left_mm": -11.84033,
+        "final_q_right_mm": -11.84033,
+        "engine_warn": false,
+        "passed": true
+      },
+      "d15_dym3mm": {
+        "diam_mm": 15,
+        "initial_dy_mm": -3.0,
+        "final_center_err_mm": 0.00051,
+        "hold_steps": 801,
+        "bilateral_hold_steps": 801,
+        "hold_left_depth_mean_mm": 6e-05,
+        "hold_right_depth_mean_mm": 0.0001,
+        "hold_z_slip_mm": 0.0,
+        "max_pair_diff_all_mm": 0.17849,
+        "max_pair_diff_hold_mm": 2e-05,
+        "final_q_left_mm": -11.84033,
+        "final_q_right_mm": -11.84033,
+        "engine_warn": false,
+        "passed": true
+      },
+      "d25_dyp1mm": {
+        "diam_mm": 25,
+        "initial_dy_mm": 1.0,
+        "final_center_err_mm": 0.00068,
+        "hold_steps": 801,
+        "bilateral_hold_steps": 801,
+        "hold_left_depth_mean_mm": 4e-05,
+        "hold_right_depth_mean_mm": 4e-05,
+        "hold_z_slip_mm": 0.0,
+        "max_pair_diff_all_mm": 0.15616,
+        "max_pair_diff_hold_mm": 0.0,
+        "final_q_left_mm": -6.84031,
+        "final_q_right_mm": -6.84031,
+        "engine_warn": false,
+        "passed": true
+      },
+      "d25_dyp2mm": {
+        "diam_mm": 25,
+        "initial_dy_mm": 2.0,
+        "final_center_err_mm": 0.00049,
+        "hold_steps": 801,
+        "bilateral_hold_steps": 801,
+        "hold_left_depth_mean_mm": 4e-05,
+        "hold_right_depth_mean_mm": 4e-05,
+        "hold_z_slip_mm": 0.0,
+        "max_pair_diff_all_mm": 0.15774,
+        "max_pair_diff_hold_mm": 0.0,
+        "final_q_left_mm": -6.84031,
+        "final_q_right_mm": -6.84031,
+        "engine_warn": false,
+        "passed": true
+      },
+      "d25_dym3mm": {
+        "diam_mm": 25,
+        "initial_dy_mm": -3.0,
+        "final_center_err_mm": 0.00049,
+        "hold_steps": 801,
+        "bilateral_hold_steps": 801,
+        "hold_left_depth_mean_mm": 4e-05,
+        "hold_right_depth_mean_mm": 4e-05,
+        "hold_z_slip_mm": 0.0,
+        "max_pair_diff_all_mm": 0.15829,
+        "max_pair_diff_hold_mm": 0.0,
+        "final_q_left_mm": -6.84031,
+        "final_q_right_mm": -6.84031,
+        "engine_warn": false,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "test_2_unilateral_stall_5n": {
+    "cases": {
+      "block_right": {
+        "stall_q_left_mean_mm": -4.00013,
+        "stall_q_right_mean_mm": -4.00009,
+        "stall_max_pair_diff_mm": 0.00067,
+        "all_max_pair_diff_mm": 0.49487,
+        "stall_left_contact_steps": 0,
+        "stall_right_contact_steps": 701,
+        "release_q_left_final_mm": 4.04738,
+        "release_q_right_final_mm": 4.04767,
+        "release_max_err_mm": 0.04738,
+        "release_max_pair_diff_mm": 0.00029,
+        "peak_vel_mm_s": 30.0,
+        "engine_warn": false,
+        "unilateral_contact_ok": true,
+        "passed": true
+      },
+      "block_left": {
+        "stall_q_left_mean_mm": -4.00013,
+        "stall_q_right_mean_mm": -4.00022,
+        "stall_max_pair_diff_mm": 0.00134,
+        "all_max_pair_diff_mm": 0.32944,
+        "stall_left_contact_steps": 701,
+        "stall_right_contact_steps": 0,
+        "release_q_left_final_mm": 4.04343,
+        "release_q_right_final_mm": 4.04369,
+        "release_max_err_mm": 0.04343,
+        "release_max_pair_diff_mm": 0.00026,
+        "peak_vel_mm_s": 30.0,
+        "engine_warn": false,
+        "unilateral_contact_ok": true,
+        "passed": true
+      }
+    },
+    "passed": true
+  },
+  "test_3_sudden_tube_drop": {
+    "pre_drop_bilateral_steps": 341,
+    "pre_drop_total_steps": 341,
+    "pre_drop_q_hold_mm": -11.84075,
+    "first_contact_loss_step": 1413,
+    "first_overtravel_1mm_step": 1448,
+    "post_drop_contact_steps": 0,
+    "post_drop_q_left_final_mm": -14.04237,
+    "post_drop_q_right_final_mm": -14.04263,
+    "tube_z_drop_mm": -479311.773,
+    "max_pair_diff_all_mm": 0.19081,
+    "peak_vel_mm_s": 30.0,
+    "all_finite": true,
+    "engine_warn": false,
+    "passed": true
+  },
+  "all_passed": true
+}

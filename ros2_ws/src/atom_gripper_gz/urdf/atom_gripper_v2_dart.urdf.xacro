@@ -1,0 +1,186 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    Gazebo Harmonic (DART) simulation wrapper for the inherited ATOM V2 gripper.
+    - Reuses all read-only inherited visual meshes, kinematics, limits, and mount geometry
+      from atom_gripper_description without modifying any inherited asset.
+    - Replaces only the two overlapping coarse finger AABB collisions with the audited
+      4-segment non-overlapping boxes from output/partition_20261222/parts.json
+      (z shifted by -51.964 mm from tool_flange into gripper_mount frame).
+    - Omits URDF <mimic> (unsupported by stock DART) and binds atom::RackPinionCoupling.
+  -->
+  <xacro:include filename="$(find atom_gripper_description)/urdf/atom_mount_v2.urdf.xacro"/>
+
+  <xacro:macro name="atom_gz_box_inertial" params="mass x y z">
+    <inertial>
+      <mass value="${mass}"/>
+      <inertia
+        ixx="${mass * (y * y + z * z) / 12.0}" ixy="0" ixz="0"
+        iyy="${mass * (x * x + z * z) / 12.0}" iyz="0"
+        izz="${mass * (x * x + y * y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="atom_gripper_v2_dart"
+               params="parent prefix:='' enable_coupling:=true enable_contact_sensors:=true
+                       coupling_kp:=9000.0 coupling_kd:=20.0 coupling_ki:=200000.0
+                       coupling_max_int:=25.0 coupling_max_force:=40.0 *origin">
+    <link name="${prefix}tool_flange"/>
+    <joint name="${prefix}tool_flange_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${prefix}tool_flange"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+    <link name="${prefix}gripper_mount"/>
+    <joint name="${prefix}gripper_mount_joint" type="fixed">
+      <parent link="${prefix}tool_flange"/>
+      <child link="${prefix}gripper_mount"/>
+      <origin xyz="0 0 0.051964" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}gripper_base">
+      <xacro:atom_gz_box_inertial mass="0.48" x="0.120" y="0.105" z="0.110"/>
+      <visual>
+        <origin xyz="-0.043494 -0.022225 0.028836" rpy="1.5707963268 1.5707963268 0"/>
+        <geometry>
+          <mesh filename="package://atom_gripper_description/meshes/generated/base.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="atom_body"><color rgba="0.16 0.18 0.20 1"/></material>
+      </visual>
+      <collision name="${prefix}gripper_base_collision">
+        <origin xyz="-0.004999999 -0.000000002 0.051335998"/>
+        <geometry><box size="0.131000004 0.106000000 0.118399998"/></geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}gripper_base_joint" type="fixed">
+      <parent link="${prefix}gripper_mount"/>
+      <child link="${prefix}gripper_base"/>
+    </joint>
+
+    <xacro:atom_mount_v2 parent="${prefix}tool_flange" gripper_base="${prefix}gripper_base" prefix="${prefix}"/>
+
+    <link name="${prefix}left_finger">
+      <xacro:atom_gz_box_inertial mass="0.05" x="0.008" y="0.030" z="0.075"/>
+      <visual>
+        <origin xyz="-0.043494 -0.022225 0.028836" rpy="1.5707963268 1.5707963268 0"/>
+        <geometry>
+          <mesh filename="package://atom_gripper_description/meshes/generated/left_finger.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="atom_left_finger"><color rgba="0.72 0.76 0.78 1"/></material>
+      </visual>
+      <!-- Audited 4-segment non-overlapping boxes from partition_20261222/parts.json -->
+      <collision name="${prefix}left_0">
+        <origin xyz="0.005528131 0.021499998 0.069536000"/>
+        <geometry><box size="0.073943745 0.021000000 0.015999999"/></geometry>
+      </collision>
+      <collision name="${prefix}left_1">
+        <origin xyz="0.030000001 0.023499998 0.078536000"/>
+        <geometry><box size="0.025000004 0.017000000 0.004000000"/></geometry>
+      </collision>
+      <collision name="${prefix}left_2">
+        <origin xyz="0.030000001 0.000499999 0.096036000"/>
+        <geometry><box size="0.025000004 0.062999999 0.033000000"/></geometry>
+      </collision>
+      <collision name="${prefix}left_3">
+        <origin xyz="0.029689656 0.000499999 0.140035998"/>
+        <geometry><box size="0.024379313 0.020999998 0.056999997"/></geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}left_finger_joint" type="prismatic">
+      <parent link="${prefix}gripper_base"/>
+      <child link="${prefix}left_finger"/>
+      <axis xyz="1 0 0"/>
+      <limit lower="-0.015" upper="0.005" effort="20" velocity="0.03"/>
+      <dynamics damping="0.5" friction="0.05"/>
+    </joint>
+
+    <link name="${prefix}right_finger">
+      <xacro:atom_gz_box_inertial mass="0.05" x="0.008" y="0.030" z="0.075"/>
+      <visual>
+        <origin xyz="-0.043494 -0.022225 0.028836" rpy="1.5707963268 1.5707963268 0"/>
+        <geometry>
+          <mesh filename="package://atom_gripper_description/meshes/generated/right_finger.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="atom_right_finger"><color rgba="0.72 0.76 0.78 1"/></material>
+      </visual>
+      <!-- Audited 4-segment non-overlapping boxes from partition_20261222/parts.json -->
+      <collision name="${prefix}right_0">
+        <origin xyz="-0.009208677 -0.020550000 0.069536000"/>
+        <geometry><box size="0.073943744 0.021000000 0.015999999"/></geometry>
+      </collision>
+      <collision name="${prefix}right_1">
+        <origin xyz="-0.033680550 -0.022550000 0.078536000"/>
+        <geometry><box size="0.024999999 0.017000000 0.004000000"/></geometry>
+      </collision>
+      <collision name="${prefix}right_2">
+        <origin xyz="-0.033680550 0.000450000 0.096036000"/>
+        <geometry><box size="0.024999999 0.062999999 0.033000000"/></geometry>
+      </collision>
+      <collision name="${prefix}right_3">
+        <origin xyz="-0.033370204 0.000450000 0.140035998"/>
+        <geometry><box size="0.024379309 0.020999999 0.056999997"/></geometry>
+      </collision>
+    </link>
+    <joint name="${prefix}right_finger_joint" type="prismatic">
+      <parent link="${prefix}gripper_base"/>
+      <child link="${prefix}right_finger"/>
+      <axis xyz="-1 0 0"/>
+      <limit lower="-0.015" upper="0.005" effort="20" velocity="0.03"/>
+      <dynamics damping="0.5" friction="0.05"/>
+    </joint>
+
+    <link name="${prefix}gripper_tcp"/>
+    <joint name="${prefix}gripper_tcp_joint" type="fixed">
+      <parent link="${prefix}gripper_base"/>
+      <child link="${prefix}gripper_tcp"/>
+      <origin xyz="-0.0018 0 0.170536"/>
+    </joint>
+
+    <!-- Silicone 20A / cuvette mean friction (N=10 inclined-plane trials). -->
+    <gazebo reference="${prefix}left_finger">
+      <mu1>0.88</mu1>
+      <mu2>0.88</mu2>
+      <xacro:if value="${enable_contact_sensors}">
+        <sensor name="${prefix}left_contact" type="contact">
+          <always_on>true</always_on>
+          <update_rate>200</update_rate>
+          <topic>/atom/gripper/contact/left</topic>
+          <contact>
+            <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_3_collision_3</collision>
+          </contact>
+        </sensor>
+      </xacro:if>
+    </gazebo>
+    <gazebo reference="${prefix}right_finger">
+      <mu1>0.88</mu1>
+      <mu2>0.88</mu2>
+      <xacro:if value="${enable_contact_sensors}">
+        <sensor name="${prefix}right_contact" type="contact">
+          <always_on>true</always_on>
+          <update_rate>200</update_rate>
+          <topic>/atom/gripper/contact/right</topic>
+          <contact>
+            <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_3_collision_3</collision>
+          </contact>
+        </sensor>
+      </xacro:if>
+    </gazebo>
+
+    <xacro:if value="${enable_coupling}">
+      <gazebo>
+        <plugin filename="libatom_rack_pinion_coupling.so" name="atom::RackPinionCoupling">
+          <leader_joint>${prefix}left_finger_joint</leader_joint>
+          <follower_joint>${prefix}right_finger_joint</follower_joint>
+          <multiplier>1.0</multiplier>
+          <offset>0.0</offset>
+          <stiffness>${coupling_kp}</stiffness>
+          <damping>${coupling_kd}</damping>
+          <integral_gain>${coupling_ki}</integral_gain>
+          <max_integral_force>${coupling_max_int}</max_integral_force>
+          <max_force>${coupling_max_force}</max_force>
+        </plugin>
+      </gazebo>
+    </xacro:if>
+  </xacro:macro>
+</robot>

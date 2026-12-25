@@ -161,8 +161,8 @@ def verify(node, report, *, parked_only=False):
 def main(output, top, *, parked_only=False, omit_action_clients=False):
     if omit_action_clients and not parked_only:
         raise ValueError('Controller comparison is for stationary checks only')
-    if parked_only and top != 0.15:
-        raise ValueError('Static check requires the nominal deck')
+    if parked_only and not math.isclose(top, 0.169, abs_tol=1e-9) and not math.isclose(top, 0.15, abs_tol=1e-9):
+        raise ValueError('Static check requires the nominal TRACER 2.0 (0.169 m) or legacy (0.15 m) deck')
     if not math.isfinite(top) or top <= 0:
         raise ValueError("Expected positive deck height")
     if not Path('/.dockerenv').exists() or any(

@@ -1,5 +1,16 @@
 # Decision Log
 
+## 2026-12-25 — Track 1 simulation integration: `atom_gripper_gz` package, actuator anti-windup, and A04/A07/A08 milestones
+
+1. **Separate `atom_gripper_gz` ROS 2 simulation package (preserves 31 read-only inherited assets)**:
+   Because `tools/gripper/verify_inherited.py` forbids adding or modifying files under `ros2_ws/src/atom_gripper_description` and `hardware/end effector`, the Gazebo Harmonic (DART) bilateral coupling plugin (`libatom_rack_pinion_coupling.so`, with conditional-integration anti-windup and `GZ_SIM_SYSTEM_PLUGIN_PATH` ament hook) and 4-segment non-overlapping finger collision Xacro (`atom_gripper_v2_dart.urdf.xacro`) are packaged in a new `ament_cmake` package `ros2_ws/src/atom_gripper_gz`.
+2. **Leader `JointTrajectoryController` integral clamp (`±0.15 N`) for DART Coulomb friction**:
+   Unilateral `5 N` stall stress testing revealed that unbounded integral gain (`position_i_gain=1200`) on the single-input leader actuator wound up to `−9.6 N` during 1 s hard stall, delaying release by `~400 ms`. Bounding `<position_i_min>-0.15</position_i_min>` and `<position_i_max>0.15</position_i_max>` (1.5× the combined `0.10 N` finger Coulomb friction) keeps unloaded steady-state error `< 0.05 mm` while enabling clean immediate release and bounded `30.0 mm/s` response on sudden tube drop ([A03_ROS2_STRESS_20261225.md](A03_ROS2_STRESS_20261225.md)).
+3. **Preserve historical `0.15 m` snapshot verifiers; advance active MoveIt planning on TRACER 2.0 `0.169 m`**:
+   Freeze `parked_scene/compare.py`, `station_check/review.py`, and `static_sensors/sensor_review.py` as immutable 2026-12-23/24 historical audits. Active whole-robot MoveIt 2 OMPL+FCL planning (`plan_mobile_arm.py`, `check_mobile_moveit.py --base-top-height 0.169`) runs on official TRACER 2.0 geometry (`0.169 m` deck, `link_base Z = 0.974 m`), verified across 4 operational legs and 2 negative collision controls ([A04_MOVEIT_PLAN_20261225.md](A04_MOVEIT_PLAN_20261225.md)).
+4. **A07 dynamic fixed-station baseline (`X_grasp = 0.232 m`, `Z_lift = +38 mm`, explicit temporary `+34.34 mm` offset)**:
+   Stopping horizontal advance at `X_grasp = 0.232 m` on the `small` rack keeps `d435i_body` clear of the front panel by `7.65 mm` while finger tips fully cover the 15 mm tube (`+4.0 mm` rear margin) and stay `3.5 mm` above the guide plate. Lifting `+38 mm` clears the 28 mm guide plate by `+10 mm` and keeps live held-tube wrist re-observation of Tag 1 100% unobstructed. Physical deployment remains gated on A05 optical calibration ([A07_DYNAMIC_LOOP_20261225.md](A07_DYNAMIC_LOOP_20261225.md)).
+
 ## 2026-12-12 — Isolated Harmonic navigation and parked planning checks
 
 Keep D-007, the current vendor pins, the existing Jazzy Nav2 stack and the

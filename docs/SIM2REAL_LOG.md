@@ -1,5 +1,12 @@
 # Simulation-to-Real Log
 
+## 2026-12-25 — Track 1 simulation integration boundaries (A03, A04, A07, A08)
+
+- **A03 `atom_gripper_gz` (`libatom_rack_pinion_coupling.so`)**: Simulated rack-and-pinion coupling uses `Kp=9000 N/m, Kd=20 N·s/m, Ki=200000 N/(m·s)` at `1 ms` DART steps with `±40 N` coupling clamp and leader `JointTrajectoryController` `position_i_min/max = ±0.15 N, cmd_cap = ±5.0 N`; assumes uniform `0.05 N/finger` Coulomb friction and `0.88` silicone-to-tube friction. Real backlash, gear tooth compliance, motor current-to-force nonlinearities, and wet glass friction remain unmeasured ([A03_ROS2_STRESS_20261225.md](A03_ROS2_STRESS_20261225.md)).
+- **A04 MoveIt 2 whole-robot planning**: Verified free-space self-collision and TRACER 2.0 chassis/wheel/pedestal clearance (`0/474` substeps colliding) with `base_top_height=0.169 m` and provisional `0.36 × 0.32 m` pedestal; excludes external lab bench/rack collision geometry, cable harness envelopes, and dynamic base-arm coupling ([A04_MOVEIT_PLAN_20261225.md](A04_MOVEIT_PLAN_20261225.md)).
+- **A07 dynamic fixed-station `small` rack transfer**: Uses a 3-axis horizontal gantry carrying `atom_gripper_gz`, an `18 mm` slotted guide-plate pocket (vs `15.6 mm` nominal circular hole with `0.30 mm/side` radial play), and explicit `+34.3403 mm` lateral compensation for the known temporary simulation camera-to-jaw offset; real transfer requires A05 physical camera/TCP calibration, real 6-DOF xArm 850 servo compliance, and glass-tube optical/friction validation ([A07_DYNAMIC_LOOP_20261225.md](A07_DYNAMIC_LOOP_20261225.md)).
+- **A08 dual-scan jitter/dropout stress**: Verified ROS 2 DDS two-process pairing, `500 ms` wall/ROS timeout enforcement, single-layer dropouts, `600 ms` total blackout, and early low-layer obstacle latching under `LOCALHOST` single-CPU replay; does not replace physical Livox point-cloud filtering, real network jitter, or physical braking distance ([A08_SCAN_STRESS_20261225.md](A08_SCAN_STRESS_20261225.md)).
+
 ## 2026-12-12 — Headless mobile navigation with a fixed upper assembly
 
 The explicit Gazebo variant imports the handover simulation's 55 kg body,

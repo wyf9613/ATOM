@@ -1,0 +1,461 @@
+{
+  "scope": "Stationary TRACER 2.0 (0.169 m) + UF850 + V2 gripper MoveIt 2 OMPL+FCL planning only; no execution.",
+  "sensor_clearance": {
+    "base_top_z_m": 0.169,
+    "pedestal_front_x_m": 0.16,
+    "sensors": {
+      "sim_scan": {
+        "parent": "base_link",
+        "xyz_m": [
+          0.25,
+          0.0,
+          0.25
+        ],
+        "clearance_above_deck_mm": 81.0
+      },
+      "sim_scan_low": {
+        "parent": "base_link",
+        "xyz_m": [
+          0.25,
+          0.0,
+          0.18
+        ],
+        "clearance_above_deck_mm": 11.0
+      },
+      "imu_link": {
+        "parent": "base_link",
+        "xyz_m": [
+          0.0,
+          0.0,
+          0.2
+        ],
+        "clearance_above_deck_mm": 31.0
+      }
+    },
+    "passed": true
+  },
+  "planning": {
+    "base_top_height_m": 0.169,
+    "link_base_z_m": 0.974,
+    "link_base_z_matches": true,
+    "poses": {
+      "parked_zero": {
+        "joint_rad": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": true,
+        "contacts": [],
+        "fk": {
+          "link_base": {
+            "xyz_m": [
+              0.0,
+              0.0,
+              0.974
+            ],
+            "quat_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "link_eef": {
+            "xyz_m": [
+              0.15,
+              -0.0,
+              1.212
+            ],
+            "quat_xyzw": [
+              1.0,
+              0.0,
+              0.0,
+              1e-05
+            ]
+          },
+          "d435i_body": {
+            "xyz_m": [
+              0.15,
+              0.07299,
+              1.06247
+            ],
+            "quat_xyzw": [
+              1.0,
+              0.0,
+              0.0,
+              1e-05
+            ]
+          },
+          "gripper_tcp": {
+            "xyz_m": [
+              0.1482,
+              -1e-05,
+              0.9895
+            ],
+            "quat_xyzw": [
+              1.0,
+              0.0,
+              0.0,
+              1e-05
+            ]
+          }
+        }
+      },
+      "stow": {
+        "joint_rad": [
+          0.0,
+          0.25,
+          -0.35,
+          0.0,
+          -0.6,
+          0.0
+        ],
+        "valid": true,
+        "contacts": [],
+        "fk": {
+          "link_base": {
+            "xyz_m": [
+              0.0,
+              0.0,
+              0.974
+            ],
+            "quat_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "link_eef": {
+            "xyz_m": [
+              0.26785,
+              -0.0,
+              1.35898
+            ],
+            "quat_xyzw": [
+              1.0,
+              -0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "d435i_body": {
+            "xyz_m": [
+              0.26785,
+              0.073,
+              1.20945
+            ],
+            "quat_xyzw": [
+              1.0,
+              -0.0,
+              0.0,
+              0.0
+            ]
+          },
+          "gripper_tcp": {
+            "xyz_m": [
+              0.26605,
+              -0.0,
+              1.13648
+            ],
+            "quat_xyzw": [
+              1.0,
+              -0.0,
+              0.0,
+              0.0
+            ]
+          }
+        }
+      },
+      "pre_observe": {
+        "joint_rad": [
+          0.0,
+          -0.35,
+          -1.55,
+          0.0,
+          0.3708,
+          0.0
+        ],
+        "valid": true,
+        "contacts": [],
+        "fk": {
+          "link_base": {
+            "xyz_m": [
+              0.0,
+              0.0,
+              0.974
+            ],
+            "quat_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "link_eef": {
+            "xyz_m": [
+              0.67513,
+              0.0,
+              1.6898
+            ],
+            "quat_xyzw": [
+              0.70711,
+              0.0,
+              0.70711,
+              0.0
+            ]
+          },
+          "d435i_body": {
+            "xyz_m": [
+              0.82466,
+              0.073,
+              1.6898
+            ],
+            "quat_xyzw": [
+              0.70711,
+              0.0,
+              0.70711,
+              0.0
+            ]
+          },
+          "gripper_tcp": {
+            "xyz_m": [
+              0.89763,
+              0.0,
+              1.688
+            ],
+            "quat_xyzw": [
+              0.70711,
+              0.0,
+              0.70711,
+              0.0
+            ]
+          }
+        }
+      },
+      "approach_ready": {
+        "joint_rad": [
+          0.0,
+          -0.65,
+          -1.45,
+          0.0,
+          0.7708,
+          0.0
+        ],
+        "valid": true,
+        "contacts": [],
+        "fk": {
+          "link_base": {
+            "xyz_m": [
+              0.0,
+              0.0,
+              0.974
+            ],
+            "quat_xyzw": [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          },
+          "link_eef": {
+            "xyz_m": [
+              0.73612,
+              0.0,
+              1.45928
+            ],
+            "quat_xyzw": [
+              0.70711,
+              1e-05,
+              0.70711,
+              0.0
+            ]
+          },
+          "d435i_body": {
+            "xyz_m": [
+              0.88565,
+              0.073,
+              1.45928
+            ],
+            "quat_xyzw": [
+              0.70711,
+              1e-05,
+              0.70711,
+              0.0
+            ]
+          },
+          "gripper_tcp": {
+            "xyz_m": [
+              0.95862,
+              0.0,
+              1.45748
+            ],
+            "quat_xyzw": [
+              0.70711,
+              1e-05,
+              0.70711,
+              0.0
+            ]
+          }
+        }
+      }
+    },
+    "negative_controls": {
+      "neg_pedestal_hit": {
+        "joint_rad": [
+          0.0,
+          -0.95,
+          -0.25,
+          0.0,
+          -0.4,
+          0.0
+        ],
+        "valid": false,
+        "rejected": true,
+        "contact_pairs": [
+          [
+            "arm_pedestal",
+            "gripper_base"
+          ],
+          [
+            "arm_pedestal",
+            "left_finger"
+          ],
+          [
+            "link_base",
+            "camera_bracket"
+          ],
+          [
+            "link_base",
+            "esp32_bracket"
+          ],
+          [
+            "link_base",
+            "flange_adapter"
+          ],
+          [
+            "link_base",
+            "gripper_base"
+          ],
+          [
+            "link_base",
+            "left_finger"
+          ],
+          [
+            "link_base",
+            "right_finger"
+          ]
+        ]
+      },
+      "neg_deep_down_collision": {
+        "joint_rad": [
+          0.0,
+          -1.5,
+          -0.1,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "valid": false,
+        "rejected": true,
+        "contact_pairs": [
+          [
+            "link4",
+            "link1"
+          ],
+          [
+            "link5",
+            "link1"
+          ],
+          [
+            "link_base",
+            "link4"
+          ],
+          [
+            "link_base",
+            "link5"
+          ],
+          [
+            "link_base",
+            "link6"
+          ]
+        ]
+      }
+    },
+    "legs": {
+      "parked_zero_to_stow": {
+        "start": "parked_zero",
+        "goal": "stow",
+        "moveit_code": 1,
+        "planning_time_s": 0.0202,
+        "waypoints": 18,
+        "substeps_checked": 86,
+        "invalid_substeps": 0,
+        "multi_dof_points": 0,
+        "goal_max_err_rad": 0.009329,
+        "tcp_displacement_m": 0.1902,
+        "min_tcp_z_m": 0.9895,
+        "max_tcp_x_m": 0.2671,
+        "first_bad": null,
+        "passed": true
+      },
+      "stow_to_pre_observe": {
+        "start": "stow",
+        "goal": "pre_observe",
+        "moveit_code": 1,
+        "planning_time_s": 0.0102,
+        "waypoints": 31,
+        "substeps_checked": 151,
+        "invalid_substeps": 0,
+        "multi_dof_points": 0,
+        "goal_max_err_rad": 0.009607,
+        "tcp_displacement_m": 0.8376,
+        "min_tcp_z_m": 1.1365,
+        "max_tcp_x_m": 0.8945,
+        "first_bad": null,
+        "passed": true
+      },
+      "pre_observe_to_approach": {
+        "start": "pre_observe",
+        "goal": "approach_ready",
+        "moveit_code": 1,
+        "planning_time_s": 0.0098,
+        "waypoints": 13,
+        "substeps_checked": 61,
+        "invalid_substeps": 0,
+        "multi_dof_points": 0,
+        "goal_max_err_rad": 0.009806,
+        "tcp_displacement_m": 0.2535,
+        "min_tcp_z_m": 1.4419,
+        "max_tcp_x_m": 0.9579,
+        "first_bad": null,
+        "passed": true
+      },
+      "approach_to_stow": {
+        "start": "approach_ready",
+        "goal": "stow",
+        "moveit_code": 1,
+        "planning_time_s": 0.0236,
+        "waypoints": 36,
+        "substeps_checked": 176,
+        "invalid_substeps": 0,
+        "multi_dof_points": 0,
+        "goal_max_err_rad": 0.009842,
+        "tcp_displacement_m": 0.7609,
+        "min_tcp_z_m": 1.1392,
+        "max_tcp_x_m": 0.9586,
+        "first_bad": null,
+        "passed": true
+      }
+    },
+    "all_poses_valid": true,
+    "all_negatives_rejected": true,
+    "all_legs_passed": true
+  },
+  "move_group_exit": 0,
+  "all_passed": true
+}
