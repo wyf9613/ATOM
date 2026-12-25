@@ -1,11 +1,14 @@
-"""Integrated review/fake or externally supplied base. No physical arm control."""
+"""Integrated review, fake, Gazebo or externally supplied base. No physical arm control."""
 from pathlib import Path
 import tempfile
 import yaml
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
+from launch.actions import (
+    DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction, RegisterEventHandler,
+)
+from launch.event_handlers import OnShutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
@@ -15,35 +18,45 @@ def setup(context):
     g = lambda n: LaunchConfiguration(n).perform(context)
     share = Path(get_package_share_directory('atom_base'))
     backend = g('backend')
-    if backend not in {'review', 'fake', 'external'}:
-        raise ValueError('backend must be review, fake or external')
+    if backend not in {'review', 'fake', 'gazebo', 'external'}:
+        raise ValueError('backend must be review, fake, gazebo or external')
     simulated = g('use_sim_time') == 'true'
     if g('gripper') == 'true' and (simulated or backend != 'external'):
         raise ValueError('Physical gripper requires external backend and system clock')
     if backend == 'fake' and simulated:
         raise ValueError('Ideal fake fixture uses wall clock; use_sim_time must be false')
-    description = Path(get_package_share_directory('atom_mobile_description'))
-    actions = [IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(str(description/'launch/display.launch.py')),
-        launch_arguments={
-            'base_top_height': g('base_top_height'), 'pedestal_height': g('pedestal_height'),
-            'arm_mount_yaw': g('arm_mount_yaw'), 'use_sim_time': g('use_sim_time'),
-            'publish_review_joints': 'false' if backend == 'external' else 'true',
-        }.items()),
-        Node(package='atom_base', executable='velocity_gate', output='screen', parameters=[{'use_sim_time': simulated}]),
-    ]
+    mounting = {name: g(name) for name in ('base_top_height', 'pedestal_height', 'arm_mount_yaw')}
+    if backend == 'gazebo':
+        if not simulated:
+            raise ValueError('Gazebo requires use_sim_time:=true')
+        from atom_base.simulation import gazebo_actions
+        actions = gazebo_actions(g('map'), mounting)
+    else:
+        description = Path(get_package_share_directory('atom_mobile_description'))
+        actions = [IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(str(description/'launch/display.launch.py')),
+            launch_arguments={
+                **mounting, 'use_sim_time': g('use_sim_time'),
+                'publish_review_joints': 'false' if backend == 'external' else 'true',
+            }.items())]
+    scan_inputs = {'use_sim_time': simulated}
+    if backend == 'gazebo':
+        scan_inputs['gazebo_scan_pair'] = True
+    actions.append(Node(package='atom_base', executable='velocity_gate', output='screen',
+                        parameters=[scan_inputs]))
     if backend == 'fake':
         actions.append(Node(package='atom_base', executable='kinematic_fixture', output='screen'))
     if g('navigation') == 'true':
-        if backend != 'external':
-            raise ValueError('Nav2 requires external odometry/scan; fake is an interface fixture')
+        if backend not in {'external', 'gazebo'}:
+            raise ValueError('Nav2 requires external or Gazebo odometry and scans')
         config = yaml.safe_load((share/'config/nav2_real.yaml').read_text())
+        if backend == 'gazebo':
+            # A 20 ms BT wait can expire before the next 50 ms controller cycle.
+            # This only changes the simulated cancellation result wait.
+            config['bt_navigator']['ros__parameters']['default_cancel_timeout'] = 500
         config['planner_server']['ros__parameters']['GridBased']['lattice_filepath'] = str(share/'config/lattice_straight_rotate.json')
         config['bt_navigator']['ros__parameters']['default_nav_to_pose_bt_xml'] = str(share/'config/bt_nav_to_pose_clear_wait.xml')
         config['bt_navigator']['ros__parameters']['default_nav_through_poses_bt_xml'] = str(share/'config/bt_nav_through_poses_clear_wait.xml')
-        with tempfile.NamedTemporaryFile(mode='w', prefix='atom_nav2_', suffix='.yaml', delete=False) as f:
-            yaml.safe_dump(config, f, sort_keys=False)
-            params = f.name
         # Compose only the required standard servers. Recent Jazzy bringup also
         # starts route/docking servers, which are outside this integration scope.
         def clock_parameters(value):
@@ -53,8 +66,12 @@ def setup(context):
                     else: clock_parameters(child)
         clock_parameters(config)
         config['map_server']['ros__parameters']['yaml_filename'] = g('map')
-        with open(params, 'w') as stream:
-            yaml.safe_dump(config, stream, sort_keys=False)
+        runtime = tempfile.TemporaryDirectory(prefix='atom_nav2_')
+        params = str(Path(runtime.name) / 'params.yaml')
+        Path(params).write_text(yaml.safe_dump(config, sort_keys=False))
+        actions.append(RegisterEventHandler(
+            OnShutdown(on_shutdown=[OpaqueFunction(function=lambda context: runtime.cleanup())])
+        ))
         servers = (
             ('nav2_map_server', 'map_server', 'map_server', []),
             ('nav2_amcl', 'amcl', 'amcl', []),
@@ -92,8 +109,9 @@ def setup(context):
         if backend == 'review':
             raise ValueError('Fine adjustment requires odometry/scan and calibrated external camera TF')
         for executable in ('tag_goal_publisher', 'fine_adjust_server'):
+            options = scan_inputs if executable == 'fine_adjust_server' else {'use_sim_time': simulated}
             actions.append(Node(package='atom_base', executable=executable, output='screen',
-                                parameters=[str(share/'config/fine_adjust.yaml'), {'use_sim_time': simulated}]))
+                                parameters=[str(share/'config/fine_adjust.yaml'), options]))
     if g('gripper') == 'true':
         actions.append(Node(package='atom_gripper_hardware', executable='hardware_bridge', output='screen', parameters=[{
             'port': g('gripper_port'), 'enable_motion': g('gripper_motion') == 'true',
@@ -108,7 +126,7 @@ def generate_launch_description():
         'backend': 'review', 'navigation': 'false', 'web': 'false', 'port': '8080',
         'fine_adjust': 'false', 'gripper': 'false', 'gripper_motion': 'false',
         'gripper_port': '/dev/ttyUSB0', 'use_sim_time': 'false',
-        'base_top_height': '0.15', 'pedestal_height': '0.805', 'arm_mount_yaw': '0.0',
+        'base_top_height': '0.169', 'pedestal_height': '0.805', 'arm_mount_yaw': '0.0',
         'map': str(share/'maps/robotics_lab_2026-10-07.yaml'),
     }
     return LaunchDescription([*[DeclareLaunchArgument(n, default_value=v) for n,v in defaults.items()],

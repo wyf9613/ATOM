@@ -1,0 +1,6 @@
+control	none	-	0	900000000	0
+rgb_gap	sim_timeout	j	462772579687	300000000	2
+both_gap	wall_timeout	t	462788608478	300000000	2
+duplicate	duplicate	i	462756292825	300000000	6
+joint_gap	missing_pair	i	462756292825	300000000	6
+lost_pair	missing_pair	i	462756292825	300000000	6

@@ -1,0 +1,644 @@
+{
+  "source_tmp": "tmp/sightline_1jXlEfZe",
+  "cases": 18,
+  "all_target_detected": true,
+  "all_observations_equal_seat": true,
+  "small_jaw_equals_axis_rgb": {
+    "search": true,
+    "centre": true
+  },
+  "four_tube_transparency": 0.72,
+  "rows": [
+    {
+      "name": "four_search_seat",
+      "rack": "four",
+      "stage": "search",
+      "placement": "seat",
+      "anchor": 1,
+      "target": 0,
+      "above_mm": 47.5,
+      "tube_from_lens_mm": [
+        339.3,
+        0.0,
+        -20.0
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "a8ada8161a167c7491fa674d84e5715c85426a285bcf4c3d3ae9925234ddddb9",
+      "full_diff_px_vs_seat": 0,
+      "max_diff_vs_seat": 0,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9025,
+        "pct": 0.0,
+        "gray_min": 18,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "four_search_jaw",
+      "rack": "four",
+      "stage": "search",
+      "placement": "jaw",
+      "anchor": 1,
+      "target": 0,
+      "above_mm": 47.5,
+      "tube_from_lens_mm": [
+        47.95,
+        -34.34,
+        27.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "07c972dc15ca8d4bc377d505b019947405db6fdcec02c5035893351fa145349b",
+      "full_diff_px_vs_seat": 50045,
+      "max_diff_vs_seat": 39,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9025,
+        "pct": 0.0,
+        "gray_min": 18,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "four_search_axis",
+      "rack": "four",
+      "stage": "search",
+      "placement": "axis",
+      "anchor": 1,
+      "target": 0,
+      "above_mm": 47.5,
+      "tube_from_lens_mm": [
+        47.95,
+        0.0,
+        27.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "522155b228f0257fea400d4a0e0458b65bce6b128e99568e611115bc2d44b4c5",
+      "full_diff_px_vs_seat": 97198,
+      "max_diff_vs_seat": 26,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9025,
+        "pct": 0.0,
+        "gray_min": 18,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {
+        "1": {
+          "diff_px": 9025,
+          "area_px": 9025,
+          "pct": 100.0,
+          "gray_min": 21,
+          "gray_max": 237
+        }
+      },
+      "timing_ns": 200000000
+    },
+    {
+      "name": "four_centre_seat",
+      "rack": "four",
+      "stage": "centre",
+      "placement": "seat",
+      "anchor": 0,
+      "target": 0,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        339.3,
+        70.0,
+        27.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "75cd3936151b50554d349c3d0854eae3b68c9aa498f2967cb471730d31c17fdb",
+      "full_diff_px_vs_seat": 0,
+      "max_diff_vs_seat": 0,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 18,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "four_centre_jaw",
+      "rack": "four",
+      "stage": "centre",
+      "placement": "jaw",
+      "anchor": 0,
+      "target": 0,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        47.95,
+        -34.34,
+        27.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "50e768bda2f6b270675bafa7902a9f0c8c7b44624845572bc54fb9264b06030c",
+      "full_diff_px_vs_seat": 49585,
+      "max_diff_vs_seat": 39,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 18,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "four_centre_axis",
+      "rack": "four",
+      "stage": "centre",
+      "placement": "axis",
+      "anchor": 0,
+      "target": 0,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        47.95,
+        0.0,
+        27.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "1db0ea2fe1b4fce9399573e38c500404fd176299a16ae0734611be89b2b5fda3",
+      "full_diff_px_vs_seat": 100406,
+      "max_diff_vs_seat": 32,
+      "target_roi_vs_seat": {
+        "diff_px": 8836,
+        "area_px": 8836,
+        "pct": 100.0,
+        "gray_min": 21,
+        "gray_max": 237
+      },
+      "tag_roi_hits_vs_seat": {
+        "0": {
+          "diff_px": 8836,
+          "area_px": 8836,
+          "pct": 100.0,
+          "gray_min": 21,
+          "gray_max": 237
+        }
+      },
+      "timing_ns": 200000000
+    },
+    {
+      "name": "small_search_seat",
+      "rack": "small",
+      "stage": "search",
+      "placement": "seat",
+      "anchor": 2,
+      "target": 1,
+      "above_mm": 29.0,
+      "tube_from_lens_mm": [
+        279.0,
+        0.0,
+        27.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "bb902fd6b0838d9bc8cf80961dff1a02ddff53e607eacba5c474bae19778576b",
+      "full_diff_px_vs_seat": 0,
+      "max_diff_vs_seat": 0,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9120,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "small_search_jaw",
+      "rack": "small",
+      "stage": "search",
+      "placement": "jaw",
+      "anchor": 2,
+      "target": 1,
+      "above_mm": 29.0,
+      "tube_from_lens_mm": [
+        47.95,
+        -34.34,
+        56.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "691de48b0a99d29e4ba04e11da4bc47e746ece2e5eb9d514562f296c7e3fded8",
+      "full_diff_px_vs_seat": 2916,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9120,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "small_search_axis",
+      "rack": "small",
+      "stage": "search",
+      "placement": "axis",
+      "anchor": 2,
+      "target": 1,
+      "above_mm": 29.0,
+      "tube_from_lens_mm": [
+        47.95,
+        0.0,
+        56.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "691de48b0a99d29e4ba04e11da4bc47e746ece2e5eb9d514562f296c7e3fded8",
+      "full_diff_px_vs_seat": 2916,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9120,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "small_centre_seat",
+      "rack": "small",
+      "stage": "centre",
+      "placement": "seat",
+      "anchor": 1,
+      "target": 1,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        279.0,
+        -60.0,
+        56.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "c6d02ccb4084904e37c59a607725285ea8c2b9683cb6405fb21ee93ad3603c31",
+      "full_diff_px_vs_seat": 0,
+      "max_diff_vs_seat": 0,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "small_centre_jaw",
+      "rack": "small",
+      "stage": "centre",
+      "placement": "jaw",
+      "anchor": 1,
+      "target": 1,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        47.95,
+        -34.34,
+        56.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "40998ed8127fd59883451cd50ba9cb4e904fe6334c33bb80eeac3319c98767d8",
+      "full_diff_px_vs_seat": 2394,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "small_centre_axis",
+      "rack": "small",
+      "stage": "centre",
+      "placement": "axis",
+      "anchor": 1,
+      "target": 1,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        47.95,
+        0.0,
+        56.5
+      ],
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "40998ed8127fd59883451cd50ba9cb4e904fe6334c33bb80eeac3319c98767d8",
+      "full_diff_px_vs_seat": 2394,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "large_search_seat",
+      "rack": "large",
+      "stage": "search",
+      "placement": "seat",
+      "anchor": 7,
+      "target": 6,
+      "above_mm": 44.0,
+      "tube_from_lens_mm": [
+        279.0,
+        0.0,
+        25.0
+      ],
+      "visible_ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "2ec64bae2ca8da2026911bc29ef1240c41ef8285f455b2a0137276475efb7527",
+      "full_diff_px_vs_seat": 0,
+      "max_diff_vs_seat": 0,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9025,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "large_search_jaw",
+      "rack": "large",
+      "stage": "search",
+      "placement": "jaw",
+      "anchor": 7,
+      "target": 6,
+      "above_mm": 44.0,
+      "tube_from_lens_mm": [
+        47.95,
+        -34.34,
+        69.0
+      ],
+      "visible_ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "7b48be6597dc2868b90c2c5e9b6aeab92cae03316a2d82244c15bc77c0265984",
+      "full_diff_px_vs_seat": 8044,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9025,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "large_search_axis",
+      "rack": "large",
+      "stage": "search",
+      "placement": "axis",
+      "anchor": 7,
+      "target": 6,
+      "above_mm": 44.0,
+      "tube_from_lens_mm": [
+        47.95,
+        0.0,
+        69.0
+      ],
+      "visible_ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "f65b5fc05f6a9a8ec924bd8056bb4cd1f7ce1af68cd6e3902b346b1c29e69972",
+      "full_diff_px_vs_seat": 8043,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 9025,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "large_centre_seat",
+      "rack": "large",
+      "stage": "centre",
+      "placement": "seat",
+      "anchor": 6,
+      "target": 6,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        279.0,
+        -60.0,
+        69.0
+      ],
+      "visible_ids": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "ca95437c336f81c782be712fd39def702560ebc3704a0049cae1c8457dc415eb",
+      "full_diff_px_vs_seat": 0,
+      "max_diff_vs_seat": 0,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "large_centre_jaw",
+      "rack": "large",
+      "stage": "centre",
+      "placement": "jaw",
+      "anchor": 6,
+      "target": 6,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        47.95,
+        -34.34,
+        69.0
+      ],
+      "visible_ids": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "0c396f79ad903b75afb93fb0f8bca199880e61c97d67e648df6b70b3cac71864",
+      "full_diff_px_vs_seat": 7023,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    },
+    {
+      "name": "large_centre_axis",
+      "rack": "large",
+      "stage": "centre",
+      "placement": "axis",
+      "anchor": 6,
+      "target": 6,
+      "above_mm": 0.0,
+      "tube_from_lens_mm": [
+        47.95,
+        0.0,
+        69.0
+      ],
+      "visible_ids": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "target_detected": true,
+      "observations_equal_seat": true,
+      "rgb_sha256": "7807972481332b176fc22abefe9ac05b8bb91b9f7738fe804bc4dadf18a3aa21",
+      "full_diff_px_vs_seat": 7022,
+      "max_diff_vs_seat": 129,
+      "target_roi_vs_seat": {
+        "diff_px": 0,
+        "area_px": 8836,
+        "pct": 0.0,
+        "gray_min": 12,
+        "gray_max": 255
+      },
+      "tag_roi_hits_vs_seat": {},
+      "timing_ns": 200000000
+    }
+  ]
+}

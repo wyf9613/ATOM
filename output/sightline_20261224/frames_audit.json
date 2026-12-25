@@ -1,0 +1,695 @@
+{
+  "fixture_sha256": "75e2b4f80886dff13e9dd1e64ea69bf0542910f5697901d4cf91096a8ef73865",
+  "opencv": "4.6.0",
+  "script_sha256": "fdfafccbe38543d4cf98b764c10eb145c5855c2434a304525e92305a49a96aef",
+  "mesh_sha256": [
+    "0e8558bbbbb482864305aefe43db8cdabe04d62f56b49396f5c97b297b7befff",
+    "151f85edbb3b82d300fdbf3f63ea6ca66cfcfb1c779479808be109cf4bec5a8f",
+    "36bf766fb9dec396e7ec91ed7e96359c02fd341ddc66ccbdfe771f55c0349502",
+    "470c6f710e505d9b31b76b660d53f8b5d923f77acb5dcf3fa1909044368f7eef",
+    "49e50969e76e31777b1c5a7d18b94775a3a24a66fa43ee36944487c8e322e143",
+    "4dde126133395051f6f105e68876b0ea40f241c1bd4ed774302bf57df6789c98"
+  ],
+  "racks": {
+    "four": {
+      "case": "four_1",
+      "ns": 2000000,
+      "png_sha256": "f2034073fdb6e9c8fe68035420520060dd3d5c7c2dd4d12548bec9bc726174dc",
+      "sdf_sha256": "dbfab05250e0451b98e30b40360ac68a4aa60649c962c24c69632e432a86b1b7",
+      "excluded_ids": [],
+      "duplicate_guard_rejected": false,
+      "diagnostic_fit_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "tags": {
+        "0": {
+          "tag_origin_mm": [
+            642.05,
+            -71.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            741.35,
+            -71.84027533,
+            -45.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            27.5,
+            -99.3
+          ],
+          "tag_from_panel_mm": -1.2999999999999972,
+          "panel_to_axis_mm": 98.0,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 0,
+          "estimated_centre_error_mm": [
+            -0.17986817,
+            0.31902078,
+            4.09013681
+          ],
+          "estimated_up_dot": 0.9993038439212675,
+          "estimated_normal_dot": 0.9993026622120105
+        },
+        "1": {
+          "tag_origin_mm": [
+            642.05,
+            -1.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            741.35,
+            -1.84027533,
+            -45.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            27.5,
+            -99.3
+          ],
+          "tag_from_panel_mm": -1.2999999999999972,
+          "panel_to_axis_mm": 98.0,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 0,
+          "estimated_centre_error_mm": [
+            -0.07138424,
+            0.31893601,
+            4.08017417
+          ],
+          "estimated_up_dot": 0.9993038439212675,
+          "estimated_normal_dot": 0.9993026622120105
+        },
+        "2": {
+          "tag_origin_mm": [
+            642.05,
+            68.15972467,
+            -73.0
+          ],
+          "centre_mm": [
+            741.35,
+            68.15972467,
+            -45.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            27.5,
+            -99.3
+          ],
+          "tag_from_panel_mm": -1.2999999999999972,
+          "panel_to_axis_mm": 98.0,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 0,
+          "estimated_centre_error_mm": [
+            0.03709969,
+            0.31885124,
+            4.07021154
+          ],
+          "estimated_up_dot": 0.9993038439212675,
+          "estimated_normal_dot": 0.9993026622120105
+        },
+        "3": {
+          "tag_origin_mm": [
+            642.05,
+            138.15972467,
+            -73.0
+          ],
+          "centre_mm": [
+            741.35,
+            138.15972467,
+            -45.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            27.5,
+            -99.3
+          ],
+          "tag_from_panel_mm": -1.2999999999999972,
+          "panel_to_axis_mm": 98.0,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 0,
+          "estimated_centre_error_mm": [
+            0.14558362,
+            0.31876647,
+            4.06024891
+          ],
+          "estimated_up_dot": 0.9993038439212675,
+          "estimated_normal_dot": 0.9993026622120105
+        }
+      },
+      "pnp_from_simulation_inputs": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          -1.0
+        ]
+      ],
+      "simulated_reference_minus_black_mm": -0.20000000000004547
+    },
+    "small": {
+      "case": "cover_6.8",
+      "ns": 2000000,
+      "png_sha256": "7361f3c6699e131cecce5d7c9ba29e90a8855f911542f5e06be9977533ffc888",
+      "sdf_sha256": "a0aaa3b7175ec7210329a53829a4432473e80ae4a03c492b847aae8029d2a75f",
+      "excluded_ids": [
+        0
+      ],
+      "duplicate_guard_rejected": true,
+      "diagnostic_fit_ids": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "tags": {
+        "0": {
+          "tag_origin_mm": [
+            642.05,
+            118.15972467,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            118.15972467,
+            -16.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -56.5,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180
+        },
+        "1": {
+          "tag_origin_mm": [
+            642.05,
+            58.15972467,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            58.15972467,
+            -16.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -56.5,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            4.91503725,
+            -0.07965844,
+            -1.39069612
+          ],
+          "estimated_up_dot": 0.99894016102491,
+          "estimated_normal_dot": 0.9989151124056398
+        },
+        "2": {
+          "tag_origin_mm": [
+            642.05,
+            -1.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            -1.84027533,
+            -16.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -56.5,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            4.4900019,
+            -0.0781529,
+            -1.39346044
+          ],
+          "estimated_up_dot": 0.99894016102491,
+          "estimated_normal_dot": 0.9989151124056398
+        },
+        "3": {
+          "tag_origin_mm": [
+            642.05,
+            -61.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            -61.84027533,
+            -16.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -56.5,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            4.06496655,
+            -0.07664736,
+            -1.39622475
+          ],
+          "estimated_up_dot": 0.99894016102491,
+          "estimated_normal_dot": 0.9989151124056398
+        },
+        "4": {
+          "tag_origin_mm": [
+            642.05,
+            -121.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            -121.84027533,
+            -16.5
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -56.5,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            3.63993119,
+            -0.07514182,
+            -1.39898907
+          ],
+          "estimated_up_dot": 0.99894016102491,
+          "estimated_normal_dot": 0.9989151124056398
+        }
+      },
+      "print_sha256": "cb083cd630f939cc340a615c31f148909945d598d05f1cdbc10c4f5c1cd8e530"
+    },
+    "large": {
+      "case": "large_7",
+      "ns": 2000000,
+      "png_sha256": "876acd99cf4fb5249f40436de5298307cd5016748dac8dd4b066fd1ff27865f6",
+      "sdf_sha256": "d1f4209a18cc1628f466b068594865cb8e4ebea89746882c2a09f4472dc29d9e",
+      "excluded_ids": [],
+      "duplicate_guard_rejected": false,
+      "diagnostic_fit_ids": [
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "tags": {
+        "5": {
+          "tag_origin_mm": [
+            642.05,
+            118.15972467,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            118.15972467,
+            -4.0
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -69.0,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            3.23870527,
+            0.38098096,
+            -1.162162
+          ],
+          "estimated_up_dot": 0.9992064445831045,
+          "estimated_normal_dot": 0.9992058522280474
+        },
+        "6": {
+          "tag_origin_mm": [
+            642.05,
+            58.15972467,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            58.15972467,
+            -4.0
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -69.0,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            3.30432897,
+            0.38101698,
+            -1.15807193
+          ],
+          "estimated_up_dot": 0.9992064445831045,
+          "estimated_normal_dot": 0.9992058522280474
+        },
+        "7": {
+          "tag_origin_mm": [
+            642.05,
+            -1.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            -1.84027533,
+            -4.0
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -69.0,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            3.36995266,
+            0.38105301,
+            -1.15398187
+          ],
+          "estimated_up_dot": 0.9992064445831045,
+          "estimated_normal_dot": 0.9992058522280474
+        },
+        "8": {
+          "tag_origin_mm": [
+            642.05,
+            -61.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            -61.84027533,
+            -4.0
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -69.0,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            3.43557636,
+            0.38108904,
+            -1.1498918
+          ],
+          "estimated_up_dot": 0.9992064445831045,
+          "estimated_normal_dot": 0.9992058522280474
+        },
+        "9": {
+          "tag_origin_mm": [
+            642.05,
+            -121.84027533,
+            -73.0
+          ],
+          "centre_mm": [
+            681.05,
+            -121.84027533,
+            -4.0
+          ],
+          "tag_to_centre_mm": [
+            0.0,
+            -69.0,
+            -39.0
+          ],
+          "tag_from_panel_mm": -0.20000000000004547,
+          "panel_to_axis_mm": 38.799999999999955,
+          "bench_from_tag": [
+            [
+              0,
+              0,
+              -1
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              -1,
+              0
+            ]
+          ],
+          "code_rotation_deg": 180,
+          "estimated_centre_error_mm": [
+            3.50120005,
+            0.38112506,
+            -1.14580174
+          ],
+          "estimated_up_dot": 0.9992064445831045,
+          "estimated_normal_dot": 0.9992058522280474
+        }
+      },
+      "print_sha256": "f4784ff696c9ad0b519b7abea6f3cd4cd004cf6a7b9d4f5169a2fa1021b6a7f3"
+    }
+  }
+}

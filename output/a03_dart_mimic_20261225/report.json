@@ -1,0 +1,216 @@
+{
+  "backend": "gz-physics-dartsim-plugin",
+  "plugin": "atom::RackPinionCoupling",
+  "params": {
+    "stiffness": 9000.0,
+    "damping": 20.0,
+    "integral_gain": 200000.0,
+    "max_force": 40.0
+  },
+  "pulse": {
+    "cases": {
+      "uncoupled_left": {
+        "steps": 20,
+        "left_peak_abs_mm": 0.086415,
+        "right_peak_abs_mm": 0.0,
+        "max_pair_diff_mm": 0.086415,
+        "center_shift_max_mm": 0.043207,
+        "left_peak_vel_mm_s": 11.6669,
+        "right_peak_vel_mm_s": 0.0,
+        "final_left_mm": -0.086415,
+        "final_right_mm": 0.0,
+        "engine_warn": false
+      },
+      "coupled_zero": {
+        "steps": 20,
+        "left_peak_abs_mm": 0.0,
+        "right_peak_abs_mm": 0.0,
+        "max_pair_diff_mm": 0.0,
+        "center_shift_max_mm": 0.0,
+        "left_peak_vel_mm_s": 0.0,
+        "right_peak_vel_mm_s": 0.0,
+        "final_left_mm": 0.0,
+        "final_right_mm": 0.0,
+        "engine_warn": false
+      },
+      "coupled_left": {
+        "steps": 20,
+        "left_peak_abs_mm": 0.019041,
+        "right_peak_abs_mm": 0.018751,
+        "max_pair_diff_mm": 0.009874,
+        "center_shift_max_mm": 0.004937,
+        "left_peak_vel_mm_s": 4.9304,
+        "right_peak_vel_mm_s": 5.0604,
+        "final_left_mm": -0.019041,
+        "final_right_mm": -0.018751,
+        "engine_warn": false
+      },
+      "coupled_right": {
+        "steps": 20,
+        "left_peak_abs_mm": 0.018751,
+        "right_peak_abs_mm": 0.019041,
+        "max_pair_diff_mm": 0.009874,
+        "center_shift_max_mm": 0.004937,
+        "left_peak_vel_mm_s": 5.0604,
+        "right_peak_vel_mm_s": 4.9304,
+        "final_left_mm": -0.018751,
+        "final_right_mm": -0.019041,
+        "engine_warn": false
+      }
+    },
+    "mirror_driven_diff_mm": 0.0,
+    "mirror_passive_diff_mm": 0.0,
+    "passed": true
+  },
+  "unloaded_trajectory": {
+    "samples": 10000,
+    "max_pair_error_mm": 0.0271,
+    "peak_vel_mm_s": [
+      30.0,
+      20.637
+    ],
+    "min_mm": [
+      -12.0728,
+      -12.0728
+    ],
+    "max_mm": [
+      0.0696,
+      0.0696
+    ],
+    "windows": [
+      {
+        "start_s": 0.5,
+        "target_mm": 0.0,
+        "median_mm": [
+          -0.0,
+          0.0
+        ],
+        "max_error_mm": 0.0
+      },
+      {
+        "start_s": 2.5,
+        "target_mm": -9.0,
+        "median_mm": [
+          -9.0435,
+          -9.0435
+        ],
+        "max_error_mm": 0.0435
+      },
+      {
+        "start_s": 4.5,
+        "target_mm": 0.0,
+        "median_mm": [
+          0.0195,
+          0.0195
+        ],
+        "max_error_mm": 0.0195
+      },
+      {
+        "start_s": 6.5,
+        "target_mm": -12.0,
+        "median_mm": [
+          -12.0728,
+          -12.0728
+        ],
+        "max_error_mm": 0.0728
+      },
+      {
+        "start_s": 8.5,
+        "target_mm": 0.0,
+        "median_mm": [
+          0.0696,
+          0.0696
+        ],
+        "max_error_mm": 0.0696
+      }
+    ],
+    "failures": [],
+    "passed": true
+  },
+  "bilateral_grasp": {
+    "trials": {
+      "small_15mm_yaw0": {
+        "diameter_mm": 15.0,
+        "yaw_deg": 0.0,
+        "downward_load_n": 0.14715,
+        "expected_touch_q_mm": -11.84,
+        "final_left_mm": -11.8412,
+        "final_right_mm": -11.8395,
+        "max_pair_error_mm": 0.05942,
+        "hold_pair_error_mm": 0.00168,
+        "gauge_total_drift_mm": 0.0381,
+        "gauge_hold_drift_mm": 0.001,
+        "gauge_hold_z_slip_mm": 0.0,
+        "hold_steps": 801,
+        "left_contact_hold_steps": 801,
+        "right_contact_hold_steps": 801,
+        "bilateral_contact_hold_steps": 801,
+        "left_max_depth_mm": 0.00378,
+        "right_max_depth_mm": 0.02282,
+        "bilateral_hold_ok": true
+      },
+      "small_15mm_yaw180": {
+        "diameter_mm": 15.0,
+        "yaw_deg": 180.0,
+        "downward_load_n": 0.14715,
+        "expected_touch_q_mm": -11.84,
+        "final_left_mm": -11.8412,
+        "final_right_mm": -11.8395,
+        "max_pair_error_mm": 0.05942,
+        "hold_pair_error_mm": 0.00168,
+        "gauge_total_drift_mm": 0.0381,
+        "gauge_hold_drift_mm": 0.001,
+        "gauge_hold_z_slip_mm": 0.0,
+        "hold_steps": 801,
+        "left_contact_hold_steps": 801,
+        "right_contact_hold_steps": 801,
+        "bilateral_contact_hold_steps": 801,
+        "left_max_depth_mm": 0.00378,
+        "right_max_depth_mm": 0.02282,
+        "bilateral_hold_ok": true
+      },
+      "large_25mm_yaw0": {
+        "diameter_mm": 25.0,
+        "yaw_deg": 0.0,
+        "downward_load_n": 0.24525,
+        "expected_touch_q_mm": -6.84,
+        "final_left_mm": -6.8412,
+        "final_right_mm": -6.8395,
+        "max_pair_error_mm": 0.04153,
+        "hold_pair_error_mm": 0.00168,
+        "gauge_total_drift_mm": 0.0267,
+        "gauge_hold_drift_mm": 0.0,
+        "gauge_hold_z_slip_mm": 0.0,
+        "hold_steps": 801,
+        "left_contact_hold_steps": 801,
+        "right_contact_hold_steps": 801,
+        "bilateral_contact_hold_steps": 801,
+        "left_max_depth_mm": 0.00491,
+        "right_max_depth_mm": 0.01446,
+        "bilateral_hold_ok": true
+      },
+      "large_25mm_yaw180": {
+        "diameter_mm": 25.0,
+        "yaw_deg": 180.0,
+        "downward_load_n": 0.24525,
+        "expected_touch_q_mm": -6.84,
+        "final_left_mm": -6.8412,
+        "final_right_mm": -6.8395,
+        "max_pair_error_mm": 0.04153,
+        "hold_pair_error_mm": 0.00168,
+        "gauge_total_drift_mm": 0.0267,
+        "gauge_hold_drift_mm": 0.0,
+        "gauge_hold_z_slip_mm": 0.0,
+        "hold_steps": 801,
+        "left_contact_hold_steps": 801,
+        "right_contact_hold_steps": 801,
+        "bilateral_contact_hold_steps": 801,
+        "left_max_depth_mm": 0.00491,
+        "right_max_depth_mm": 0.01446,
+        "bilateral_hold_ok": true
+      }
+    },
+    "passed": true
+  },
+  "all_passed": true
+}

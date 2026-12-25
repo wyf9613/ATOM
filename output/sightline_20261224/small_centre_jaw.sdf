@@ -1,0 +1,351 @@
+<sdf version="1.11">
+  <world name="bench"><model name="ATOM_UF850">
+    <link name="rail" /><joint name="anchor" type="fixed"><parent>world</parent><child>rail</child></joint><joint name="tool_flange_joint" type="prismatic">
+      <pose relative_to="__model__">0 0 0 1.5707963267948959 -5.5511151231257827e-17 1.5707963267948959</pose>
+      <parent>rail</parent>
+      <child>tool_flange</child>
+    <axis><xyz>0 0 1</xyz>
+        <limit><lower>0</lower><upper>0.475</upper><velocity>0.06</velocity></limit></axis></joint>
+    <link name="tool_flange">
+      <pose relative_to="tool_flange_joint">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0.05196400000000001 0 0 0</pose>
+        <mass>0.47999999999999998</mass>
+        <inertia>
+          <ixx>0.00092499999999999961</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0010599999999999991</iyy>
+          <iyz>0</iyz>
+          <izz>0.0010169999999999999</izz>
+        </inertia>
+      </inertial>
+      <collision name="tool_flange_fixed_joint_lump__flange_adapter_collision">
+        <pose>0 0 0.025000000000000001 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.085000000000000006 0.113 0.055</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="tool_flange_fixed_joint_lump__gripper_base_collision_1">
+        <pose>-0.0049999989999999998 -2.0000000000000001e-09 0.103299998 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.131000004 0.106 0.11839999800000001</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="tool_flange_fixed_joint_lump__camera_bracket_collision_2">
+        <pose>0 -0.064049998999999996 0.1145 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.066000000000000003 0.049900001999999999 0.045999999999999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="tool_flange_fixed_joint_lump__d435i_body_collision_3">
+        <pose>0 -0.072999999999999995 0.14952499999999999 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.090999999999999998 0.025999999999999999 0.02605</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="tool_flange_fixed_joint_lump__esp32_bracket_collision_4">
+        <pose>0 0.048550000000000003 0.1255 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.042999999999999997 0.0189 0.068000000000000005</size>
+          </box>
+        </geometry>
+      </collision>
+      <visual name="tool_flange_fixed_joint_lump__flange_adapter_visual">
+        <pose>-0.043493999999999998 -0.022225000000000002 0.080799999999999997 1.570796326794897 1.5707963267948966 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/mount/flange_adapter.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.3125 0.5625 0.81249994 1</diffuse>
+          <ambient>0.3125 0.5625 0.81249994 1</ambient>
+        </material>
+      </visual>
+      <visual name="tool_flange_fixed_joint_lump__gripper_base_visual_1">
+        <pose>-0.043493999999999998 -0.022225000000000002 0.080800000000000011 1.570796326794897 1.5707963267948966 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/base.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.199999988 0.225000009 0.25 1</diffuse>
+          <ambient>0.199999988 0.225000009 0.25 1</ambient>
+        </material>
+      </visual>
+      <visual name="tool_flange_fixed_joint_lump__camera_bracket_visual_2">
+        <pose>-0.043493999999999998 -0.022225000000000002 0.080800000000000011 1.570796326794897 1.5707963267948966 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/mount/camera_bracket.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.3125 0.5625 0.81249994 1</diffuse>
+          <ambient>0.3125 0.5625 0.81249994 1</ambient>
+        </material>
+      </visual>
+      <visual name="tool_flange_fixed_joint_lump__d435i_body_visual_3">
+        <pose>0 -0.072999999999999995 0.14952499999999999 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.089999999999999997 0.025000000000000001 0.025049999999999999</size>
+          </box>
+        </geometry>
+        <material>
+          <diffuse>0.6875 0.712499976 0.75000006 1</diffuse>
+          <ambient>0.6875 0.712499976 0.75000006 1</ambient>
+        </material>
+      </visual>
+      <visual name="tool_flange_fixed_joint_lump__esp32_bracket_visual_4">
+        <pose>-0.043493999999999998 -0.022225000000000002 0.080800000000000011 1.570796326794897 1.5707963267948966 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/mount/esp32_bracket.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.3125 0.5625 0.81249994 1</diffuse>
+          <ambient>0.3125 0.5625 0.81249994 1</ambient>
+        </material>
+      </visual>
+    <sensor name="sim_rgb" type="camera"><topic>/bench/rgb</topic>
+        <pose>0.0325 -0.073 0.16205 -1.5707963267948966 -1.5707963267948966 0</pose>
+        <update_rate>10</update_rate><always_on>true</always_on><camera>
+        <horizontal_fov>1.2217304763960306</horizontal_fov>
+        <image><width>800</width><height>600</height><format>R8G8B8</format></image>
+        <clip><near>0.002</near><far>3</far></clip></camera></sensor></link>
+    <joint name="left_finger_joint" type="prismatic">
+      <pose relative_to="tool_flange">0 0 0.051964000000000003 0 0 0</pose>
+      <parent>tool_flange</parent>
+      <child>left_finger</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit>
+          <lower>-0.014999999999999999</lower>
+          <upper>0.0050000000000000001</upper>
+          <effort>20</effort>
+          <velocity>0.029999999999999999</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.5</damping>
+          <friction>0.050000000000000003</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="left_finger">
+      <pose relative_to="left_finger_joint">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.050000000000000003</mass>
+        <inertia>
+          <ixx>2.71875e-05</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>2.3704166666666669e-05</iyy>
+          <iyz>0</iyz>
+          <izz>4.0166666666666666e-06</izz>
+        </inertia>
+      </inertial>
+      <collision name="left_finger_collision">
+        <pose>0.0055281310000000004 0.00049999899999999999 0.115035999 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.073943745000000005 0.062999999000000001 0.106999996</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode />
+          </contact>
+          <friction>
+            <ode>
+              <mu>0.88</mu>
+              <mu2>0.88</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="left_finger_visual">
+        <pose>-0.043493999999999998 -0.022225000000000002 0.028836000000000001 1.570796326794897 1.5707963267948966 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/left_finger.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.900000036 0.949999988 0.974999964 1</diffuse>
+          <ambient>0.900000036 0.949999988 0.974999964 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <joint name="right_finger_joint" type="prismatic">
+      <pose relative_to="tool_flange">0 0 0.051964000000000003 0 0 0</pose>
+      <parent>tool_flange</parent>
+      <child>right_finger</child>
+      <axis>
+        <xyz>-1 0 0</xyz>
+        <mimic joint="left_finger_joint">
+          <multiplier>1</multiplier>
+          <offset>0</offset>
+          <reference>0</reference>
+        </mimic>
+        <limit>
+          <lower>-0.014999999999999999</lower>
+          <upper>0.0050000000000000001</upper>
+          <effort>20</effort>
+          <velocity>0.029999999999999999</velocity>
+        </limit>
+        <dynamics>
+          <damping>0.5</damping>
+          <friction>0.050000000000000003</friction>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name="right_finger">
+      <pose relative_to="right_finger_joint">0 0 0 0 0 0</pose>
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.050000000000000003</mass>
+        <inertia>
+          <ixx>2.71875e-05</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>2.3704166666666669e-05</iyy>
+          <iyz>0</iyz>
+          <izz>4.0166666666666666e-06</izz>
+        </inertia>
+      </inertial>
+      <collision name="right_finger_collision">
+        <pose>-0.0092086770000000002 0.00044999999999999999 0.115035999 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.073943744000000006 0.062999999000000001 0.106999996</size>
+          </box>
+        </geometry>
+        <surface>
+          <contact>
+            <ode />
+          </contact>
+          <friction>
+            <ode>
+              <mu>0.88</mu>
+              <mu2>0.88</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <visual name="right_finger_visual">
+        <pose>-0.043493999999999998 -0.022225000000000002 0.028836000000000001 1.570796326794897 1.5707963267948966 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/right_finger.stl</uri>
+          </mesh>
+        </geometry>
+        <material>
+          <diffuse>0.900000036 0.949999988 0.974999964 1</diffuse>
+          <ambient>0.900000036 0.949999988 0.974999964 1</ambient>
+        </material>
+      </visual>
+    </link>
+    <frame name="flange_adapter_joint" attached_to="tool_flange">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="flange_adapter" attached_to="flange_adapter_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="camera_bracket_joint" attached_to="gripper_base">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="camera_bracket" attached_to="camera_bracket_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="d435i_body_joint" attached_to="gripper_base">
+      <pose>0 -0.072999999999999995 0.097560999999999995 0 0 0</pose>
+    </frame>
+    <frame name="d435i_body" attached_to="d435i_body_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="esp32_bracket_joint" attached_to="gripper_base">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="esp32_bracket" attached_to="esp32_bracket_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="gripper_tcp_joint" attached_to="gripper_base">
+      <pose>-0.0018 0 0.17053599999999999 0 0 0</pose>
+    </frame>
+    <frame name="gripper_tcp" attached_to="gripper_tcp_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="gripper_base_joint" attached_to="gripper_mount">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="gripper_base" attached_to="gripper_base_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+    <frame name="gripper_mount_joint" attached_to="tool_flange">
+      <pose>0 0 0.051964000000000003 0 0 0</pose>
+    </frame>
+    <frame name="gripper_mount" attached_to="gripper_mount_joint">
+      <pose>0 0 0 0 0 0</pose>
+    </frame>
+  <plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController">
+        <joint_name>left_finger_joint</joint_name><topic>/bench/left</topic>
+        <p_gain>120</p_gain><i_gain>0</i_gain><d_gain>7</d_gain>
+        <cmd_min>-20</cmd_min><cmd_max>20</cmd_max></plugin><plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"><topic>/bench/joints</topic></plugin><plugin filename="gz-sim-joint-position-controller-system" name="gz::sim::systems::JointPositionController"><joint_name>tool_flange_joint</joint_name>
+        <topic>/bench/slide</topic><use_velocity_commands>true</use_velocity_commands>
+        <cmd_max>0.06</cmd_max><cmd_min>-0.06</cmd_min></plugin><plugin filename="gz-sim-pose-publisher-system" name="gz::sim::systems::PosePublisher"><publish_link_pose>true</publish_link_pose>
+        <update_frequency>50</update_frequency></plugin></model>
+<plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" /><plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin><scene><ambient>0.65 0.66 0.7 1</ambient>
+        <background>0.80 0.85 0.9 1</background></scene><light name="key" type="directional">
+        <direction>-0.65 0.5 -1</direction><diffuse>0.7 0.68 0.64 1</diffuse>
+        <cast_shadows>true</cast_shadows></light><model name="side"><static>true</static>
+        <pose>0.42 -0.85 0.18 0 0.25326576623075286 1.5707963267948966</pose><link name="observer">
+        <sensor name="side" type="camera"><topic>/bench/side</topic>
+        <update_rate>10</update_rate><always_on>true</always_on>
+        <camera><horizontal_fov>1.0</horizontal_fov>
+        <image><width>640</width><height>480</height><format>R8G8B8</format></image>
+        <clip><near>0.025</near><far>3</far></clip></camera></sensor></link></model><model name="small_visual_only"><static>true</static><link name="panel"><visual name="panel"><pose>0.64375 -0.0018402753288146415 -0.073 0 0 0</pose><geometry><box><size>0.003 0.320 0.063</size></box></geometry><material><ambient>0.34 0.21 0.09 1</ambient><diffuse>0.34 0.21 0.09 1</diffuse><emissive>0.34 0.21 0.09 1</emissive></material></visual><visual name="seat"><pose>0.6810499999999999 -0.0018402753288146415 -0.043 0 0 0</pose><geometry><box><size>0.072 0.314 0.003</size></box></geometry><material><ambient>0.28 0.15 0.06 1</ambient><diffuse>0.28 0.15 0.06 1</diffuse><emissive>0.28 0.15 0.06 1</emissive></material></visual><visual name="side-1"><pose>0.6810499999999999 -0.16034027532881465 -0.055 0 0 0</pose><geometry><box><size>0.09 0.003 0.099</size></box></geometry><material><ambient>0.28 0.15 0.06 1</ambient><diffuse>0.28 0.15 0.06 1</diffuse><emissive>0.28 0.15 0.06 1</emissive></material></visual><visual name="guide-1"><pose>0.6590499999999999 -0.0018402753288146415 -0.015 0 0 0</pose><geometry><box><size>0.028 0.314 0.003</size></box></geometry><material><ambient>0.28 0.15 0.06 1</ambient><diffuse>0.28 0.15 0.06 1</diffuse><emissive>0.28 0.15 0.06 1</emissive></material></visual><visual name="side1"><pose>0.6810499999999999 0.15665972467118536 -0.055 0 0 0</pose><geometry><box><size>0.09 0.003 0.099</size></box></geometry><material><ambient>0.28 0.15 0.06 1</ambient><diffuse>0.28 0.15 0.06 1</diffuse><emissive>0.28 0.15 0.06 1</emissive></material></visual><visual name="guide1"><pose>0.70305 -0.0018402753288146415 -0.015 0 0 0</pose><geometry><box><size>0.028 0.314 0.003</size></box></geometry><material><ambient>0.28 0.15 0.06 1</ambient><diffuse>0.28 0.15 0.06 1</diffuse><emissive>0.28 0.15 0.06 1</emissive></material></visual><visual name="tag0_paper"><pose>0.6421699999999999 0.11815972467118536 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.05 0.05</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_black"><pose>0.6420699999999999 0.11815972467118536 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.04 0.04</size></box></geometry><material><ambient>0.003 0.003 0.003 1</ambient><diffuse>0.003 0.003 0.003 1</diffuse><emissive>0.003 0.003 0.003 1</emissive></material></visual><visual name="tag0_1_1"><pose>0.6419699999999999 0.13065972467118536 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_1_2"><pose>0.6419699999999999 0.12565972467118536 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_1_4"><pose>0.6419699999999999 0.11565972467118536 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_1_6"><pose>0.6419699999999999 0.10565972467118535 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_2_2"><pose>0.6419699999999999 0.12565972467118536 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_2_3"><pose>0.6419699999999999 0.12065972467118535 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_2_4"><pose>0.6419699999999999 0.11565972467118536 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_2_6"><pose>0.6419699999999999 0.10565972467118535 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_3_2"><pose>0.6419699999999999 0.12565972467118536 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_3_3"><pose>0.6419699999999999 0.12065972467118535 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_4_1"><pose>0.6419699999999999 0.13065972467118536 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_4_3"><pose>0.6419699999999999 0.12065972467118535 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_5_2"><pose>0.6419699999999999 0.12565972467118536 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_5_4"><pose>0.6419699999999999 0.11565972467118536 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_5_5"><pose>0.6419699999999999 0.11065972467118536 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag0_6_4"><pose>0.6419699999999999 0.11565972467118536 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tube0">
+            <pose>0.6810499999999999 0.11815972467118536 -0.0165 0 0 0</pose>
+            <geometry><cylinder><radius>0.0075</radius><length>0.05</length></cylinder></geometry>
+            <material><ambient>0.1 0.55 0.7 1</ambient><emissive>0.03 0.22 0.3 1</emissive></material></visual><visual name="tag1_paper"><pose>0.6421699999999999 0.05815972467118536 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.05 0.05</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_black"><pose>0.6420699999999999 0.05815972467118536 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.04 0.04</size></box></geometry><material><ambient>0.003 0.003 0.003 1</ambient><diffuse>0.003 0.003 0.003 1</diffuse><emissive>0.003 0.003 0.003 1</emissive></material></visual><visual name="tag1_1_1"><pose>0.6419699999999999 0.07065972467118536 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_1_2"><pose>0.6419699999999999 0.06565972467118536 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_1_4"><pose>0.6419699999999999 0.05565972467118536 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_1_5"><pose>0.6419699999999999 0.05065972467118536 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_2_2"><pose>0.6419699999999999 0.06565972467118536 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_2_4"><pose>0.6419699999999999 0.05565972467118536 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_2_5"><pose>0.6419699999999999 0.05065972467118536 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_2_6"><pose>0.6419699999999999 0.045659724671185356 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_3_1"><pose>0.6419699999999999 0.07065972467118536 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_3_2"><pose>0.6419699999999999 0.06565972467118536 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_3_3"><pose>0.6419699999999999 0.060659724671185355 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_3_4"><pose>0.6419699999999999 0.05565972467118536 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_4_2"><pose>0.6419699999999999 0.06565972467118536 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_4_3"><pose>0.6419699999999999 0.060659724671185355 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_5_1"><pose>0.6419699999999999 0.07065972467118536 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_5_3"><pose>0.6419699999999999 0.060659724671185355 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_5_4"><pose>0.6419699999999999 0.05565972467118536 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_5_6"><pose>0.6419699999999999 0.045659724671185356 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_6_3"><pose>0.6419699999999999 0.060659724671185355 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag1_6_6"><pose>0.6419699999999999 0.045659724671185356 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tube1">
+            <pose>0.6810499999999999 0.05815972467118536 -0.0165 0 0 0</pose>
+            <geometry><cylinder><radius>0.0075</radius><length>0.05</length></cylinder></geometry>
+            <material><ambient>0.1 0.55 0.7 1</ambient><emissive>0.03 0.22 0.3 1</emissive></material></visual><visual name="tag2_paper"><pose>0.6421699999999999 -0.0018402753288146415 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.05 0.05</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_black"><pose>0.6420699999999999 -0.0018402753288146415 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.04 0.04</size></box></geometry><material><ambient>0.003 0.003 0.003 1</ambient><diffuse>0.003 0.003 0.003 1</diffuse><emissive>0.003 0.003 0.003 1</emissive></material></visual><visual name="tag2_1_1"><pose>0.6419699999999999 0.010659724671185358 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_1_2"><pose>0.6419699999999999 0.005659724671185359 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_1_4"><pose>0.6419699999999999 -0.0043402753288146415 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_1_5"><pose>0.6419699999999999 -0.00934027532881464 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_1_6"><pose>0.6419699999999999 -0.014340275328814642 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_2_2"><pose>0.6419699999999999 0.005659724671185359 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_2_5"><pose>0.6419699999999999 -0.00934027532881464 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_3_1"><pose>0.6419699999999999 0.010659724671185358 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_4_3"><pose>0.6419699999999999 0.0006597246711853586 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_4_6"><pose>0.6419699999999999 -0.014340275328814642 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_5_4"><pose>0.6419699999999999 -0.0043402753288146415 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_6_3"><pose>0.6419699999999999 0.0006597246711853586 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_6_4"><pose>0.6419699999999999 -0.0043402753288146415 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag2_6_5"><pose>0.6419699999999999 -0.00934027532881464 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tube2">
+            <pose>0.44999999999999996 0.023819449341185368 -0.0165 0 0 0</pose>
+            <geometry><cylinder><radius>0.0075</radius><length>0.05</length></cylinder></geometry>
+            <material><ambient>0.1 0.55 0.7 1</ambient><emissive>0.03 0.22 0.3 1</emissive></material></visual><visual name="tag3_paper"><pose>0.6421699999999999 -0.06184027532881464 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.05 0.05</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_black"><pose>0.6420699999999999 -0.06184027532881464 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.04 0.04</size></box></geometry><material><ambient>0.003 0.003 0.003 1</ambient><diffuse>0.003 0.003 0.003 1</diffuse><emissive>0.003 0.003 0.003 1</emissive></material></visual><visual name="tag3_1_1"><pose>0.6419699999999999 -0.04934027532881464 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_1_2"><pose>0.6419699999999999 -0.05434027532881464 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_1_3"><pose>0.6419699999999999 -0.05934027532881464 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_1_6"><pose>0.6419699999999999 -0.07434027532881464 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_2_4"><pose>0.6419699999999999 -0.06434027532881464 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_2_5"><pose>0.6419699999999999 -0.06934027532881464 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_2_6"><pose>0.6419699999999999 -0.07434027532881464 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_3_1"><pose>0.6419699999999999 -0.04934027532881464 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_3_4"><pose>0.6419699999999999 -0.06434027532881464 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_3_5"><pose>0.6419699999999999 -0.06934027532881464 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_3_6"><pose>0.6419699999999999 -0.07434027532881464 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_4_1"><pose>0.6419699999999999 -0.04934027532881464 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_4_3"><pose>0.6419699999999999 -0.05934027532881464 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_4_6"><pose>0.6419699999999999 -0.07434027532881464 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_5_1"><pose>0.6419699999999999 -0.04934027532881464 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_5_2"><pose>0.6419699999999999 -0.05434027532881464 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_5_5"><pose>0.6419699999999999 -0.06934027532881464 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_6_2"><pose>0.6419699999999999 -0.05434027532881464 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag3_6_3"><pose>0.6419699999999999 -0.05934027532881464 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tube3">
+            <pose>0.6810499999999999 -0.06184027532881464 -0.0165 0 0 0</pose>
+            <geometry><cylinder><radius>0.0075</radius><length>0.05</length></cylinder></geometry>
+            <material><ambient>0.1 0.55 0.7 1</ambient><emissive>0.03 0.22 0.3 1</emissive></material></visual><visual name="tag4_paper"><pose>0.6421699999999999 -0.12184027532881464 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.05 0.05</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_black"><pose>0.6420699999999999 -0.12184027532881464 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.04 0.04</size></box></geometry><material><ambient>0.003 0.003 0.003 1</ambient><diffuse>0.003 0.003 0.003 1</diffuse><emissive>0.003 0.003 0.003 1</emissive></material></visual><visual name="tag4_1_1"><pose>0.6419699999999999 -0.10934027532881464 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_1_2"><pose>0.6419699999999999 -0.11434027532881465 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_1_3"><pose>0.6419699999999999 -0.11934027532881464 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_1_5"><pose>0.6419699999999999 -0.12934027532881465 -0.0605 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_2_1"><pose>0.6419699999999999 -0.10934027532881464 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_2_2"><pose>0.6419699999999999 -0.11434027532881465 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_2_3"><pose>0.6419699999999999 -0.11934027532881464 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_2_4"><pose>0.6419699999999999 -0.12434027532881464 -0.0655 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_3_1"><pose>0.6419699999999999 -0.10934027532881464 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_3_3"><pose>0.6419699999999999 -0.11934027532881464 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_3_4"><pose>0.6419699999999999 -0.12434027532881464 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_3_5"><pose>0.6419699999999999 -0.12934027532881465 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_3_6"><pose>0.6419699999999999 -0.13434027532881465 -0.0705 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_4_3"><pose>0.6419699999999999 -0.11934027532881464 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_4_5"><pose>0.6419699999999999 -0.12934027532881465 -0.0755 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_5_1"><pose>0.6419699999999999 -0.10934027532881464 -0.0805 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_6_1"><pose>0.6419699999999999 -0.10934027532881464 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tag4_6_5"><pose>0.6419699999999999 -0.12934027532881465 -0.0855 0 0 0</pose><geometry><box><size>0.00004 0.005 0.005</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="tube4">
+            <pose>0.6810499999999999 -0.12184027532881464 -0.0165 0 0 0</pose>
+            <geometry><cylinder><radius>0.0075</radius><length>0.05</length></cylinder></geometry>
+            <material><ambient>0.1 0.55 0.7 1</ambient><emissive>0.03 0.22 0.3 1</emissive></material></visual><visual name="decoy_paper"><pose>0.6421699999999999 0.22315972467118536 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.1 0.1</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_black"><pose>0.6420699999999999 0.22315972467118536 -0.073 0 0 0</pose><geometry><box><size>0.00004 0.08 0.08</size></box></geometry><material><ambient>0.003 0.003 0.003 1</ambient><diffuse>0.003 0.003 0.003 1</diffuse><emissive>0.003 0.003 0.003 1</emissive></material></visual><visual name="decoy_1_1"><pose>0.6419699999999999 0.24815972467118536 -0.048 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_1_2"><pose>0.6419699999999999 0.23815972467118535 -0.048 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_1_4"><pose>0.6419699999999999 0.21815972467118536 -0.048 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_1_6"><pose>0.6419699999999999 0.19815972467118537 -0.048 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_2_2"><pose>0.6419699999999999 0.23815972467118535 -0.058 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_2_3"><pose>0.6419699999999999 0.22815972467118537 -0.058 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_2_4"><pose>0.6419699999999999 0.21815972467118536 -0.058 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_2_6"><pose>0.6419699999999999 0.19815972467118537 -0.058 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_3_2"><pose>0.6419699999999999 0.23815972467118535 -0.068 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_3_3"><pose>0.6419699999999999 0.22815972467118537 -0.068 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_4_1"><pose>0.6419699999999999 0.24815972467118536 -0.078 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_4_3"><pose>0.6419699999999999 0.22815972467118537 -0.078 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_5_2"><pose>0.6419699999999999 0.23815972467118535 -0.088 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_5_4"><pose>0.6419699999999999 0.21815972467118536 -0.088 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_5_5"><pose>0.6419699999999999 0.20815972467118535 -0.088 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual><visual name="decoy_6_4"><pose>0.6419699999999999 0.21815972467118536 -0.098 0 0 0</pose><geometry><box><size>0.00004 0.01 0.01</size></box></geometry><material><ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><emissive>1 1 1 1</emissive></material></visual></link><pose>-0.23999999999999994 -0.02565972467 0.0 0 0 0</pose></model><model name="overview"><static>true</static>
+        <pose>0.259 0.02 0.82 0 1.5707963267948966 0</pose><link name="observer">
+        <sensor name="overview" type="camera"><topic>/bench/overview</topic>
+        <update_rate>10</update_rate><always_on>true</always_on>
+        <camera><horizontal_fov>0.817</horizontal_fov>
+        <image><width>1280</width><height>1152</height><format>R8G8B8</format></image>
+        <clip><near>0.025</near><far>3</far></clip></camera></sensor></link></model></world></sdf>

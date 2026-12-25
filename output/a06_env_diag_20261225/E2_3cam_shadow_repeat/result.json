@@ -1,0 +1,118 @@
+{
+  "mode": "E2_3cam_shadow_repeat",
+  "scene": {
+    "cameras": [
+      {
+        "name": "sim_rgb",
+        "topic": "/bench/rgb",
+        "always_on": "true",
+        "width": 800,
+        "height": 600
+      },
+      {
+        "name": "side",
+        "topic": "/bench/side",
+        "always_on": "true",
+        "width": 640,
+        "height": 480
+      },
+      {
+        "name": "overview",
+        "topic": "/bench/overview",
+        "always_on": "true",
+        "width": 1280,
+        "height": 1152
+      }
+    ],
+    "total_pixels": 2261760,
+    "cast_shadows": [
+      "true"
+    ]
+  },
+  "use_render_events": false,
+  "cv_threads": 4,
+  "wall_total_ms": 4617.0,
+  "window_600ms_wall_ms": 788.06,
+  "window_rtf": 0.7614,
+  "per_step_ms": {
+    "p50": 0.994,
+    "p95": 2.214,
+    "p99": 5.244,
+    "max": 34.002
+  },
+  "capture_period_ms": {
+    "values": [
+      121.72,
+      136.54,
+      128.79,
+      143.26,
+      130.85,
+      126.9
+    ],
+    "median": 129.82,
+    "min": 121.72,
+    "max": 143.26,
+    "exceeds_150ms": 0
+  },
+  "render_passes": {
+    "count": 0,
+    "total_all_passes": 0,
+    "median_ms": 0.0,
+    "max_ms": 0.0,
+    "sum_window_ms": 0
+  },
+  "rail_samples": 1100,
+  "rail_max_abs_mm": 0.0,
+  "guest_max_clock_gap_ms": 23.048,
+  "frames": {
+    "frames_received": 7,
+    "frames_detected": 7,
+    "frames_matching_ref_rgb": 7,
+    "errors": [],
+    "step_to_native_ms": {
+      "median": 67.08,
+      "max": 78.09
+    },
+    "step_to_py_in_ms": {
+      "median": 68.18,
+      "max": 79.56
+    },
+    "detect_ms": {
+      "median": 6.97,
+      "max": 7.69
+    },
+    "prev_to_ready_wall_ms": {
+      "values": [
+        145.92,
+        136.47,
+        149.31,
+        141.33,
+        137.57,
+        126.91
+      ],
+      "median": 139.45,
+      "max": 149.31,
+      "pass_150ms": true
+    },
+    "prev_to_ready_sim_ms": {
+      "values": [
+        148.0,
+        147.0,
+        145.0,
+        147.0,
+        146.0,
+        140.0
+      ],
+      "median": 146.5,
+      "max": 148.0,
+      "pass_150ms": true
+    },
+    "native_control": {
+      "reason": "none",
+      "source": "-",
+      "tripped": 0,
+      "image": 900000000,
+      "rejected": 0
+    }
+  }
+}

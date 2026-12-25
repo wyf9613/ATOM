@@ -1,5 +1,44 @@
 # Decision Log
 
+## 2026-12-12 — Isolated Harmonic navigation and parked planning checks
+
+Keep D-007, the current vendor pins, the existing Jazzy Nav2 stack and the
+vendor UF850 OMPL configuration. Use `backend:=gazebo use_sim_time:=true` for
+a dedicated navigation fixture. Gazebo supplies wheel odometry and the only
+odom → base_link transform. AMCL owns map → odom. The existing velocity gate
+is the sole ROS drive source. The two simulated scan planes have their own
+frames. No hardware or SDK motion path is added.
+
+For navigation, lock tool and arm joints at zero in a derived model. The
+same description feeds Gazebo and robot_state_publisher. The default review
+model stays unchanged. The parked MoveIt check instead uses the original
+movable assembly with trajectory execution disabled and checks every returned
+waypoint. The two runs have different purposes and do not establish mobile
+manipulation. Preserve all existing collision checks.
+
+In Gazebo only, wait up to 500 ms for the Nav2 BT cancellation result. The
+installed Nav2 1.3.13 `bt_action_server_impl.hpp` uses a separate 20 ms
+`default_cancel_timeout`. We reproduced a timeout before a successful
+controller cancellation at 20 Hz. The velocity gate stops independently.
+Hardware timeouts and navigation parameters are unchanged.
+
+See [plan and evidence](MOBILE_SIM_PLAN_20261212.md).
+
+## 2026-12-12 — Preserve observation age through delayed TF and alignment
+
+Keep up to five frames per stream in the existing observer. Pair on the
+same optical frame with up to 35 ms skew, prefer the newest valid RGB
+timestamp with available TF and use the earlier monotonic receipt time.
+Retry partial initial boards on the same pixels using OpenCV AprilTag
+quads. Accept the new pass only if it contains all required IDs.
+
+After alignment, retain the 3 s settling window. Require the selected tag
+and rack estimate to share a fresh post-move frame. If needed, hold still
+for at most one additional observation window. Keep the original 1 s
+maximum age. Reject the next segment on timeout. No new ROS node or
+motion client is introduced. The offline run does not validate transport
+latency, time synchronization or camera calibration on physical hardware.
+
 ## 2026-10-22 — Mobile integration branch, Jazzy migration and explicit mount datums
 
 - User requests a new base/gripper integration branch and the arm's existing
@@ -390,3 +429,45 @@ base driver or reuse older Tracer geometry without version verification. Honour
 the user's deletion of source_cad; remove its current directory listing rather
 than restoring empty scaffolding. No full mobile URDF or hardware control is
 claimed by this preparation.
+
+## 2026-12-15 · Integration test scope
+
+Per user direction, use the capstone/ATOM integration branch and the project's own ATOM gripper for manipulation tests. Check the expanded assembly and its meshes. The vendor G1 demo and its temporary camera parameters are excluded from integrated-tool evidence. [Review](INTEGRATE_20261215.md)
+
+### 2026-12-23 保留继承的夹爪
+
+依用户明确要求，在已有夹爪上完成软件集成。保留原设计、模型、安装、碰撞、传动及限位。发现偏差记录并报告，不修改原件或替换仿真夹爪。离线截面仅供诊断。核验范围见 [基线说明](TOOTH_PROFILES_20261223.md)。
+
+### 2026-12-23 · Base Tag inputs
+
+The existing base detector keeps its single-marker PnP result only when a second, dense search confirms the same location without any conflicting copy. Pair raw image and calibration by exact acquisition time and frame. Base-frame results require TF at that acquisition time. See [counterexamples and limitations](TAG_REVIEW_20261223.md). The multi-Tag comparison remains an offline diagnostic. No camera pose, station geometry or gripper change is authorized by these results.
+
+### 2026-12-23 · Fine-adjust control state
+
+Publish the ROS nanosecond stamp in the existing velocity gate status. Consume live grants and keep stop state latched. A fresh grant requires a new correction. Reject inconsistent or old inputs without refreshing observation age. See [offline input tests and compatibility](BASE_INPUTS_20261223.md). Preserve the existing movement owners and control gains.
+
+### 2026-12-23 · Route isolation
+
+Bind asynchronous navigation results, feedback and waiting callbacks to the route that created them. Correlated requests and events carry the same request ID and issue time. Continue accepting legacy commands but never treat an uncorrelated arrival as a parking handoff in the [offline review](PARKING_HANDOFF_20261223.md).
+
+### 2026-12-24 · Preserve request identity through forwarding
+
+Keep the caller's ROS nanosecond issue time, request ID and full correlated label across the web bridge. Preserve legacy commands without qualifying them for parking handoff. Keep ownership of a cancelled pending localization goal until its response and terminal result have been handled. Leave mobile startup localization disabled by default. See the [offline two-station comparison](STATION_TRANSFER_20261224.md).
+
+### 2026-12-24 · Manual bench evidence
+
+Use the archived BP1 Trial as a read-only reference for [CSV review](BENCH_REVIEW_20261224.md). Check recorded host and device intervals independently. Preserve unknown command receipt and machine state for manual trials. No device output, retry or new runtime node.
+
+2026-12-24 UTC，仿真腕部 RGB 采用同帧名、同曝光时刻及同尺寸的 CameraInfo，冲突时丢弃。保留原订阅默认值及 RGB-D 处理。支持单个 ROS 2 RGB 话题显式覆盖可靠性，仅在离线诊断启用。[四批采集和重放](BENCH_BRIDGE_20261224.md)未使用额外控制节点。
+
+### 2026-12-24 · Gazebo front scan inputs
+
+Keep the existing velocity and fine-adjustment nodes and their respective 0.40 m and 0.25 m thresholds. On the Gazebo backend only, require matching acquisition times from the two configured scan slices before clearing an obstacle. The [stationary low-block comparison](STATIC_SENSORS_20261224.md) found seven missed observations with the upper slice alone. Leave external drivers and the independent Nav2 monitor unchanged pending measured sensor coverage.
+
+### 2026-12-25 · Adopt official AgileX TRACER 2.0 primitive geometry (A04)
+
+Per user approval, replace the placeholder mobile-base dimensions in `atom_mobile_description` (`tracer_review.urdf.xacro`, `tracer_harmonic.xacro`, `atom_mobile.urdf.xacro`, `display.launch.py`, `mobile.launch.py`) with the official AgileX TRACER 2.0 simplified primitive geometry from `agilexrobotics/ugv_gazebo_sim@49e93b4b` (`tracer/tracer2_description/urdf/tracer2_description.urdf`): body box `0.702 × 0.585 × 0.141 m` (`X = -0.0107 m`, `Z ∈ [0.028, 0.169] m`), default `base_top_height = 0.169 m` (yielding `link_base Z = 0.974 m` with the `0.805 m` pedestal), drive wheels `r = 0.0625 m, l = 0.038 m` at `X = -0.018818 m, Y = ±0.26235 m, Z = 0.0625 m` (`wheel_separation = 0.5247 m`), and four `r = 0.02 m` caster support spheres. MoveIt 2.12.4 FCL parked self-collision check now passes with `0` collisions (`bounds = 1`, `core_exit = 0`) and 12/12 mobile description/simulation pytest checks pass. Custom aluminium pedestal footprint (`0.36 × 0.32 m`), base plate thickness, and weighed inertials remain pending physical lab measurement. See [A04_TRACER2_GEOMETRY_20261225.md](A04_TRACER2_GEOMETRY_20261225.md).
+
+### 2026-12-25 · Adopt DART + bilateral 1:1 coupling plugin for A03 simulation
+
+Per user approval following [A03_NARROWPHASE_ROOTCAUSE_20261225.md](A03_NARROWPHASE_ROOTCAUSE_20261225.md), use stock `gz-physics-dartsim-plugin` paired with `atom::RackPinionCoupling` (`tools/gripper/dart_mimic/rack_pinion_coupling.cc`) instead of single-precision Bullet Featherstone for ATOM V2 gripper contact and grasp simulation, while keeping all 31 inherited gripper assets unmodified. Standalone DART validation passed unilateral bidirectional force transfer (`0.0 mm` mirror error), `10 s` unloaded single-input trajectory (`0.027 mm` max pair error), and `15/25 mm` dynamic bilateral grasp with `1×` weight hold (`801/801` bilateral steps, `0.000 mm` Z slip, `0°/180°` invariant). See [A03_DART_MIMIC_20261225.md](A03_DART_MIMIC_20261225.md).

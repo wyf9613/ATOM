@@ -1,0 +1,751 @@
+{
+  "station": "station_02",
+  "rack": "small",
+  "target_tag": 2,
+  "distance_mm": 240,
+  "steps": 1100,
+  "physics_step_ms": 1,
+  "target_hz": 1000,
+  "standalone_opencv_ms": {
+    "1": {
+      "n": 20,
+      "median_ms": 7.372,
+      "min_ms": 6.723,
+      "max_ms": 13.455
+    },
+    "4": {
+      "n": 20,
+      "median_ms": 4.401,
+      "min_ms": 3.365,
+      "max_ms": 7.818
+    }
+  },
+  "arms": [
+    {
+      "mode": "A_physics_only",
+      "scene": {
+        "cameras": [],
+        "total_pixels": 0,
+        "cast_shadows": [
+          "true"
+        ]
+      },
+      "use_render_events": false,
+      "cv_threads": 4,
+      "wall_total_ms": 3384.53,
+      "window_600ms_wall_ms": 601.21,
+      "window_rtf": 0.998,
+      "per_step_ms": {
+        "p50": 0.837,
+        "p95": 1.734,
+        "p99": 1.911,
+        "max": 2.105
+      },
+      "capture_period_ms": {
+        "values": [
+          100.13,
+          100.66,
+          99.74,
+          99.95,
+          100.95,
+          99.79
+        ],
+        "median": 100.04,
+        "min": 99.74,
+        "max": 100.95,
+        "exceeds_150ms": 0
+      },
+      "render_passes": {
+        "count": 0,
+        "total_all_passes": 0,
+        "median_ms": 0.0,
+        "max_ms": 0.0,
+        "sum_window_ms": 0
+      },
+      "rail_samples": 1100,
+      "rail_max_abs_mm": 0.0,
+      "guest_max_clock_gap_ms": 21.655,
+      "frames": null
+    },
+    {
+      "mode": "B_wrist_1cam_noshadow",
+      "scene": {
+        "cameras": [
+          {
+            "name": "sim_rgb",
+            "topic": "/bench/rgb",
+            "always_on": "true",
+            "width": 800,
+            "height": 600
+          }
+        ],
+        "total_pixels": 480000,
+        "cast_shadows": [
+          "false"
+        ]
+      },
+      "use_render_events": false,
+      "cv_threads": 4,
+      "wall_total_ms": 4813.49,
+      "window_600ms_wall_ms": 666.66,
+      "window_rtf": 0.9,
+      "per_step_ms": {
+        "p50": 0.905,
+        "p95": 1.965,
+        "p99": 3.41,
+        "max": 7.923
+      },
+      "capture_period_ms": {
+        "values": [
+          109.75,
+          113.31,
+          111.86,
+          114.3,
+          108.19,
+          109.26
+        ],
+        "median": 110.8,
+        "min": 108.19,
+        "max": 114.3,
+        "exceeds_150ms": 0
+      },
+      "render_passes": {
+        "count": 0,
+        "total_all_passes": 0,
+        "median_ms": 0.0,
+        "max_ms": 0.0,
+        "sum_window_ms": 0
+      },
+      "rail_samples": 1100,
+      "rail_max_abs_mm": 0.0,
+      "guest_max_clock_gap_ms": 27.321,
+      "frames": {
+        "frames_received": 7,
+        "frames_detected": 7,
+        "frames_matching_ref_rgb": 0,
+        "errors": [],
+        "step_to_native_ms": {
+          "median": 29.61,
+          "max": 43.16
+        },
+        "step_to_py_in_ms": {
+          "median": 31.55,
+          "max": 44.13
+        },
+        "detect_ms": {
+          "median": 5.71,
+          "max": 8.09
+        },
+        "prev_to_ready_wall_ms": {
+          "values": [
+            119.01,
+            119.68,
+            132.88,
+            109.67,
+            112.42,
+            115.94
+          ],
+          "median": 117.47,
+          "max": 132.88,
+          "pass_150ms": true
+        },
+        "prev_to_ready_sim_ms": {
+          "values": [
+            128.0,
+            125.0,
+            139.0,
+            132.0,
+            126.0,
+            118.0
+          ],
+          "median": 127.0,
+          "max": 139.0,
+          "pass_150ms": true
+        },
+        "native_control": {
+          "reason": "none",
+          "source": "-",
+          "tripped": 0,
+          "image": 900000000,
+          "rejected": 0
+        }
+      }
+    },
+    {
+      "mode": "C_wrist_1cam_shadow",
+      "scene": {
+        "cameras": [
+          {
+            "name": "sim_rgb",
+            "topic": "/bench/rgb",
+            "always_on": "true",
+            "width": 800,
+            "height": 600
+          }
+        ],
+        "total_pixels": 480000,
+        "cast_shadows": [
+          "true"
+        ]
+      },
+      "use_render_events": false,
+      "cv_threads": 4,
+      "wall_total_ms": 5070.62,
+      "window_600ms_wall_ms": 747.38,
+      "window_rtf": 0.8028,
+      "per_step_ms": {
+        "p50": 0.993,
+        "p95": 2.402,
+        "p99": 4.286,
+        "max": 21.001
+      },
+      "capture_period_ms": {
+        "values": [
+          122.12,
+          122.88,
+          125.75,
+          130.97,
+          122.22,
+          123.43
+        ],
+        "median": 123.16,
+        "min": 122.12,
+        "max": 130.97,
+        "exceeds_150ms": 0
+      },
+      "render_passes": {
+        "count": 0,
+        "total_all_passes": 0,
+        "median_ms": 0.0,
+        "max_ms": 0.0,
+        "sum_window_ms": 0
+      },
+      "rail_samples": 1100,
+      "rail_max_abs_mm": 0.0,
+      "guest_max_clock_gap_ms": 26.196,
+      "frames": {
+        "frames_received": 7,
+        "frames_detected": 7,
+        "frames_matching_ref_rgb": 7,
+        "errors": [],
+        "step_to_native_ms": {
+          "median": 60.13,
+          "max": 66.99
+        },
+        "step_to_py_in_ms": {
+          "median": 61.76,
+          "max": 69.32
+        },
+        "detect_ms": {
+          "median": 5.32,
+          "max": 7.21
+        },
+        "prev_to_ready_wall_ms": {
+          "values": [
+            125.46,
+            135.09,
+            137.35,
+            126.71,
+            133.87,
+            128.76
+          ],
+          "median": 131.31,
+          "max": 137.35,
+          "pass_150ms": true
+        },
+        "prev_to_ready_sim_ms": {
+          "values": [
+            143.0,
+            143.0,
+            145.0,
+            145.0,
+            145.0,
+            140.0
+          ],
+          "median": 144.0,
+          "max": 145.0,
+          "pass_150ms": true
+        },
+        "native_control": {
+          "reason": "none",
+          "source": "-",
+          "tripped": 0,
+          "image": 900000000,
+          "rejected": 0
+        }
+      }
+    },
+    {
+      "mode": "D_3cam_noshadow",
+      "scene": {
+        "cameras": [
+          {
+            "name": "sim_rgb",
+            "topic": "/bench/rgb",
+            "always_on": "true",
+            "width": 800,
+            "height": 600
+          },
+          {
+            "name": "side",
+            "topic": "/bench/side",
+            "always_on": "true",
+            "width": 640,
+            "height": 480
+          },
+          {
+            "name": "overview",
+            "topic": "/bench/overview",
+            "always_on": "true",
+            "width": 1280,
+            "height": 1152
+          }
+        ],
+        "total_pixels": 2261760,
+        "cast_shadows": [
+          "false"
+        ]
+      },
+      "use_render_events": false,
+      "cv_threads": 4,
+      "wall_total_ms": 4513.01,
+      "window_600ms_wall_ms": 697.54,
+      "window_rtf": 0.8602,
+      "per_step_ms": {
+        "p50": 0.996,
+        "p95": 2.007,
+        "p99": 4.647,
+        "max": 8.556
+      },
+      "capture_period_ms": {
+        "values": [
+          112.37,
+          110.16,
+          125.89,
+          120.44,
+          114.23,
+          114.46
+        ],
+        "median": 114.35,
+        "min": 110.16,
+        "max": 125.89,
+        "exceeds_150ms": 0
+      },
+      "render_passes": {
+        "count": 0,
+        "total_all_passes": 0,
+        "median_ms": 0.0,
+        "max_ms": 0.0,
+        "sum_window_ms": 0
+      },
+      "rail_samples": 1100,
+      "rail_max_abs_mm": 0.0,
+      "guest_max_clock_gap_ms": 26.106,
+      "frames": {
+        "frames_received": 7,
+        "frames_detected": 7,
+        "frames_matching_ref_rgb": 0,
+        "errors": [],
+        "step_to_native_ms": {
+          "median": 34.08,
+          "max": 50.9
+        },
+        "step_to_py_in_ms": {
+          "median": 35.27,
+          "max": 52.52
+        },
+        "detect_ms": {
+          "median": 5.99,
+          "max": 8.65
+        },
+        "prev_to_ready_wall_ms": {
+          "values": [
+            121.2,
+            125.46,
+            149.3,
+            108.77,
+            126.08,
+            118.65
+          ],
+          "median": 123.33,
+          "max": 149.3,
+          "pass_150ms": true
+        },
+        "prev_to_ready_sim_ms": {
+          "values": [
+            128.0,
+            123.0,
+            140.0,
+            124.0,
+            130.0,
+            121.0
+          ],
+          "median": 126.0,
+          "max": 140.0,
+          "pass_150ms": true
+        },
+        "native_control": {
+          "reason": "none",
+          "source": "-",
+          "tripped": 0,
+          "image": 900000000,
+          "rejected": 0
+        }
+      }
+    },
+    {
+      "mode": "E1_3cam_shadow_baseline",
+      "scene": {
+        "cameras": [
+          {
+            "name": "sim_rgb",
+            "topic": "/bench/rgb",
+            "always_on": "true",
+            "width": 800,
+            "height": 600
+          },
+          {
+            "name": "side",
+            "topic": "/bench/side",
+            "always_on": "true",
+            "width": 640,
+            "height": 480
+          },
+          {
+            "name": "overview",
+            "topic": "/bench/overview",
+            "always_on": "true",
+            "width": 1280,
+            "height": 1152
+          }
+        ],
+        "total_pixels": 2261760,
+        "cast_shadows": [
+          "true"
+        ]
+      },
+      "use_render_events": false,
+      "cv_threads": 4,
+      "wall_total_ms": 4756.78,
+      "window_600ms_wall_ms": 748.74,
+      "window_rtf": 0.8013,
+      "per_step_ms": {
+        "p50": 0.979,
+        "p95": 2.208,
+        "p99": 5.158,
+        "max": 20.498
+      },
+      "capture_period_ms": {
+        "values": [
+          118.77,
+          121.58,
+          125.3,
+          131.28,
+          121.89,
+          129.92
+        ],
+        "median": 123.59,
+        "min": 118.77,
+        "max": 131.28,
+        "exceeds_150ms": 0
+      },
+      "render_passes": {
+        "count": 0,
+        "total_all_passes": 0,
+        "median_ms": 0.0,
+        "max_ms": 0.0,
+        "sum_window_ms": 0
+      },
+      "rail_samples": 1100,
+      "rail_max_abs_mm": 0.0,
+      "guest_max_clock_gap_ms": 28.46,
+      "frames": {
+        "frames_received": 7,
+        "frames_detected": 7,
+        "frames_matching_ref_rgb": 7,
+        "errors": [],
+        "step_to_native_ms": {
+          "median": 62.19,
+          "max": 70.59
+        },
+        "step_to_py_in_ms": {
+          "median": 63.34,
+          "max": 71.69
+        },
+        "detect_ms": {
+          "median": 5.64,
+          "max": 7.03
+        },
+        "prev_to_ready_wall_ms": {
+          "values": [
+            128.09,
+            129.52,
+            140.56,
+            129.68,
+            131.2,
+            131.97
+          ],
+          "median": 130.44,
+          "max": 140.56,
+          "pass_150ms": true
+        },
+        "prev_to_ready_sim_ms": {
+          "values": [
+            146.0,
+            144.0,
+            145.0,
+            146.0,
+            144.0,
+            140.0
+          ],
+          "median": 144.5,
+          "max": 146.0,
+          "pass_150ms": true
+        },
+        "native_control": {
+          "reason": "none",
+          "source": "-",
+          "tripped": 0,
+          "image": 900000000,
+          "rejected": 0
+        }
+      }
+    },
+    {
+      "mode": "E2_3cam_shadow_repeat",
+      "scene": {
+        "cameras": [
+          {
+            "name": "sim_rgb",
+            "topic": "/bench/rgb",
+            "always_on": "true",
+            "width": 800,
+            "height": 600
+          },
+          {
+            "name": "side",
+            "topic": "/bench/side",
+            "always_on": "true",
+            "width": 640,
+            "height": 480
+          },
+          {
+            "name": "overview",
+            "topic": "/bench/overview",
+            "always_on": "true",
+            "width": 1280,
+            "height": 1152
+          }
+        ],
+        "total_pixels": 2261760,
+        "cast_shadows": [
+          "true"
+        ]
+      },
+      "use_render_events": false,
+      "cv_threads": 4,
+      "wall_total_ms": 4617.0,
+      "window_600ms_wall_ms": 788.06,
+      "window_rtf": 0.7614,
+      "per_step_ms": {
+        "p50": 0.994,
+        "p95": 2.214,
+        "p99": 5.244,
+        "max": 34.002
+      },
+      "capture_period_ms": {
+        "values": [
+          121.72,
+          136.54,
+          128.79,
+          143.26,
+          130.85,
+          126.9
+        ],
+        "median": 129.82,
+        "min": 121.72,
+        "max": 143.26,
+        "exceeds_150ms": 0
+      },
+      "render_passes": {
+        "count": 0,
+        "total_all_passes": 0,
+        "median_ms": 0.0,
+        "max_ms": 0.0,
+        "sum_window_ms": 0
+      },
+      "rail_samples": 1100,
+      "rail_max_abs_mm": 0.0,
+      "guest_max_clock_gap_ms": 23.048,
+      "frames": {
+        "frames_received": 7,
+        "frames_detected": 7,
+        "frames_matching_ref_rgb": 7,
+        "errors": [],
+        "step_to_native_ms": {
+          "median": 67.08,
+          "max": 78.09
+        },
+        "step_to_py_in_ms": {
+          "median": 68.18,
+          "max": 79.56
+        },
+        "detect_ms": {
+          "median": 6.97,
+          "max": 7.69
+        },
+        "prev_to_ready_wall_ms": {
+          "values": [
+            145.92,
+            136.47,
+            149.31,
+            141.33,
+            137.57,
+            126.91
+          ],
+          "median": 139.45,
+          "max": 149.31,
+          "pass_150ms": true
+        },
+        "prev_to_ready_sim_ms": {
+          "values": [
+            148.0,
+            147.0,
+            145.0,
+            147.0,
+            146.0,
+            140.0
+          ],
+          "median": 146.5,
+          "max": 148.0,
+          "pass_150ms": true
+        },
+        "native_control": {
+          "reason": "none",
+          "source": "-",
+          "tripped": 0,
+          "image": 900000000,
+          "rejected": 0
+        }
+      }
+    },
+    {
+      "mode": "F_3cam_render_events",
+      "scene": {
+        "cameras": [
+          {
+            "name": "sim_rgb",
+            "topic": "/bench/rgb",
+            "always_on": "true",
+            "width": 800,
+            "height": 600
+          },
+          {
+            "name": "side",
+            "topic": "/bench/side",
+            "always_on": "true",
+            "width": 640,
+            "height": 480
+          },
+          {
+            "name": "overview",
+            "topic": "/bench/overview",
+            "always_on": "true",
+            "width": 1280,
+            "height": 1152
+          }
+        ],
+        "total_pixels": 2261760,
+        "cast_shadows": [
+          "true"
+        ]
+      },
+      "use_render_events": true,
+      "cv_threads": 4,
+      "wall_total_ms": 10062.59,
+      "window_600ms_wall_ms": 3812.86,
+      "window_rtf": 0.1574,
+      "per_step_ms": {
+        "p50": 5.786,
+        "p95": 7.574,
+        "p99": 48.309,
+        "max": 62.951
+      },
+      "capture_period_ms": {
+        "values": [
+          627.68,
+          644.74,
+          597.87,
+          681.14,
+          639.71,
+          621.72
+        ],
+        "median": 633.7,
+        "min": 597.87,
+        "max": 681.14,
+        "exceeds_150ms": 6
+      },
+      "render_passes": {
+        "count": 618,
+        "total_all_passes": 1099,
+        "median_ms": 5.33,
+        "max_ms": 61.82,
+        "sum_window_ms": 3704.05
+      },
+      "rail_samples": 1100,
+      "rail_max_abs_mm": 0.0,
+      "guest_max_clock_gap_ms": 27.672,
+      "frames": {
+        "frames_received": 7,
+        "frames_detected": 7,
+        "frames_matching_ref_rgb": 7,
+        "errors": [],
+        "step_to_native_ms": {
+          "median": 55.8,
+          "max": 65.56
+        },
+        "step_to_py_in_ms": {
+          "median": 56.97,
+          "max": 66.56
+        },
+        "detect_ms": {
+          "median": 5.71,
+          "max": 7.02
+        },
+        "prev_to_ready_wall_ms": {
+          "values": [
+            648.59,
+            639.48,
+            616.41,
+            679.91,
+            644.81,
+            628.68
+          ],
+          "median": 642.15,
+          "max": 679.91,
+          "pass_150ms": false
+        },
+        "prev_to_ready_sim_ms": {
+          "values": [
+            102.0,
+            102.0,
+            102.0,
+            102.0,
+            102.0,
+            101.0
+          ],
+          "median": 102.0,
+          "max": 102.0,
+          "pass_150ms": true
+        },
+        "native_control": {
+          "reason": "wall_timeout",
+          "source": "t",
+          "tripped": 485023355916,
+          "image": 300000000,
+          "rejected": 6
+        }
+      }
+    }
+  ]
+}

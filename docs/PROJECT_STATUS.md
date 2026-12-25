@@ -1,6 +1,41 @@
 # Project Status
 
-Last updated: 2026-09-25
+[12 月整机集成进展、近景和空载录像](../output/review_20261224/index.html) · [ROS 2 双层激光订阅回放](SCAN_TRANSPORT_20261224.md) · [同号 Tag 错架复核](TRANSFER_CHECKS_20261224.md) · [持管视线遮挡检查](SIGHTLINE_20261224.md) · [A06 软渲染环境归因](A06_ENV_DIAG_20261225.md) · [A03 DART 随动夹持验证](A03_DART_MIMIC_20261225.md) · [A04 TRACER 2.0 驻车零碰撞](A04_TRACER2_GEOMETRY_20261225.md)
+
+For the 2026-12-12 mobile branch, see the [offline simulation report](MOBILE_SIM_PLAN_20261212.md).
+The nominal parked model has a wheel-to-pedestal collision. Keep whole-robot
+motion on hold pending geometry verification.
+
+The [23 December integration check](STATION_CHECK_20261223.md) is observation-only.
+The [Gazebo wrist and global views](../output/station_20261223/index.html)
+show nine independent initial conditions. Contact, parking, optical alignment
+and continuous input timing remain unresolved. See the [task log](ATOM_TASKS.md).
+
+The [24 December two-station replay](STATION_TRANSFER_20261224.md) passed 279 software tests. The 12 ordered observation pairs use separate stationary scenes. No robot motion was authorized.
+
+The [additional timing trials](WRIST_ONLINE_20261224.md) detected the target in 112 more frames. All 16 static trials exceeded the wall-clock limit. No motion was enabled.
+
+The [24 December Tag timing audit](TAG_TIMING_20261224.md) found the requested marker in 196 static wrist frames. None of the 28 ordinary seven-frame runs maintained both age limits through detection. The [contact callback audit](MANIFOLDS_20261224.md) still found no positive right-side contact in the tested geometry.
+
+The [Gazebo to ROS 2 bridge check](BENCH_BRIDGE_20261224.md) matched all 28 slow-run wrist images to their own camera information. No optical TF was available. All 314 software regression checks passed.
+
+The [stationary dual-scan comparison](STATIC_SENSORS_20261224.md) found seven missed low obstacles with the upper scan alone. The Gazebo-only paired input caught all seven. Both static clock trials agreed on the five conditions. The slower run did not maintain the wall-clock freshness interval. All 359 software checks passed, including the previous 314. [View the original frames](../output/static_sensors_20261224/index.html).
+
+The [compound contact audit](CONTACT_CANDIDATES_20261224.md) found both tip candidates in all 40 overlapping diagnostic scenes. None produced a positive depth on the right. Loaded grasping remains on hold.
+
+The [wrist timing breakdown](TAG_BUDGET_20261224.md) found 83 of 168 recorded intervals would still be late even with zero detection time. The four-thread-count comparison reproduced all 448 observations. No timing or controller setting was changed.
+
+The [joint optical-axis check](JOINT_AXIS_20261224.md) rejected inconsistent distances across the two projections and agreed with an independent solver on 384 synthetic cases. No new physical measurements were available.
+
+The [held-tube sightline check](SIGHTLINE_20261224.md) archived 18 static views across the three racks and verified all 18 wrist redetections in offline Docker. Small and large racks showed 0% target Tag ROI overlap, whereas the four-slot rack `axis` centering hypothesis overlapped 100% of Tag 0 (`8,836/8,836 px`) and succeeded only through `transparency=0.72` rendering. No motion was authorized.
+
+The [A06 environment isolation check](A06_ENV_DIAG_20261225.md) ran 7 controlled arms on `station_02.sdf`. Physics without cameras ran at RTF `0.998` (`100.04 ms` median per 100 ms sim) and standalone OpenCV Tag detection took `4.40 ms` (4 threads) / `7.37 ms` (1 thread); CPU software OpenGL rendering with shadows added `~60–67 ms` delivery latency and dropped RTF to `0.76–0.80` (with 2.5×–6.2× cross-session swing on the Intel i5-1038NG7 MacBook Docker VM). A06 timing remains unaccepted and is deferred to native Ubuntu verification; work pivots to A03.
+
+The [A03 DART mimic validation](A03_DART_MIMIC_20261225.md) implemented `atom::RackPinionCoupling` on stock `gz-physics-dartsim-plugin` and passed all three acceptance suites in offline Docker: unilateral `0.2 N` bidirectional force transfer (`0.0 mm` mirror error), `10 s` unloaded single-input trajectory (`0.027 mm` max pair error, all 5 hold windows `< 0.073 mm`), and dynamic positive-clearance bilateral grasp on 15 mm & 25 mm tubes at both `0°` and `180°` yaw (`801/801` simultaneous bilateral hold steps, `0.000 mm` Z slip under 1× weight load, `< 5 N` single-input limit). Inherited URDF/assets remain untouched pending production collision integration.
+
+The [A04 TRACER 2.0 geometry update](A04_TRACER2_GEOMETRY_20261225.md) replaced the placeholder chassis/wheel envelope with official AgileX TRACER 2.0 primitive dimensions (`ugv_gazebo_sim@49e93b4b`, deck top `0.169 m`, wheel `r = 0.0625 m`, `|Y| = 0.26235 m`). MoveIt 2.12.4 FCL parked self-collision check now passes with `0` collisions (`bounds = 1`, `core_exit = 0`, `link_base Z = 0.974 m`), and `check_urdf` plus 12 mobile pytest checks pass. Custom pedestal footprint (`0.36 × 0.32 m`) and hardware measurements remain pending lab confirmation.
+
+The arm baseline below was last updated on 2026-09-25.
 
 ## Phase
 
@@ -94,3 +129,15 @@ Actual tube workflow monitor follow-up: the original pre-observation/two-segment
 The previous default-to-transfer GUI launcher decision was incorrect for the tube experiment and is superseded. Default is restored to `approach`; `transfer` must be explicitly selected and labelled as a legacy fixed-target motion test. Nominal scene coordinates from source: robot spawn [-0.2, -0.54, 1.021] m with yaw -1.571 rad; tube centre [0.530, -1.035, 1.2155] m in Gazebo. Converting into the nominal robot base frame gives approximately [0.495, 0.730, 0.195] m. Legacy pick uses [0.32085, 0.24571, 0.22907] m for link_eef, with no calibrated finger/TCP conversion. These poses are not the same target; the Gazebo spawn transform differs from the temporary identity ROS world-to-base TF. This is a source-based nominal calculation, not measured pose accuracy. Do not relabel the fixed-target motion PASS as a tube transfer or simply substitute the tube centre for the flange target. Full integration still requires Tag-to-slot/TCP conversion, collision-aware reachability, gripper/contact verification and physical transfer/release.
 
 2026-09-30 modular refactor: on `refactor/modular-task-composition`, visual_observe and visual_approach are recipes hosted by one TaskExecutive. Perception/motion/gripper verification/simulation inputs/telemetry are reusable modules, with shared MoveIt client wiring for regression clients. Existing default-topic contracts and motion limits retained. 13-package build, 29 software checks, 7 colcon checks, RGB/depth visual tasks and existing control/arm/transfer/smoke/nominal-dynamics regressions passed; details in REFACTOR_TEST_REPORT. Default visual GUI remains read-only; physical pick/place and unified visual task Action/stop remain pending.
+
+## 2026-12-15 · Integration branch
+
+[Parked Gazebo inspection and open issues](INTEGRATE_20261215.md). The source-tree ATOM tool is present in the assembled robot. The navigation payload locks both fingers. The G1 visual demonstration is excluded from custom-tool validation. Both wheel contacts persist at nominal zero.
+
+## 2026-12-15 · Horizontal unloaded bench
+
+[ATOM project tasks](ATOM_TASKS.md) and [nine Gazebo trials](GAZEBO_JAWS_20261215.md). The standalone V2 gripper tracked a single-input trajectory on three independent starts. Contact, wrist sensing and integrated motion are still outstanding.
+
+## 2026-12-23 UTC · Integration checkpoint
+
+The inherited ATOM tool remains unchanged. See the [task register](ATOM_TASKS.md), [static wrist views and height constraints](PLACEMENT_20261223.md), [parked collision audit](PARKED_SCENE_20261223.md) and [offline parking handoff](PARKING_HANDOFF_20261223.md). Reacquisition was checked with an empty tool in independent stationary Gazebo scenes. Bilateral grasp, loaded transfer, the optical transform and collision-free whole-robot motion remain unverified.

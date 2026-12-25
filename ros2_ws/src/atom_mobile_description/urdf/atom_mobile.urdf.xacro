@@ -1,7 +1,8 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://ros.org/wiki/xacro" name="ATOM_MOBILE_UF850">
+  <xacro:arg name="simulate_drive" default="false"/>
   <xacro:arg name="prefix" default=""/>
-  <xacro:arg name="base_top_height" default="0.15"/>
+  <xacro:arg name="base_top_height" default="0.169"/>
   <xacro:arg name="pedestal_height" default="0.805"/>
   <xacro:arg name="pedestal_width" default="0.36"/>
   <xacro:arg name="pedestal_depth" default="0.32"/>
@@ -13,7 +14,7 @@
   <xacro:include filename="$(find atom_mobile_description)/urdf/pedestal.urdf.xacro"/>
   <xacro:include filename="$(find xarm_description)/urdf/xarm_device_macro.xacro"/>
   <xacro:include filename="$(find atom_gripper_description)/urdf/atom_gripper_v2.urdf.xacro"/>
-  <xacro:atom_tracer_review top_height="$(arg base_top_height)"/>
+  <xacro:atom_tracer_review top_height="$(arg base_top_height)" simulate_drive="$(arg simulate_drive)"/>
   <xacro:atom_pedestal height="$(arg pedestal_height)" width="$(arg pedestal_width)" depth="$(arg pedestal_depth)"/>
   <xacro:xarm_device prefix="$(arg prefix)" hw_ns="ufactory" limited="true"
     dof="6" robot_type="uf850" ros2_control_plugin="fake_components/GenericSystem"

@@ -1,0 +1,202 @@
+<robot name="ATOM_UF850">
+  <link name="world" />
+  
+  <link name="tool_flange" />
+  <joint name="tool_flange_joint" type="fixed">
+    <parent link="world" />
+    <child link="tool_flange" />
+    <origin rpy="1.5707963267948966 0 1.5707963267948966" xyz="0 0 0" />
+  </joint>
+  
+  <link name="gripper_mount" />
+  <joint name="gripper_mount_joint" type="fixed">
+    <parent link="tool_flange" />
+    <child link="gripper_mount" />
+    <origin rpy="0 0 0" xyz="0 0 0.051964" />
+  </joint>
+  <link name="gripper_base">
+    <inertial>
+      <mass value="0.48" />
+      <inertia ixx="0.0009249999999999999" ixy="0" ixz="0" iyy="0.00106" iyz="0" izz="0.001017" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963268 1.5707963268 0" xyz="-0.043494 -0.022225 0.028836" />
+      <geometry>
+        <mesh filename="file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/base.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="atom_body">
+        <color rgba="0.16 0.18 0.20 1" />
+      </material>
+    </visual>
+    <collision>
+      
+      <origin xyz="-0.004999999 -0.000000002 0.051335998" />
+      <geometry>
+        <box size="0.131000004 0.106000000 0.118399998" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="gripper_base_joint" type="fixed">
+    <parent link="gripper_mount" />
+    <child link="gripper_base" />
+  </joint>
+  <link name="left_finger">
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="2.71875e-05" ixy="0" ixz="0" iyy="2.3704166666666666e-05" iyz="0" izz="4.0166666666666675e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963268 1.5707963268 0" xyz="-0.043494 -0.022225 0.028836" />
+      <geometry>
+        <mesh filename="file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/left_finger.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="atom_left_finger">
+        <color rgba="0.72 0.76 0.78 1" />
+      </material>
+    </visual>
+    <collision>
+      
+      <origin xyz="0.005528131 0.000499999 0.115035999" />
+      <geometry>
+        <box size="0.073943745 0.062999999 0.106999996" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_finger_joint" type="prismatic">
+    <parent link="gripper_base" />
+    <child link="left_finger" />
+    <axis xyz="1 0 0" />
+    <limit effort="20" lower="-0.015" upper="0.005" velocity="0.03" />
+    <dynamics damping="0.5" friction="0.05" />
+  </joint>
+  <link name="right_finger">
+    <inertial>
+      <mass value="0.05" />
+      <inertia ixx="2.71875e-05" ixy="0" ixz="0" iyy="2.3704166666666666e-05" iyz="0" izz="4.0166666666666675e-06" />
+    </inertial>
+    <visual>
+      <origin rpy="1.5707963268 1.5707963268 0" xyz="-0.043494 -0.022225 0.028836" />
+      <geometry>
+        <mesh filename="file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/right_finger.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="atom_right_finger">
+        <color rgba="0.72 0.76 0.78 1" />
+      </material>
+    </visual>
+    <collision>
+      
+      <origin xyz="-0.009208677 0.000450000 0.115035999" />
+      <geometry>
+        <box size="0.073943744 0.062999999 0.106999996" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_finger_joint" type="prismatic">
+    <parent link="gripper_base" />
+    <child link="right_finger" />
+    <axis xyz="-1 0 0" />
+    <limit effort="20" lower="-0.015" upper="0.005" velocity="0.03" />
+    <dynamics damping="0.5" friction="0.05" />
+    <mimic joint="left_finger_joint" multiplier="1.0" offset="0" />
+  </joint>
+  <link name="gripper_tcp" />
+  <joint name="gripper_tcp_joint" type="fixed">
+    <parent link="gripper_base" />
+    <child link="gripper_tcp" />
+    <origin xyz="-0.0018 0 0.170536" />
+  </joint>
+  
+  <gazebo reference="left_finger">
+    <mu1>0.88</mu1>
+    <mu2>0.88</mu2>
+  </gazebo>
+  <gazebo reference="right_finger">
+    <mu1>0.88</mu1>
+    <mu2>0.88</mu2>
+  </gazebo>
+  <link name="flange_adapter">
+    <visual>
+      <origin rpy="1.5707963267948966 1.5707963267948966 0" xyz="-0.043494000 -0.022225000 0.080800000" />
+      <geometry>
+        <mesh filename="file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/mount/flange_adapter.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="atom_mount">
+        <color rgba="0.25 0.45 0.65 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.000000000 -0.000000000 0.025000000" />
+      <geometry>
+        <box size="0.085000000 0.113000000 0.055000000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="flange_adapter_joint" type="fixed">
+    <parent link="tool_flange" />
+    <child link="flange_adapter" />
+  </joint>
+  <link name="esp32_bracket">
+    <visual>
+      <origin rpy="1.5707963267948966 1.5707963267948966 0" xyz="-0.043494000 -0.022225000 0.028836000" />
+      <geometry>
+        <mesh filename="file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/mount/esp32_bracket.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="atom_mount">
+        <color rgba="0.25 0.45 0.65 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.000000000 0.048550000 0.073536000" />
+      <geometry>
+        <box size="0.043000000 0.018900000 0.068000000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="esp32_bracket_joint" type="fixed">
+    <parent link="gripper_base" />
+    <child link="esp32_bracket" />
+  </joint>
+  <link name="camera_bracket">
+    <visual>
+      <origin rpy="1.5707963267948966 1.5707963267948966 0" xyz="-0.043494000 -0.022225000 0.028836000" />
+      <geometry>
+        <mesh filename="file:///workspace/ros2_ws/src/atom_gripper_description/meshes/generated/mount/camera_bracket.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="atom_mount">
+        <color rgba="0.25 0.45 0.65 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.000000000 -0.064049999 0.062536000" />
+      <geometry>
+        <box size="0.066000000 0.049900002 0.046000000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="camera_bracket_joint" type="fixed">
+    <parent link="gripper_base" />
+    <child link="camera_bracket" />
+  </joint>
+  
+  <link name="d435i_body">
+    <visual>
+      <geometry>
+        <box size="0.090000000 0.025000000 0.025050000" />
+      </geometry>
+      <material name="atom_camera">
+        <color rgba="0.55 0.57 0.60 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" />
+      <geometry>
+        <box size="0.091000000 0.026000000 0.026050000" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="d435i_body_joint" type="fixed">
+    <parent link="gripper_base" />
+    <child link="d435i_body" />
+    <origin rpy="0 0 0" xyz="0.000000000 -0.073000000 0.097561000" />
+  </joint>
+</robot>

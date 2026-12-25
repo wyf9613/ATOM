@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Official AgileX TRACER 2.0 caster spheres & diff-drive geometry, isolated Gazebo transport. -->
+  <xacro:macro name="tracer_harmonic">
+    <xacro:macro name="support" params="id x y">
+      <link name="support_${id}">
+        <collision><geometry><sphere radius="0.02"/></geometry></collision>
+      </link>
+      <joint name="support_${id}_joint" type="fixed">
+        <parent link="base_link"/><child link="support_${id}"/>
+        <origin xyz="${x} ${y} 0.02"/>
+      </joint>
+      <gazebo reference="support_${id}"><mu1>0</mu1><mu2>0</mu2></gazebo>
+    </xacro:macro>
+    <xacro:support id="fl" x="0.21908" y="0.1977"/>
+    <xacro:support id="fr" x="0.21908" y="-0.1977"/>
+    <xacro:support id="rl" x="-0.29087" y="0.18305"/>
+    <xacro:support id="rr" x="-0.29092" y="-0.1830"/>
+    <gazebo>
+      <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+        <left_joint>left_wheel_joint</left_joint>
+        <right_joint>right_wheel_joint</right_joint>
+        <wheel_separation>0.5247</wheel_separation>
+        <wheel_radius>0.0625</wheel_radius>
+        <frame_id>odom</frame_id>
+        <child_frame_id>base_link</child_frame_id>
+        <topic>/sim/drive</topic>
+        <odom_topic>/sim/odom</odom_topic>
+        <tf_topic>/sim/tf</tf_topic>
+        <odom_publish_frequency>50</odom_publish_frequency>
+      </plugin>
+      <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+        <topic>/sim/wheels</topic>
+      </plugin>
+      <!-- Independent model pose for scoring only. Never route into TF or localisation. -->
+      <plugin filename="gz-sim-odometry-publisher-system" name="gz::sim::systems::OdometryPublisher">
+        <dimensions>3</dimensions>
+        <odom_topic>/sim/truth</odom_topic>
+        <tf_topic>/sim/truth_tf</tf_topic>
+        <odom_publish_frequency>20</odom_publish_frequency>
+      </plugin>
+    </gazebo>
+    <gazebo reference="imu_link">
+      <sensor name="imu" type="imu">
+        <always_on>true</always_on><update_rate>100</update_rate>
+        <topic>/sim/imu</topic><gz_frame_id>imu_link</gz_frame_id>
+      </sensor>
+    </gazebo>
+    <!-- Two ideal planar slices. No claim of Livox point cloud fidelity. -->
+    <xacro:macro name="slice" params="name z">
+      <gazebo reference="base_link">
+        <sensor name="${name}" type="gpu_lidar">
+          <pose>0.25 0 ${z} 0 0 0</pose>
+          <always_on>true</always_on><update_rate>10</update_rate>
+          <topic>/sim/${name}</topic><gz_frame_id>sim_${name}</gz_frame_id>
+          <lidar>
+            <scan><horizontal>
+              <samples>141</samples><resolution>1</resolution>
+              <min_angle>-0.6143</min_angle><max_angle>0.6143</max_angle>
+            </horizontal></scan>
+            <range><min>0.05</min><max>12</max><resolution>0.01</resolution></range>
+          </lidar>
+        </sensor>
+      </gazebo>
+      <link name="sim_${name}"/>
+      <joint name="sim_${name}_joint" type="fixed">
+        <parent link="base_link"/><child link="sim_${name}"/>
+        <origin xyz="0.25 0 ${z}"/>
+      </joint>
+    </xacro:macro>
+    <xacro:slice name="scan" z="0.25"/>
+    <xacro:slice name="scan_low" z="0.18"/>
+  </xacro:macro>
+</robot>

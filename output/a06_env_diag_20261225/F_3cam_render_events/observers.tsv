@@ -1,0 +1,6 @@
+control	wall_timeout	t	485023355916	300000000	6
+rgb_gap	wall_timeout	t	485023355916	300000000	2
+both_gap	wall_timeout	t	485023355916	300000000	2
+duplicate	wall_timeout	t	485023355916	300000000	6
+joint_gap	wall_timeout	t	485023355916	300000000	6
+lost_pair	wall_timeout	t	485023355916	300000000	6

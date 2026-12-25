@@ -1,5 +1,38 @@
 # Known Issues
 
+## 2026-12-12 — Mobile assembly collision at nominal deck height
+
+The parked MoveIt whole-state validity query at zero joint angles reports
+both wheel links against `arm_pedestal`. In the existing simplified envelopes
+the wheel top is 165 mm, the solid pedestal starts at 150 mm and its half
+depth is 160 mm. Each wheel occupies 140–200 mm from centre laterally. These
+are model values. They do not establish physical interference. Gazebo lumps
+the fixed assembly and does not validate this internal clearance.
+
+A diagnostic run with the deck at 170 mm clears these pairs. Keep the nominal
+150 mm input and the collision matrix pending evidence. Measure the deck,
+wheel swept envelope, support cross-sections and offsets or obtain confirmed
+CAD. Repeat the whole-state and path checks before using the assembled model
+for manipulation. See [test record](MOBILE_SIM_PLAN_20261212.md).
+
+## 2026-12-12 — Nominal DART trajectory result missing on the offline image
+
+Three nominal runs failed on the first offset with 69 planned points and
+zero executed points in the MoveGroup result. Both the controller and
+MoveIt logged success. In the third run, the controller-state CSV has
+586 samples per joint and the live recording frequency parameter is 10 Hz.
+The ideal position-interface run returns nonempty executed trajectories.
+This differs from D-010's historical result. No nominal return leg was
+authorized after a missing offset trace.
+
+Keep the nonempty result check. Preserve partial controller data under a
+separate `_failed` stem. Compare the MoveIt versions, runtime parameters
+and state-monitor lifecycle against a clean D-007 build before attributing
+the symptom to the actuator model. The installed release implements
+[execution](https://github.com/moveit/moveit2/blob/2.12.4/moveit_ros/planning/plan_execution/src/plan_execution.cpp)
+and [trajectory recording](https://github.com/moveit/moveit2/blob/2.12.4/moveit_ros/planning/planning_scene_monitor/src/trajectory_monitor.cpp)
+separately. The root cause has not been established.
+
 ## 2026-10-22 — First mobile integration supersedes the source-only review
 
 The new `atom_base` and `atom_mobile_description` now build with the existing
@@ -214,3 +247,153 @@ mutable goals without complete exclusion/cancellation. Current mount and camera
 calibration applicability, loaded footprint and docking/stop performance remain
 unverified. See [handover review](BASE_HANDOVER_REVIEW_20261022.md) for source
 locations, interface differences, reproduction limits and proposed next steps.
+
+## 2026-12-15 · Parked assembly
+
+The nominal wheel contacts are with the solid pedestal collision box. The four visual posts alone do not describe the lower structure. Verify the actual cross-members and mounting plate before revising the envelope. MoveIt also segfaulted during shutdown after returning the contacts. [Inspection](INTEGRATE_20261215.md)
+
+## 2026-12-15 · V2 jaw simulation
+
+Default Gazebo physics reported unsupported mimic constraints and the right finger did not follow. Under Bullet Featherstone, a streamed position test exceeded the model speed limit on one of three lower-gain runs. Both inherited finger collision boxes contain the centre of the visual aperture. Keep contact claims on hold. [Data](GAZEBO_JAWS_20261215.md)
+
+## 2026-12-15 · Cylinder contact discrepancy
+
+On identical isolated SDF inputs, DART reproduced all expected first-tick contacts. Bullet Featherstone missed one or both sides in nine cylinder sweep cases. Both backends reproduced the original boxes reporting contact with an open jaw. Do not accept a rectangular reference as a substitute for cylindrical contact. [Cases](GAZEBO_JAWS_20261215.md)
+
+## 2026-12-15 · A03 mirrored contact and signed depth
+
+For the isolated 25 mm gauge with 0.25 mm overlap per side, Bullet Featherstone reported only the world +Y side before and after reflection. The named finger changed sides. With 0.25 mm clearance and a 45° cylinder yaw, a named contact carried negative depth. Counting only positive depths still left 30 of 72 cases inconsistent. The underlying cause is unresolved. [Evidence](GAZEBO_JAWS_20261215.md)
+
+## 2026-12-16 · Persistent cylinder discrepancy
+
+The 15 mm bilateral probe had no positive finger depth over 20 ms in Bullet Featherstone. For 25 mm only the world +Y side had positive depth. Both mid-height radial samples remained inside the respective boxes across all 20 recorded poses in each layout. First-tick delay or complete separation alone cannot account for this window. Inspect cylinder support mapping and signed distance reporting before grip tests. [Trace](GAZEBO_JAWS_20261215.md)
+
+## 2026-12-17 · A03 isolated gauge reproduction
+
+The bilateral discrepancy persisted with one station, even at the world origin. Bullet shape constructor defaults preserve outer Y extents. Actual Gazebo plugin margin overrides remain unverified. Compare native contact points, normals and sensor depths before concluding why finger messages are missing. [Reproducer](GAZEBO_JAWS_20261215.md)
+
+## 2026-12-18 · A03 contacts already missing in the component
+
+For all eight first-step samples, the per-collision Gazebo Sim component matched the sensor payload after timestamp normalization. Inspect the physics plugin contact list and shape mapping before attributing the failure to a solver. [Comparison](../output/jaws_20261215/contact_layers.json)
+
+## 2026-12-21 · A03 native Gazebo Physics contact list
+
+All eight native shape inventories matched the isolated SDF files. Featherstone already omitted the expected contacts at GetContactsFromLastStep. This narrows the issue to the plugin or earlier stages. Of the four installed plugins queried, only Featherstone advertises both the 3D mimic constraint and last-step contact interfaces. Keep bilateral grasp acceptance blocked. [Evidence](../output/jaws_20261215/native.json)
+
+## 2026-12-21 · A05 conditional wrist clearance
+
+Only the D435i housing is present in the expanded custom fixture. RGB optical TF, actual principal point and assembly tolerances remain unverified. With the housing centre aligned to a front tag and zero finger travel, the four-slot rail blocks the housing, the small rack end plates intersect finger surfaces at IDs 0 and 4, and the large rack guide intersects both fingers. The effects of optical offsets remain open. [Geometry and witnesses](WRIST_AXES_20261221.md)
+
+## 2026-12-21 · A06 small rack
+
+RackObserver now rejects spatially distinct copies of a configured ID in one detection pass. An isolated wrong-size tag can still bias distance. The four pre-aligned runs continued 67.99–74.20 mm after the last accepted image. Optical calibration, off-axis starts and early occlusion remain open. [Conditions and data](WRIST_APPROACH_20261221.md)
+
+## 2026-12-21 · A06 fault and rack trials
+
+All nine four-slot and large-rack observation runs overshot the nominal 355 mm travel. Large ID 5 exceeded the 2 mm trial limit at +2.09 mm. Five-frame retests gave +1.32 mm on large ID 5 and +1.84 mm on four-slot ID 1. A near-edge occlusion can still resemble normal field-of-view loss. No transverse correction or contact clearance verified. [19 records and conditions](WRIST_RACK_TRIALS_20261221.md)
+
+## 2026-12-21 · A06 wrist ranging and tag axes
+
+All nine original standoff commands were long by 0.67–2.09 mm. Over 78 near-range command frames all detected side lengths averaged over four edges were shorter than nominal. Subpixel refinement increased final command error on four-slot IDs 0 and 1 in paired replay. Ordered edge 0 to 1 points in opposite image directions on four-slot and large racks. Verify each rack's signed transform separately. [Data and scope](WRIST_RANGE_20261221.md)
+
+## 2026-12-22 · A06 frame conventions
+
+The four-slot simulation reference and OpenCV marker frames differ by a half-turn around local x and a 0.2 mm origin offset. Four-slot black-face to axis is 99.3 mm versus 98 mm from the rail. Both five-hole prints invert local x and y relative to four-slot. The small scene contains two copies of ID 0 and fails the duplicate guard. [Signed offsets and checks](WRIST_FRAMES_20261222.md)
+
+### 2026-12-23 驻车检查退出与腕部时延
+
+[原始及去控制器列表的 move_group](PARKED_SCENE_20261223.md)在零位报告后仍会在回调组析构时崩溃。独立 PlanningScene 可复核原碰撞。静态 [Gazebo 图像交付](WRIST_STREAM_20261223.md)受渲染与调度影响，旧帧的仿真年龄可能先超限。保持运动禁用。
+
+### 2026-12-23 手眼数据适用性
+
+[交接手眼重算](HANDEYE_REVIEW_20261223.md)确认原拟合可复现，原设备 SDK TCP 偏移、支架拆装和当前光学 TF 未确认。历史记录条件下无法满足光轴对准与水平直取的横向间隙。不能将其写入现有标定。
+
+### 2026-12-23 · A06/A08 默认同号目标
+
+[小架 480 mm 回放](TAG_REVIEW_20261223.md)显示仅凭默认 ID 0 可能得到 242.383 mm 的错误深度。两个已知冲突已拒绝，当前单码算法在小架存档中无可用 ID 0。单个孤立同号码仍有尺寸歧义。需核实工位、黑边、相机采集同步与真实遮挡再评估。
+
+### 2026-12-23 · A08 停车凭据
+
+[离线交接](PARKING_HANDOFF_20261223.md)要求本次任务、禁行、连续里程计停稳和新腕部画面。现有无编号导航消息仍可使用，但不足以交接。去重仅覆盖单个管理进程，尚未验证重启后的跨进程状态和实际工位绑定。
+
+### 2026-12-23 UTC · A06 居中判定
+
+[居中近距离观测](WRIST_NEAR_20261223.md)中，上一帧整数角点相同的三种距离，假设等量前进后分别得到可识别、漏检及裁切三种结果。现有台架的最近边距判定不能证明自然出画。四边投影只作离线诊断，实际光心、近焦、运动模糊和持管遮挡仍待核实。
+
+### 2026-12-23 UTC · A07 重新对准后仍需越障
+
+[三架高度核对](PLACEMENT_20261223.md)。假设取放面及两目标 Tag 各自等高，管不滑移，重新对中并等高进给就会把管底带回落座高度。原四槽、小架、大架的管底相对落座面必须分别高出 46.5、28、43 mm 以上才有正的竖向间隙。五孔架理想孔管半径差仅 0.30 mm。不能用空爪看到邻码代替持管后的越障和插入检查。
+
+### 2026-12-23 UTC · A05 对准目标后发生邻管干涉
+
+[直进几何](ENTRY_GEOMETRY_20261223.md)表明当前临时光轴并不穿过夹指中线。五孔小架满载时，2 号对中后右指会先遇 3 号。实际摆放和实物光心未知。仅调整出画判定或后移相机不能消除当前模型的横向错位。请先核实 V2、V3 组合下的真实相机装配。
+
+### 2026-12-23 UTC · A05 初始距离变化带来的光轴差
+
+[历史角度筛查](OPTICAL_AXIS_20261223.md)在装配沿用条件下发现小架多起点不能靠同一个横向常量对中。实物坐标链、误差界和接触顺应性未知，须独立核验当前安装。
+
+### 2026-12-23 UTC 相同 ID 列表可能来自不同架型
+
+[固定工位](STATION_20261223.md)中，240 mm 小架 1 号与原四槽 1 号都看到 0、1、2、3。只按可见编号集合无法确认架型。台架临时光心与移动 URDF 中的相机外壳坐标也不能互换。保留工位和架型来源，单独复核每种参数和两套模型的变换。
+
+### 2026-12-23 UTC 滑台命名与移动装配不同义
+
+[整合自检](STATION_CHECK_20261223.md)复核了独立台架 SDF 的 tool_flange_joint 是滑台，移动 URDF 同名关节固定。禁止按名字转接。移动导航载荷无腕部 RGB 光学 TF 和夹爪控制。两次转换中 gz_frame_id 扩展字段产生保留警告，实际底盘传感器 TF 仍需核对。
+
+### 2026-12-24 UTC 双时钟故障
+
+[A06 原光照](WRIST_PACING_20261224.md)新四轮均有壁钟超时，最长连续帧间隔 9286 ms，监测线程最大检查间隔 289.66 ms。独立时间探针使用的 120 ms 条件等待也可能晚返回。此调度不能用于执行许可，尤其不能令失联后的到达消息或重发图像恢复动作。
+
+### 2026-12-24 UTC 关联命令和迟到应答
+
+[内存复现并修复](STATION_TRANSFER_20261224.md)了转发丢失请求号、签发时间及可选定位在取消后丢失待答对象的问题。原网页不提供关联时钟，HTTP 200 不能证明任务已接受。取消后服务器一直无终态可能保持占用，尚未进行真实导航服务器验证。
+
+### 2026-12-24 UTC 雷达外形与相机版本
+
+[资料核对](MOUNT_SOURCES_20261224.md)发现旧雷达示意盒在当前假定支座包络内有 5 mm 交叠，待核实横梁和雷达支架。历史相机 V2 螺丝坐标不适用于当前 V3 支架的 RGB 光心。
+
+### 2026-12-24 UTC 手动按压记录限制
+
+[合成 BP1 回放](BENCH_REVIEW_20261224.md)中有一组主机 300 ms、板端 90 ms 仍得到旧监视器的 BENCH_OK。新复核单独检查板端时间。未改固件和旧监视器。专用台架只有开关状态，没有命令应答和真实仪器反馈。
+
+### 2026-12-24 UTC 接触起始通知
+
+[原始回调对照](MANIFOLDS_20261224.md)在有预期重叠的 40 组中没有观察到右侧正深度。30 个点均传到 Gazebo。无事件时尚不能定位到插件内部哪个阶段。保留原碰撞与载荷限制。
+
+### 2026-12-24 UTC 预热和间歇超时
+
+[十秒观察](WRIST_DISPATCH_20261224.md)复现一次 239.945 ms 壁钟超时。Mac 和容器独立采样、物理步进、关节与监测线程都出现长间隔。长短窗口合计八轮有 100 ms 预热等待超时。尚不能判断具体原因，原暂停条件保留。
+
+2026-12-24 UTC，A06 [指定 Tag 时限](TAG_TIMING_20261224.md)。28 次无人工注错的静止七帧窗口有 11 次原生接收合格，计到检测结束无一全程在 150 ms 双时限内。双视角四轮的 24 个实际间隔均超时。不能据此批准运动或扩大视觉开环段。
+
+2026-12-24 UTC，[腕部接口](BENCH_BRIDGE_20261224.md)。静态 Gazebo 桥接后的 ATOM_UF850/tool_flange/sim_rgb 与原任务帧 wrist_camera_optical_frame 名称、变换依据未统一。四站 28 帧可按实际名称配对参数，缺真实 TF 不产生位姿。共享相机参数的话题不可只取最新一条。
+
+2026-12-24 UTC，[低挡块](STATIC_SENSORS_20261224.md)只被下层仿真激光看到。仅 Gazebo 速度门控和微调输入已配对。实际扫描平面、遮挡和实机接口待核。慢速场景约 29/30 跨对接收间隔达到 500 ms，不能据此批准连续运行。
+
+2026-12-24 UTC，[A03 两侧候选](CONTACT_CANDIDATES_20261224.md)在 40/40 个静态重叠工况中都出现，双侧正深度仍为 0/40。不能通过合并两个后端的结果或更改判据宣称抓取成功。
+
+2026-12-24 UTC，[静态 Tag 帧间隔](TAG_BUDGET_20261224.md)。约一半的间隔在固定回放里即使瞬时检测也超时。线程对照只检验同一算法和像素的计算表现，摄像头、调度和真实负载待测。
+
+### 2026-12-24 UTC · A05 光轴测量缺口
+
+[联合检查](JOINT_AXIS_20261224.md)已能拒绝同一读数要求两个不同前向距离的情形。当前装配的实测表仍为空。缺少三维测量界、对应原图与内参时，不能从历史数据推断光心或更改进给。
+
+### 2026-12-24 UTC · 同号 Tag 与场景身份
+
+旧取放检查在导入时用任务架型覆盖实际来源。已在[独立归档核验](TRANSFER_CHECKS_20261224.md)中修复，原四槽与小架共有的编号仍不能单独证明实物架型。
+
+### 2026-12-25 UTC · 原四槽持管光轴对齐时的半透明穿透遮挡
+
+[18 组持管视线假设](SIGHTLINE_20261224.md)显示，原四槽 `axis` 居中位姿下悬挂管覆盖目标 Tag 0 区域 100%（8,836 / 8,836 px），`search` 阶段覆盖锚点 Tag 1 区域 100%（9,025 / 9,025 px）。仿真中仍检出完全依赖 `atom_transfer_tube` 的 `transparency = 0.72` 渲染假设，不能作为实物无遮挡依据。五孔小架与大架在当前高度假设下未遮挡正面 Tag，但实测光心与伸出长度仍待确认。另 `small_centre_*.overview.png` 左侧留有模板场景孤立 Tag（在架体外侧）。
+
+### 2026-12-25 UTC · A06 受限于 Mac Docker CPU 软渲染与 VM 调度抖动
+
+[7 组环境隔离对照](A06_ENV_DIAG_20261225.md)证实无渲染物理为 RTF `0.998`、OpenCV 检测 `4.4–7.4 ms`，超时由 Intel i5-1038NG7 MacBook 上 LinuxKit Docker VM 的 CPU 软渲染（`LIBGL_ALWAYS_SOFTWARE=1`，阴影使单帧交付翻倍至 `60–67 ms`）与跨批 2.5×–6.2× 热节流/宿主抖动主导；同时 `station_02.sdf` 内含 `side` 与 `overview` 两台 `always_on=true` 相机（共 2.26M px），且开启 `ATOM_RENDER_EVENTS=1` 会将 RTF 压至 `0.157`。A06 仍未验收，待转原生 Ubuntu 环境复测。
+
+### 2026-12-25 UTC · A03 单精度 Bullet 3.24 毫米级窄相位阈值失效（已由 DART 方案 A 绕开）
+
+[窄相位只读根因定位](A03_NARROWPHASE_ROOTCAUSE_20261225.md)证实 `libBulletCollision.so.3.24`（`float`）内 `btVoronoiSimplexSolver` 的 `equalVertexThreshold = 1e-4f`（`10 mm`）与 `pointOutsideOfPlane` 的 `signd² < 1e-8f`（`|signd| < 1e-4 m³`，地址 `0xb1848`）共同导致毫米级接触失效。已按批准的方案 A 在原装 DART 后端验证 [atom::RackPinionCoupling](A03_DART_MIMIC_20261225.md)（三项验收全通过，15/25 mm 双侧接触 `801/801` 步且 `0°`/`180°` 逐位一致）；但生产 URDF 7 箱粗碰撞体自身重叠问题尚未合并修改，待后续集成。
+
+### 2026-12-25 UTC · A04 官方 TRACER 2.0 替换后仍待返校复测铝型材占地与雷达支架
+
+[A04 TRACER 2.0 几何更新](A04_TRACER2_GEOMETRY_20261225.md)已消除原占位模型的 15 mm 轮-支座假碰撞（MoveIt FCL `collision = 0`）。自制铝型材支座（`arm_pedestal`）的真实占地长宽（当前占位 `360 × 320 mm`）、底板厚度、称重惯量及前方雷达支架净空仍待返校实测确认。

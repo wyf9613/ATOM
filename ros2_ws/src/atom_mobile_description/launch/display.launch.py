@@ -31,7 +31,7 @@ def setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument('base_top_height', default_value='0.15'),
+        DeclareLaunchArgument('base_top_height', default_value='0.169'),
         DeclareLaunchArgument('pedestal_height', default_value='0.805'),
         DeclareLaunchArgument('arm_mount_yaw', default_value='0.0'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),

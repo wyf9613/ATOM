@@ -1,0 +1,203 @@
+{
+  "name": "four_centre_axis",
+  "plan": {
+    "rack": "four",
+    "stage": "centre",
+    "placement": "axis",
+    "source": 1,
+    "target": 0,
+    "anchor": 0,
+    "above_mm": 0.0,
+    "shift_mm": [
+      -239.99999999999994,
+      104.34027533,
+      0.0
+    ],
+    "target_from_lens_mm": [
+      240.0,
+      0.0,
+      0.0
+    ],
+    "seat_world_mm": [
+      501.3500000000001,
+      102.5,
+      -45.5
+    ],
+    "tube_world_mm": [
+      210.0,
+      32.5,
+      -45.5
+    ],
+    "tube_from_lens_mm": [
+      47.94999999999999,
+      0.0,
+      27.5
+    ],
+    "expected_target_offset_px": [
+      -0.0,
+      -0.0
+    ]
+  },
+  "source_sha256": "dbfab05250e0451b98e30b40360ac68a4aa60649c962c24c69632e432a86b1b7",
+  "scene_sha256": "ca3f2f463b342795cda55500b2f79ef5fd51eb4841a6c3c23b7c0e3f535c8569",
+  "K": [
+    [
+      571.2592026968458,
+      0.0,
+      400.0
+    ],
+    [
+      0.0,
+      571.2592026968458,
+      300.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "selection": {
+    "triplet_ns": [
+      100000000,
+      200000000,
+      300000000
+    ],
+    "ns": 200000000,
+    "feedback_ns": [
+      100000000,
+      200000000,
+      300000000
+    ],
+    "joints_mm": [
+      {
+        "anchor": 0.0,
+        "tool_flange_joint": 0.0,
+        "left_finger_joint": 0.0,
+        "right_finger_joint": 0.0
+      },
+      {
+        "anchor": 0.0,
+        "tool_flange_joint": 0.0,
+        "left_finger_joint": 0.0,
+        "right_finger_joint": 0.0
+      },
+      {
+        "anchor": 0.0,
+        "tool_flange_joint": 0.0,
+        "left_finger_joint": 0.0,
+        "right_finger_joint": 0.0
+      }
+    ]
+  },
+  "timing_sha256": "b3ec6d44bf22db79f91de8225099824c08418026b1edae71d71a712e6cca6e6d",
+  "pictures": {
+    "rgb": {
+      "file": "four_centre_axis.rgb.png",
+      "sha256": "1db0ea2fe1b4fce9399573e38c500404fd176299a16ae0734611be89b2b5fda3",
+      "stddev": 50.03524038612022
+    },
+    "side": {
+      "file": "four_centre_axis.side.png",
+      "sha256": "8db2e5c0218e5414e1c527e164ae1f0c6983f1b71d7287c9d6fa673f500c6122",
+      "stddev": 26.044736907090254
+    },
+    "overview": {
+      "file": "four_centre_axis.overview.png",
+      "sha256": "4bc90d5a844b4838330351675b810b3bd47ac57651f3eca89649de126bedd5ec",
+      "stddev": 32.995235292812275
+    }
+  },
+  "observations": [
+    {
+      "id": 0,
+      "quad": [
+        [
+          353.0,
+          253.0
+        ],
+        [
+          446.0,
+          253.0
+        ],
+        [
+          446.0,
+          346.0
+        ],
+        [
+          353.0,
+          346.0
+        ]
+      ],
+      "offset_px": [
+        -0.5,
+        -0.5
+      ],
+      "optical_mm": [
+        -0.2150537640688084,
+        -0.2150537640688084,
+        245.70288288700291
+      ]
+    },
+    {
+      "id": 1,
+      "quad": [
+        [
+          186.0,
+          253.0
+        ],
+        [
+          280.0,
+          253.0
+        ],
+        [
+          280.0,
+          346.0
+        ],
+        [
+          186.0,
+          346.0
+        ]
+      ],
+      "offset_px": [
+        -167.0,
+        -0.5
+      ],
+      "optical_mm": [
+        -71.71440308416867,
+        -0.2150594715924327,
+        245.4992319630935
+      ]
+    },
+    {
+      "id": 2,
+      "quad": [
+        [
+          19.0,
+          253.0
+        ],
+        [
+          113.0,
+          253.0
+        ],
+        [
+          113.0,
+          346.0
+        ],
+        [
+          19.0,
+          347.0
+        ]
+      ],
+      "offset_px": [
+        -334.0,
+        -0.25
+      ],
+      "optical_mm": [
+        -142.95010478488769,
+        -0.12173674650506738,
+        244.527614856252
+      ]
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "mode": "A_physics_only",
+  "scene": {
+    "cameras": [],
+    "total_pixels": 0,
+    "cast_shadows": [
+      "true"
+    ]
+  },
+  "use_render_events": false,
+  "cv_threads": 4,
+  "wall_total_ms": 3384.53,
+  "window_600ms_wall_ms": 601.21,
+  "window_rtf": 0.998,
+  "per_step_ms": {
+    "p50": 0.837,
+    "p95": 1.734,
+    "p99": 1.911,
+    "max": 2.105
+  },
+  "capture_period_ms": {
+    "values": [
+      100.13,
+      100.66,
+      99.74,
+      99.95,
+      100.95,
+      99.79
+    ],
+    "median": 100.04,
+    "min": 99.74,
+    "max": 100.95,
+    "exceeds_150ms": 0
+  },
+  "render_passes": {
+    "count": 0,
+    "total_all_passes": 0,
+    "median_ms": 0.0,
+    "max_ms": 0.0,
+    "sum_window_ms": 0
+  },
+  "rail_samples": 1100,
+  "rail_max_abs_mm": 0.0,
+  "guest_max_clock_gap_ms": 21.655,
+  "frames": null
+}

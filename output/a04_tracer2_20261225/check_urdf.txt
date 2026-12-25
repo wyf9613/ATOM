@@ -1,0 +1,29 @@
+robot name is: ATOM_MOBILE_UF850
+---------- Successfully Parsed XML ---------------
+root Link: base_link has 6 child(ren)
+    child(1):  base_body
+    child(2):  base_top
+        child(1):  arm_pedestal
+            child(1):  arm_mount
+                child(1):  link_base
+                    child(1):  link1
+                        child(1):  link2
+                            child(1):  link3
+                                child(1):  link4
+                                    child(1):  link5
+                                        child(1):  link6
+                                            child(1):  link_eef
+                                                child(1):  tool_flange
+                                                    child(1):  flange_adapter
+                                                    child(2):  gripper_mount
+                                                        child(1):  gripper_base
+                                                            child(1):  camera_bracket
+                                                            child(2):  d435i_body
+                                                            child(3):  esp32_bracket
+                                                            child(4):  gripper_tcp
+                                                            child(5):  left_finger
+                                                            child(6):  right_finger
+    child(3):  imu_link
+    child(4):  left_wheel
+    child(5):  livox_frame
+    child(6):  right_wheel
