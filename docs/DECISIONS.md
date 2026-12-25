@@ -1,5 +1,16 @@
 # Decision Log
 
+## 2026-12-25 — Whole-robot mobile manipulation DART integration (M1 & M2, branch `gemini/mobile-manip-sim`)
+
+1. **Separate unified movable DART description (`atom_mobile_dart.urdf.xacro`) leaving `atom_mobile.urdf.xacro` untouched**:
+   Composes TRACER 2.0 (`0.169 m`) + 805 mm pedestal + movable 6-DOF UF850 + `atom_gripper_gz` (4-segment fingers + bilateral `atom::RackPinionCoupling`, zero `<mimic>`) + wrist `sim_rgb` in one standalone DART URDF, preserving all 12 existing mobile description/simulation pytest checks and all 31 read-only inherited gripper assets.
+2. **Discrete-time stability fixes for 1 ms DART whole-robot manipulation**:
+   - Resample all arm & jaw trajectories at 20 Hz with cosine ease-in/ease-out (eliminating 200 N·m step impulses on the 60 kg base).
+   - Replace wheel-axis braking with a critically damped planar chassis parking brake in `atom::MobileTrace` active only when `/atom/base/brake == true` (avoiding `Kd*dt/I_wheel = 2.96 > 2.0` instability and `DiffDrive` velocity-command contention; parked drift `1.939 mm / 0.1258°`).
+   - Tune UF850 wrist PID gains (`j4: 400/80/6`, `j5: 600/400/10`, `j6: 150/40/2`) to eliminate 500 Hz explicit-Euler damping chatter (`d*dt/I_6 = 3.75 >> 2.0`), and explicitly inject `mu = mu2 = 0.88` onto all 4 collisions of `left_finger`/`right_finger` in SDF (working around `sdformat` applying URDF `<mu1>` only to collision 0).
+3. **Onboard `/sim/odom + /sim/imu` fusion & velocity ceiling `< 0.125 m/s` + live wrist-RGB parking compensation**:
+   Cap base drive to `v ≤ 0.11 m/s, w ≤ 0.32 rad/s` (strictly below the `2.0 rad/s` URDF wheel joint limit) and fuse wheel arc-length increments with onboard 100 Hz `/sim/imu` yaw (eliminating `6.4°` spot-turn tire-scrub heading drift without touching ground truth). Residual base parking errors (`~6–8 mm`) are compensated online at both stations via wrist-RGB AprilTag PnP + bilinear interpolation on MoveIt-verified `±30 mm` 3×3 6-DOF IK grids ([M1_PARKED_6DOF_20261225.md](M1_PARKED_6DOF_20261225.md), [M2_MOBILE_TRANSFER_20261225.md](M2_MOBILE_TRANSFER_20261225.md)).
+
 ## 2026-12-25 — Track 1 simulation integration: `atom_gripper_gz` package, actuator anti-windup, and A04/A07/A08 milestones
 
 1. **Separate `atom_gripper_gz` ROS 2 simulation package (preserves 31 read-only inherited assets)**:

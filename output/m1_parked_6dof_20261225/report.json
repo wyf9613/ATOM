@@ -1,0 +1,314 @@
+{
+  "scope": "M1 whole-robot (TRACER 2.0 + 6-DOF UF850 + atom_gripper_gz) parked pick, +38 mm lift & carry_stow on DART.",
+  "steps": 22000,
+  "ik_fcl_checks": 375,
+  "keyframes": {
+    "01_stow": {
+      "rgb": {
+        "file": "01_stow.rgb.png",
+        "sim_time_s": 2.0
+      },
+      "side": {
+        "file": "01_stow.side.png",
+        "sim_time_s": 2.0
+      },
+      "overview": {
+        "file": "01_stow.overview.png",
+        "sim_time_s": 2.0
+      }
+    },
+    "02_observe_a": {
+      "rgb": {
+        "file": "02_observe_a.rgb.png",
+        "sim_time_s": 4.0
+      },
+      "side": {
+        "file": "02_observe_a.side.png",
+        "sim_time_s": 4.0
+      },
+      "overview": {
+        "file": "02_observe_a.overview.png",
+        "sim_time_s": 4.0
+      }
+    },
+    "03_grasp_a": {
+      "rgb": {
+        "file": "03_grasp_a.rgb.png",
+        "sim_time_s": 11.0
+      },
+      "side": {
+        "file": "03_grasp_a.side.png",
+        "sim_time_s": 11.0
+      },
+      "overview": {
+        "file": "03_grasp_a.overview.png",
+        "sim_time_s": 11.0
+      }
+    },
+    "04_lift_retreat_a": {
+      "rgb": {
+        "file": "04_lift_retreat_a.rgb.png",
+        "sim_time_s": 16.0
+      },
+      "side": {
+        "file": "04_lift_retreat_a.side.png",
+        "sim_time_s": 16.0
+      },
+      "overview": {
+        "file": "04_lift_retreat_a.overview.png",
+        "sim_time_s": 16.0
+      }
+    },
+    "05_carry_stow": {
+      "rgb": {
+        "file": "05_carry_stow.rgb.png",
+        "sim_time_s": 19.0
+      },
+      "side": {
+        "file": "05_carry_stow.side.png",
+        "sim_time_s": 19.0
+      },
+      "overview": {
+        "file": "05_carry_stow.overview.png",
+        "sim_time_s": 19.0
+      }
+    }
+  },
+  "tag_detections_wrist_only": {
+    "01_stow": {
+      "sim_time_s": 2.0,
+      "visible_ids": [],
+      "observations": []
+    },
+    "02_observe_a": {
+      "sim_time_s": 4.0,
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "observations": [
+        {
+          "id": 0,
+          "offset_px": [
+            -289.25,
+            -5.75
+          ],
+          "optical_mm": [
+            -122.53,
+            -2.43,
+            242.0
+          ]
+        },
+        {
+          "id": 1,
+          "offset_px": [
+            -146.0,
+            -6.5
+          ],
+          "optical_mm": [
+            -62.07,
+            -2.82,
+            242.83
+          ]
+        },
+        {
+          "id": 2,
+          "offset_px": [
+            -3.0,
+            -7.5
+          ],
+          "optical_mm": [
+            -1.32,
+            -3.22,
+            242.98
+          ]
+        },
+        {
+          "id": 3,
+          "offset_px": [
+            139.5,
+            -8.0
+          ],
+          "optical_mm": [
+            59.3,
+            -3.46,
+            242.81
+          ]
+        },
+        {
+          "id": 4,
+          "offset_px": [
+            281.5,
+            -8.75
+          ],
+          "optical_mm": [
+            120.46,
+            -3.76,
+            244.5
+          ]
+        }
+      ]
+    },
+    "03_grasp_a": {
+      "sim_time_s": 11.0,
+      "visible_ids": [],
+      "observations": []
+    },
+    "04_lift_retreat_a": {
+      "sim_time_s": 16.0,
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "observations": [
+        {
+          "id": 0,
+          "offset_px": [
+            -197.5,
+            94.0
+          ],
+          "optical_mm": [
+            -84.31,
+            40.1,
+            243.92
+          ]
+        },
+        {
+          "id": 1,
+          "offset_px": [
+            -55.25,
+            91.5
+          ],
+          "optical_mm": [
+            -23.56,
+            38.96,
+            243.12
+          ]
+        },
+        {
+          "id": 2,
+          "offset_px": [
+            86.75,
+            89.75
+          ],
+          "optical_mm": [
+            37.08,
+            38.41,
+            244.32
+          ]
+        },
+        {
+          "id": 3,
+          "offset_px": [
+            229.0,
+            87.75
+          ],
+          "optical_mm": [
+            97.98,
+            37.55,
+            244.37
+          ]
+        }
+      ]
+    },
+    "05_carry_stow": {
+      "sim_time_s": 19.0,
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "observations": [
+        {
+          "id": 0,
+          "offset_px": [
+            -96.25,
+            62.25
+          ],
+          "optical_mm": [
+            -61.61,
+            39.88,
+            365.81
+          ]
+        },
+        {
+          "id": 1,
+          "offset_px": [
+            -0.75,
+            61.75
+          ],
+          "optical_mm": [
+            -0.54,
+            39.38,
+            366.04
+          ]
+        },
+        {
+          "id": 2,
+          "offset_px": [
+            94.75,
+            61.25
+          ],
+          "optical_mm": [
+            60.51,
+            39.12,
+            364.71
+          ]
+        },
+        {
+          "id": 3,
+          "offset_px": [
+            190.25,
+            60.75
+          ],
+          "optical_mm": [
+            121.94,
+            38.93,
+            366.16
+          ]
+        },
+        {
+          "id": 4,
+          "offset_px": [
+            286.0,
+            60.25
+          ],
+          "optical_mm": [
+            182.7,
+            38.5,
+            364.88
+          ]
+        }
+      ]
+    }
+  },
+  "metrics": {
+    "src_tag2_detected_wrist_only": true,
+    "base_parked_drift_mm": 1.939,
+    "base_parked_yaw_drift_deg": 0.1258,
+    "pre_approach_premature_contact_steps": 0,
+    "grasp_hold_bilateral_steps": 400,
+    "grasp_hold_total_steps": 400,
+    "carry_all_bilateral_pct": 99.817,
+    "carry_median_pair_diff_mm": 0.00101,
+    "carry_p99_pair_diff_mm": 0.0486,
+    "carry_max_pair_diff_mm": 0.08842,
+    "tube_lift_gain_mm": 38.78,
+    "tube_bottom_clearance_above_guide_mm": 10.78,
+    "carry_stow_tube_xyz_mm": [
+      569.84,
+      -2.71,
+      1102.01
+    ],
+    "carry_stow_hold_z_drift_mm": 0.403,
+    "engine_warn": false
+  },
+  "all_passed": true
+}

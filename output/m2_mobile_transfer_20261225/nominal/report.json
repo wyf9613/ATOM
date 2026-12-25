@@ -1,0 +1,340 @@
+{
+  "mode": "nominal_station_a_to_b",
+  "steps": 85208,
+  "metrics": {
+    "mission_final_state": "COMPLETE",
+    "total_sim_time_s": 85.21,
+    "base_travel_y_m": 1.413,
+    "station_a_tag2_detected": true,
+    "station_b_tag1_detected_while_holding": true,
+    "parking_compensation": {
+      "station_a": {
+        "dx_vis_mm": 6.38,
+        "dy_vis_mm": 0.67,
+        "optical_mm": [
+          -0.67,
+          -0.89,
+          249.38
+        ],
+        "truth_err_mm": [
+          -6.04,
+          0.44
+        ]
+      },
+      "station_b": {
+        "dx_vis_mm": -7.61,
+        "dy_vis_mm": 8.87,
+        "optical_mm": [
+          -8.87,
+          39.62,
+          235.39
+        ],
+        "truth_err_mm": [
+          7.4,
+          -8.01
+        ]
+      }
+    },
+    "carry_window_s": [
+      17.57,
+      77.87
+    ],
+    "carry_bilateral_contact_pct": 99.93,
+    "carry_median_pair_diff_mm": 4e-05,
+    "carry_p99_pair_diff_mm": 0.02634,
+    "tube_final_xyz_mm": [
+      920.0,
+      734.01,
+      1063.5
+    ],
+    "dst_slot1_nominal_xyz_mm": [
+      921.05,
+      732.5,
+      1063.5
+    ],
+    "dst_slot1_err_xyz_mm": [
+      1.05,
+      1.51,
+      0.0
+    ],
+    "final_released_contact_steps": 0,
+    "engine_warn": false
+  },
+  "tag_log": {
+    "station_a_obs": {
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "tag2": {
+        "id": 2,
+        "quad": [
+          [
+            444.0,
+            343.0
+          ],
+          [
+            353.0,
+            344.0
+          ],
+          [
+            352.0,
+            252.0
+          ],
+          [
+            444.0,
+            252.0
+          ]
+        ],
+        "offset_px": [
+          -1.75,
+          -2.25
+        ],
+        "optical_mm": [
+          -0.6725105118605216,
+          -0.8924112705867309,
+          249.37758825661953
+        ]
+      }
+    },
+    "station_b_reobs_held": {
+      "visible_ids": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "tag1": {
+        "id": 1,
+        "quad": [
+          [
+            427.0,
+            445.0
+          ],
+          [
+            330.0,
+            445.0
+          ],
+          [
+            330.0,
+            348.0
+          ],
+          [
+            427.0,
+            347.0
+          ]
+        ],
+        "offset_px": [
+          -21.5,
+          96.25
+        ],
+        "optical_mm": [
+          -8.87464058684937,
+          39.61615013434378,
+          235.38662912088418
+        ]
+      }
+    }
+  },
+  "supervisor_history": [
+    {
+      "t_s": 1.736,
+      "state": "DRIVE_TO_A",
+      "event": "TRANSITION",
+      "detail": "DRIVE_TO_A"
+    },
+    {
+      "t_s": 8.566,
+      "state": "PARKED_AT_A",
+      "event": "TRANSITION",
+      "detail": "PARKED_AT_A"
+    },
+    {
+      "t_s": 8.566,
+      "state": "OBSERVE_A",
+      "event": "TRANSITION",
+      "detail": "OBSERVE_A"
+    },
+    {
+      "t_s": 11.642,
+      "state": "PICK_A",
+      "event": "TRANSITION",
+      "detail": "PICK_A"
+    },
+    {
+      "t_s": 17.574,
+      "state": "LIFT_RETREAT_A",
+      "event": "TRANSITION",
+      "detail": "LIFT_RETREAT_A"
+    },
+    {
+      "t_s": 25.48,
+      "state": "CARRY_STOW",
+      "event": "TRANSITION",
+      "detail": "CARRY_STOW"
+    },
+    {
+      "t_s": 25.492,
+      "state": "DRIVE_TO_B",
+      "event": "TRANSITION",
+      "detail": "DRIVE_TO_B"
+    },
+    {
+      "t_s": 68.049,
+      "state": "PARKED_AT_B",
+      "event": "TRANSITION",
+      "detail": "PARKED_AT_B"
+    },
+    {
+      "t_s": 68.049,
+      "state": "REOBSERVE_B",
+      "event": "TRANSITION",
+      "detail": "REOBSERVE_B"
+    },
+    {
+      "t_s": 71.621,
+      "state": "PLACE_B",
+      "event": "TRANSITION",
+      "detail": "PLACE_B"
+    },
+    {
+      "t_s": 79.171,
+      "state": "RETREAT_STOW_B",
+      "event": "TRANSITION",
+      "detail": "RETREAT_STOW_B"
+    },
+    {
+      "t_s": 84.39,
+      "state": "COMPLETE",
+      "event": "TRANSITION",
+      "detail": "COMPLETE"
+    }
+  ],
+  "keyframes": {
+    "01_start_stow": {
+      "rgb": {
+        "file": "01_start_stow.rgb.png",
+        "sim_time_s": 1.723
+      },
+      "side": {
+        "file": "01_start_stow.side.png",
+        "sim_time_s": 1.723
+      },
+      "overview": {
+        "file": "01_start_stow.overview.png",
+        "sim_time_s": 1.723
+      }
+    },
+    "02_observe_a": {
+      "rgb": {
+        "file": "02_observe_a.rgb.png",
+        "sim_time_s": 11.629
+      },
+      "side": {
+        "file": "02_observe_a.side.png",
+        "sim_time_s": 11.629
+      },
+      "overview": {
+        "file": "02_observe_a.overview.png",
+        "sim_time_s": 11.629
+      }
+    },
+    "03_grasp_a": {
+      "rgb": {
+        "file": "03_grasp_a.rgb.png",
+        "sim_time_s": 17.56
+      },
+      "side": {
+        "file": "03_grasp_a.side.png",
+        "sim_time_s": 17.56
+      },
+      "overview": {
+        "file": "03_grasp_a.overview.png",
+        "sim_time_s": 17.56
+      }
+    },
+    "04_carry_stow": {
+      "rgb": {
+        "file": "04_carry_stow.rgb.png",
+        "sim_time_s": 25.48
+      },
+      "side": {
+        "file": "04_carry_stow.side.png",
+        "sim_time_s": 25.48
+      },
+      "overview": {
+        "file": "04_carry_stow.overview.png",
+        "sim_time_s": 25.48
+      }
+    },
+    "05_transit_corridor": {
+      "rgb": {
+        "file": "05_transit_corridor.rgb.png",
+        "sim_time_s": 45.343
+      },
+      "side": {
+        "file": "05_transit_corridor.side.png",
+        "sim_time_s": 45.343
+      },
+      "overview": {
+        "file": "05_transit_corridor.overview.png",
+        "sim_time_s": 45.343
+      }
+    },
+    "06_reobs_b_held": {
+      "rgb": {
+        "file": "06_reobs_b_held.rgb.png",
+        "sim_time_s": 71.608
+      },
+      "side": {
+        "file": "06_reobs_b_held.side.png",
+        "sim_time_s": 71.608
+      },
+      "overview": {
+        "file": "06_reobs_b_held.overview.png",
+        "sim_time_s": 71.608
+      }
+    },
+    "07_release_b": {
+      "rgb": {
+        "file": "07_release_b.rgb.png",
+        "sim_time_s": 79.158
+      },
+      "side": {
+        "file": "07_release_b.side.png",
+        "sim_time_s": 79.158
+      },
+      "overview": {
+        "file": "07_release_b.overview.png",
+        "sim_time_s": 79.158
+      }
+    },
+    "08_complete_b": {
+      "rgb": {
+        "file": "08_complete_b.rgb.png",
+        "sim_time_s": 85.193
+      },
+      "side": {
+        "file": "08_complete_b.side.png",
+        "sim_time_s": 85.193
+      },
+      "overview": {
+        "file": "08_complete_b.overview.png",
+        "sim_time_s": 85.193
+      }
+    }
+  },
+  "video": {
+    "file": "/video_out/ATOM_mobile_transfer_A_to_B_20261225.mp4",
+    "codec": "avc1",
+    "width": 1280,
+    "height": 720,
+    "fps": 8.0,
+    "decoded_frames": 335,
+    "bytes": 916987
+  },
+  "all_passed": true
+}

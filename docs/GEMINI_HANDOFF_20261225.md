@@ -155,3 +155,15 @@ bash tools/gripper/sightline/run.sh replay
 | **6** | **A04 基线对齐与 MoveIt 2 整机规划** | 保留 `2026-12-23/24` 冻结快照脚本不变；更新 `check_mobile_moveit.py` 兼容 `0.169 m` 并通过；新建 `tools/base/plan_mobile_arm.py` 验过双层激光/IMU 净空（`+81/+11/+31 mm`）、2/2 主动碰撞反例拦截、`parked_zero → stow → pre_observe → approach_ready → stow` 四段 OMPL 规划（474 密集插值点 `0` 碰撞，`move_group_exit = 0`） | [A04_MOVEIT_PLAN_20261225.md](A04_MOVEIT_PLAN_20261225.md) · `output/a04_moveit_plan_20261225/` |
 | **7** | **A07 五孔小架首次 DART 动态取放闭环** | 新建 `tools/gripper/dart_mimic/a07_dynamic_loop.py`（3 轴水平龙门 + `atom_gripper_gz` + 带碰撞体五孔小架 + `15 mm` 动态管 + 腕部 RGB）。完成 `18.5 s` `ID 2 → ID 1` 完整闭环：腕部 RGB 检出源 Tag 2 与持管重检目标 Tag 1（0% 遮挡）、提升 `+38.19 mm`（高出导板 `+10.19 mm`）、全程 `100.0%` 双侧接触（中位差 `0.0 mm`/P99 `0.0136 mm`）、终态落位误差 `(0.022, 0.042, 0.000) mm`，含失夹停机互锁与 15 张三视角关键帧（已人工目视核验）。显式使用临时 `+34.34 mm` 相机偏移，待 A05 实物标定替换 | [A07_DYNAMIC_LOOP_20261225.md](A07_DYNAMIC_LOOP_20261225.md) · `output/a07_dynamic_loop_20261225/` |
 | **8** | **A08 双层激光抖动/丢包/黑障压测** | 新建 `tools/base/static_sensors/jitter_drop_stress.py`，在断网双进程 ROS 2 DDS 下通过 6/6 场景：5 场景真实到达顺序/间隔、`10–420 ms` 抖动放行 vs `540 ms` 拦截、3 帧上/下层单路丢包与恢复、`600 ms` 全黑障 + 陈旧帧拒绝、早到低层障碍（`123.71 ms` 抖动）即时拦截 | [A08_SCAN_STRESS_20261225.md](A08_SCAN_STRESS_20261225.md) · `output/a08_scan_stress_20261225/` |
+
+---
+
+## 六、第三批增量（分支 `gemini/mobile-manip-sim`：整机底盘+6-DOF机械臂+自研夹爪 M1 & M2 闭环）
+
+在 `6cf40c2` 基础上切出新分支 `gemini/mobile-manip-sim`，首次在单个可动整机 DART 物理世界中打通 TRACER 2.0 + 805 mm 支座 + 6-DOF UF850 + `atom_gripper_gz` + 腕部 RGB 完整移动抓取转运（保持 31 项继承资产与 `atom_mobile.urdf.xacro` 零改动）：
+
+| 序号 | 里程碑 | 核心交付与量化证据 | 文档与归档 |
+|---|---|---|---|
+| **9** | **统一可动整机 URDF + MoveIt 6-DOF IK/FCL** | 新建 `ros2_ws/src/atom_mobile_description/urdf/atom_mobile_dart.urdf.xacro` 与 `tools/mobile_manip/ik_planner.py`。MoveIt 2 验过 12 关键位姿、9 条直线笛卡尔段及 8 组 `±30 mm` 3×3 停车补偿网格，共 `375/375` FCL 无碰撞（`move_group_exit = 0`，最大 IK 误差 `≤ 0.009 mm`） | [M1_PARKED_6DOF_20261225.md](M1_PARKED_6DOF_20261225.md) · `output/m1_parked_6dof_20261225/ik_plan.json` |
+| **10** | **M1 整机驻车 6-DOF 取管与收臂** | 修复稀疏路点冲击（20 Hz 余弦重采样）、轮轴制动离散发散（改用 `atom::MobileTrace` 平面底盘驻车制动）、腕部 `joint6` 500 Hz 阻尼颤振（`j4–j6` 增益重整）及 `sdformat` 丢弃 `left_3`/`right_3` 摩擦四项根因。22 s DART 仿真：提管 `+38.78 mm`（高出导板 `+10.78 mm`）、持管双侧接触 `99.817%`（中位差 `0.00101 mm` / P99 `0.0486 mm`）、稳持漂移 `0.403 mm`、底盘漂移 `1.939 mm / 0.1258°` | [M1_PARKED_6DOF_20261225.md](M1_PARKED_6DOF_20261225.md) · `output/m1_parked_6dof_20261225/` |
+| **11** | **M2 双工位端到端移动转运 + 录像 + 失夹对照** | 新建 `tools/mobile_manip/{supervisor.py, test_supervisor.py, m2_station_a_to_b.py}`（9/9 监督器单测通过）。采用机载 `/sim/odom + /sim/imu` 融合（限速 `≤ 0.11 m/s` 避开轮轴 `2 rad/s` 限幅）完成 `85.21 s` Station A → B 转运：双工位腕部 RGB 实时补偿真实停车残差（Station B 持管状态下以 `(-7.61, +8.87) mm` 补偿 `(+7.40, -8.01) mm` 真值误差），60.3 s 持管双侧接触 `99.93%`（中位差 `0.00004 mm` / P99 `0.02634 mm`），终态落位误差 `(1.05, 1.51, 0.00) mm`，0 残留接触；导出 `1280×720 avc1` H.264 录像（335 帧全回读）。`--fault-drop` 走廊中段扯脱试管后 `+47 ms` 锁入 `FAULT_HOLD` 提前 `827 mm` 刹停 | [M2_MOBILE_TRANSFER_20261225.md](M2_MOBILE_TRANSFER_20261225.md) · `output/m2_mobile_transfer_20261225/` · `output/video/ATOM_mobile_transfer_A_to_B_20261225.mp4` |

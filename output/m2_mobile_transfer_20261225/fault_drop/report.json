@@ -1,0 +1,135 @@
+{
+  "mode": "fault_drop_mid_transit",
+  "steps": 45067,
+  "final_state": "FAULT_HOLD",
+  "fault_reason": "transit_grasp_fault:jaw_overtravel(q=-13.06mm,ref=-11.84mm)",
+  "fault_caught_mid_transit": true,
+  "final_base_xy_m": [
+    -0.395,
+    -0.127
+  ],
+  "stopped_before_station_b": true,
+  "history": [
+    {
+      "t_s": 1.745,
+      "state": "DRIVE_TO_A",
+      "event": "TRANSITION",
+      "detail": "DRIVE_TO_A"
+    },
+    {
+      "t_s": 8.593,
+      "state": "PARKED_AT_A",
+      "event": "TRANSITION",
+      "detail": "PARKED_AT_A"
+    },
+    {
+      "t_s": 8.593,
+      "state": "OBSERVE_A",
+      "event": "TRANSITION",
+      "detail": "OBSERVE_A"
+    },
+    {
+      "t_s": 11.645,
+      "state": "PICK_A",
+      "event": "TRANSITION",
+      "detail": "PICK_A"
+    },
+    {
+      "t_s": 17.584,
+      "state": "LIFT_RETREAT_A",
+      "event": "TRANSITION",
+      "detail": "LIFT_RETREAT_A"
+    },
+    {
+      "t_s": 25.513,
+      "state": "CARRY_STOW",
+      "event": "TRANSITION",
+      "detail": "CARRY_STOW"
+    },
+    {
+      "t_s": 25.529,
+      "state": "DRIVE_TO_B",
+      "event": "TRANSITION",
+      "detail": "DRIVE_TO_B"
+    },
+    {
+      "t_s": 44.047,
+      "state": "FAULT_HOLD",
+      "event": "FAULT_HOLD",
+      "detail": "transit_grasp_fault:jaw_overtravel(q=-13.06mm,ref=-11.84mm)"
+    }
+  ],
+  "keyframes": {
+    "01_start_stow": {
+      "rgb": {
+        "file": "01_start_stow.rgb.png",
+        "sim_time_s": 1.728
+      },
+      "side": {
+        "file": "01_start_stow.side.png",
+        "sim_time_s": 1.728
+      },
+      "overview": {
+        "file": "01_start_stow.overview.png",
+        "sim_time_s": 1.728
+      }
+    },
+    "02_observe_a": {
+      "rgb": {
+        "file": "02_observe_a.rgb.png",
+        "sim_time_s": 11.63
+      },
+      "side": {
+        "file": "02_observe_a.side.png",
+        "sim_time_s": 11.63
+      },
+      "overview": {
+        "file": "02_observe_a.overview.png",
+        "sim_time_s": 11.63
+      }
+    },
+    "03_grasp_a": {
+      "rgb": {
+        "file": "03_grasp_a.rgb.png",
+        "sim_time_s": 17.57
+      },
+      "side": {
+        "file": "03_grasp_a.side.png",
+        "sim_time_s": 17.57
+      },
+      "overview": {
+        "file": "03_grasp_a.overview.png",
+        "sim_time_s": 17.57
+      }
+    },
+    "04_carry_stow": {
+      "rgb": {
+        "file": "04_carry_stow.rgb.png",
+        "sim_time_s": 25.513
+      },
+      "side": {
+        "file": "04_carry_stow.side.png",
+        "sim_time_s": 25.513
+      },
+      "overview": {
+        "file": "04_carry_stow.overview.png",
+        "sim_time_s": 25.513
+      }
+    },
+    "06_fault_hold": {
+      "rgb": {
+        "file": "06_fault_hold.rgb.png",
+        "sim_time_s": 45.051
+      },
+      "side": {
+        "file": "06_fault_hold.side.png",
+        "sim_time_s": 45.051
+      },
+      "overview": {
+        "file": "06_fault_hold.overview.png",
+        "sim_time_s": 45.051
+      }
+    }
+  },
+  "all_passed": true
+}

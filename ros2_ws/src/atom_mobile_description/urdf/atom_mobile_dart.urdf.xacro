@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro" name="ATOM_MOBILE_DART">
+  <!--
+    Unified movable whole-robot Gazebo Harmonic (DART) simulation description:
+      - Official AgileX TRACER 2.0 primitive geometry (0.169 m deck) + DiffDrive + dual-layer LiDAR + IMU
+      - 0.805 m pedestal (provisional 0.36 x 0.32 m footprint pending lab tape measurement)
+      - Movable 6-DOF UFactory xArm 850 (UF850) with Gazebo JointTrajectoryController
+      - Audited atom_gripper_gz (4-segment non-overlapping fingers + atom::RackPinionCoupling, zero <mimic>)
+      - Wrist sim_rgb camera (800x600, temporary optical pose pending A05 lab calibration)
+
+    Leaves atom_mobile.urdf.xacro and all 31 read-only inherited gripper assets untouched.
+  -->
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="base_top_height" default="0.169"/>
+  <xacro:arg name="pedestal_height" default="0.805"/>
+  <xacro:arg name="pedestal_width" default="0.36"/>
+  <xacro:arg name="pedestal_depth" default="0.32"/>
+  <xacro:arg name="arm_mount_yaw" default="0.0"/>
+  <xacro:arg name="gripper_mount_xyz" default="0 0 0"/>
+  <xacro:arg name="gripper_mount_rpy" default="0 0 0"/>
+  <xacro:arg name="camera_update_rate" default="2"/>
+  <xacro:arg name="enable_lidars" default="false"/>
+
+  <xacro:include filename="$(find atom_mobile_description)/urdf/tracer_review.urdf.xacro"/>
+  <xacro:include filename="$(find atom_mobile_description)/urdf/pedestal.urdf.xacro"/>
+  <xacro:include filename="$(find xarm_description)/urdf/xarm_device_macro.xacro"/>
+  <xacro:include filename="$(find atom_gripper_gz)/urdf/atom_gripper_v2_dart.urdf.xacro"/>
+
+  <xacro:atom_tracer_review top_height="$(arg base_top_height)" simulate_drive="true"/>
+  <xacro:atom_pedestal height="$(arg pedestal_height)" width="$(arg pedestal_width)" depth="$(arg pedestal_depth)"/>
+
+  <xacro:xarm_device prefix="$(arg prefix)" hw_ns="ufactory" limited="true"
+    dof="6" robot_type="uf850" ros2_control_plugin="fake_components/GenericSystem"
+    add_gripper="false" add_vacuum_gripper="false" add_bio_gripper="false"
+    attach_to="arm_mount" attach_xyz="0 0 0" attach_rpy="0 0 $(arg arm_mount_yaw)"
+    create_attach_link="false" load_gazebo_plugin="false"/>
+
+  <!-- Disable built-in coupling inside macro so we declare it strictly AFTER
+       left_finger_joint JointTrajectoryController in Gazebo plugin execution order. -->
+  <xacro:atom_gripper_v2_dart parent="$(arg prefix)link_eef" prefix="$(arg prefix)"
+                              enable_coupling="false" enable_contact_sensors="true">
+    <origin xyz="$(arg gripper_mount_xyz)" rpy="$(arg gripper_mount_rpy)"/>
+  </xacro:atom_gripper_v2_dart>
+
+  <!-- Wrist RGB camera (exact A06/A07 temporary optical model; replace after A05 calibration). -->
+  <gazebo reference="$(arg prefix)tool_flange">
+    <sensor name="sim_rgb" type="camera">
+      <topic>/atom/wrist/rgb</topic>
+      <pose>0.0325 -0.073 0.16205 -1.5707963267948966 -1.5707963267948966 0</pose>
+      <update_rate>$(arg camera_update_rate)</update_rate>
+      <always_on>true</always_on>
+      <camera>
+        <horizontal_fov>1.2217304763960306</horizontal_fov>
+        <image><width>800</width><height>600</height><format>R8G8B8</format></image>
+        <clip><near>0.002</near><far>3.0</far></clip>
+      </camera>
+    </sensor>
+  </gazebo>
+
+  <!-- Movable 6-DOF UF850 + single-input gripper Gazebo DART controllers.
+       JointTrajectoryController gains match nominal atom_xarm_dynamics PD plus bounded
+       integral terms for gravity compensation under -9.81 m/s^2. -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-trajectory-controller-system"
+            name="gz::sim::systems::JointTrajectoryController">
+      <joint_name>$(arg prefix)joint1</joint_name>
+      <position_p_gain>2800</position_p_gain>
+      <position_i_gain>1200</position_i_gain>
+      <position_d_gain>100</position_d_gain>
+      <position_i_min>-60</position_i_min>
+      <position_i_max>60</position_i_max>
+      <position_cmd_min>-200</position_cmd_min>
+      <position_cmd_max>200</position_cmd_max>
+
+      <joint_name>$(arg prefix)joint2</joint_name>
+      <position_p_gain>6000</position_p_gain>
+      <position_i_gain>5000</position_i_gain>
+      <position_d_gain>220</position_d_gain>
+      <position_i_min>-160</position_i_min>
+      <position_i_max>160</position_i_max>
+      <position_cmd_min>-200</position_cmd_min>
+      <position_cmd_max>200</position_cmd_max>
+
+      <joint_name>$(arg prefix)joint3</joint_name>
+      <position_p_gain>4000</position_p_gain>
+      <position_i_gain>3000</position_i_gain>
+      <position_d_gain>140</position_d_gain>
+      <position_i_min>-80</position_i_min>
+      <position_i_max>80</position_i_max>
+      <position_cmd_min>-90</position_cmd_min>
+      <position_cmd_max>90</position_cmd_max>
+
+      <joint_name>$(arg prefix)joint4</joint_name>
+      <position_p_gain>400</position_p_gain>
+      <position_i_gain>80</position_i_gain>
+      <position_d_gain>6</position_d_gain>
+      <position_i_min>-15</position_i_min>
+      <position_i_max>15</position_i_max>
+      <position_cmd_min>-68</position_cmd_min>
+      <position_cmd_max>68</position_cmd_max>
+
+      <joint_name>$(arg prefix)joint5</joint_name>
+      <position_p_gain>600</position_p_gain>
+      <position_i_gain>400</position_i_gain>
+      <position_d_gain>10</position_d_gain>
+      <position_i_min>-16</position_i_min>
+      <position_i_max>16</position_i_max>
+      <position_cmd_min>-19</position_cmd_min>
+      <position_cmd_max>19</position_cmd_max>
+
+      <joint_name>$(arg prefix)joint6</joint_name>
+      <position_p_gain>150</position_p_gain>
+      <position_i_gain>40</position_i_gain>
+      <position_d_gain>2</position_d_gain>
+      <position_i_min>-8</position_i_min>
+      <position_i_max>8</position_i_max>
+      <position_cmd_min>-19</position_cmd_min>
+      <position_cmd_max>19</position_cmd_max>
+
+      <topic>/atom/arm/traj</topic>
+    </plugin>
+
+    <!-- Single-input gripper actuator (<5 N FR2 clamp, +/-0.15 N anti-windup per A03 stress audit). -->
+    <plugin filename="gz-sim-joint-trajectory-controller-system"
+            name="gz::sim::systems::JointTrajectoryController">
+      <joint_name>$(arg prefix)left_finger_joint</joint_name>
+      <topic>/atom/jaw/traj</topic>
+      <position_p_gain>2000</position_p_gain>
+      <position_i_gain>1200</position_i_gain>
+      <position_d_gain>35</position_d_gain>
+      <position_i_min>-0.15</position_i_min>
+      <position_i_max>0.15</position_i_max>
+      <position_cmd_min>-4.8</position_cmd_min>
+      <position_cmd_max>4.8</position_cmd_max>
+    </plugin>
+
+    <!-- Declared strictly AFTER leader jaw controller for exact PreUpdate force superposition. -->
+    <plugin filename="libatom_rack_pinion_coupling.so" name="atom::RackPinionCoupling">
+      <leader_joint>$(arg prefix)left_finger_joint</leader_joint>
+      <follower_joint>$(arg prefix)right_finger_joint</follower_joint>
+      <multiplier>1.0</multiplier>
+      <offset>0.0</offset>
+      <stiffness>9000.0</stiffness>
+      <damping>20.0</damping>
+      <integral_gain>200000.0</integral_gain>
+      <max_integral_force>25.0</max_integral_force>
+      <max_force>40.0</max_force>
+    </plugin>
+  </gazebo>
+</robot>
