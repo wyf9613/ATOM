@@ -1,0 +1,178 @@
+# M4 · Sim-to-Real 标准 ROS 2 整机全栈架构集成报告
+
+- **分支**：`gemini/ros2-full-stack`（基于 `gemini/mobile-manip-sim` 提交 `bbf136c` 创建）
+- **日期**：2026-12-27
+- **离线验证环境**：断网 Docker `atom-sim-offline:20261212`（`--network none`，Ubuntu 24.04，ROS 2 Jazzy，Gazebo Harmonic `gz sim 8.15.0`，DART `6.13.2`，Nav2 1.3.13，`robot_localization` EKF，OpenCV 4.6）
+- **核心视频产物**：[ATOM_ros2_fullstack_lab_20261227.mp4](../output/video/ATOM_ros2_fullstack_lab_20261227.mp4)（`1280×720`，H.264 `avc1`，`10 fps`，`365` 帧，`1.1 MB`）
+- **数据与关键帧归档**：
+  - 标称全栈闭环：[output/m4_ros2_fullstack_20261227/nominal/report.json](../output/m4_ros2_fullstack_20261227/nominal/report.json)（含 11 张 4 格 HUD 关键帧）
+  - 统一急停联锁对照：[output/m4_ros2_fullstack_20261227/fault_stop/report.json](../output/m4_ros2_fullstack_20261227/fault_stop/report.json)（含 7 张 4 格 HUD 关键帧）
+
+---
+
+## 一、设计目标与 Sim-to-Real 同构架构
+
+此前 M1–M3 已在 DART 物理仿真中验证单机动力学与复杂实验室视觉/激光闭环，但测试脚本直接驱动 Gazebo 话题，尚未接入项目组继承的实机底盘生产栈（`ros2_ws/src/atom_base`）。本里程碑（M4）新建独立 ROS 2 功能包 **`ros2_ws/src/atom_mobile_manip`**，严格按照**可无缝迁移实机的标准 ROS 2 节点分层架构**打通整机：
+
+- **零改继承底座**：`ros2_ws/src/atom_base`、31 项继承夹爪资产（`verify_inherited.py` 31/31）、`atom_mobile.urdf.xacro`、`tracer_review.urdf.xacro`、`tracer_harmonic.xacro` 全部保持未修改；
+- **纯机载现有传感器**：严格仅使用 1 个前向 Livox 双层切片（`/scan` @ 0.25 m、`/scan_low` @ 0.18 m，`±35.2°`）、1 个机载 IMU（`/imu/data`）、轮式里程计（`/odom`）、1 个腕部 RGB 相机（`/camera/color/image_raw`）与夹爪反馈（`/atom/gripper/status`）；控制与导航全程**零 `/sim/truth` 依赖**；
+- **严格分层与零 Gazebo 污染**：`test_architecture.py` 静态 AST 断言上层核心节点（`coordinator_node.py`、`manip_skill_server_node.py`、`wrist_perception_node.py`、`common.py`）**0 行 `gz` 导入**；从仿真切换到实机只需在统一入口 [mobile_manip.launch.py](../ros2_ws/src/atom_mobile_manip/launch/mobile_manip.launch.py) 中把 `backend:=gazebo use_sim_time:=true` 改为 `backend:=external use_sim_time:=false`，上层全部 ROS 2 节点与通信契约完全不变。
+
+```mermaid
+flowchart TB
+  subgraph UPPER["上层整机协调与操作栈 (Sim & Real 完全同一套代码，零 gz 导入)"]
+    COORD["atom_mobile_manip_coordinator<br/>任务编排 / 站点状态机 / 安全监控"]
+    MANIP["atom_manip_skill_server<br/>Action: /atom/manip/execute_task<br/>3x3 视觉补偿 6-DOF 轨迹"]
+    PERC["atom_wrist_perception<br/>AprilTag 36h11 + PnP<br/>/atom/wrist/tag_detections<br/>/fine_adjust/goal_correction"]
+  end
+
+  subgraph BASE["继承实机底盘生产栈 (ros2_ws/src/atom_base，零改动)"]
+    MM["mission_manager<br/>/mission_cmd -> Nav2"]
+    NAV2["Nav2 (8 Servers)<br/>SmacPlannerLattice +<br/>RegulatedPurePursuit +<br/>collision_monitor"]
+    FA["fine_adjust_server<br/>Action: /fine_adjust"]
+    AMCL["map_server + amcl<br/>唯一 TF: map -> odom"]
+    EKF["robot_localization EKF<br/>唯一 TF: odom -> base_link"]
+    VG["base_velocity_gate<br/>唯一底盘出口 /atom/base/cmd_vel<br/>唯一急停总线 /atom/safety/stopped"]
+  end
+
+  subgraph HAL["底层硬件抽象层 HAL (仅此层按 backend:=gazebo / external 切换)"]
+    SIM["backend:=gazebo<br/>Gazebo DART + ros_gz_bridge<br/>atom_arm_sim_bridge<br/>atom_gripper_sim_bridge"]
+    REAL["backend:=external<br/>TRACER 2.0 (tracer_ros2) + Livox<br/>xArm 850 (xarm_ros2) + D435i<br/>atom_gripper_hardware/hardware_bridge"]
+  end
+
+  COORD -- "/mission_cmd" --> MM --> NAV2 --> VG
+  COORD -- "Action /fine_adjust" --> FA --> VG
+  PERC -- "/fine_adjust/goal_correction" --> FA
+  COORD -- "Action /atom/manip/execute_task" --> MANIP
+  PERC -- "/atom/wrist/tag_detections" --> MANIP
+  VG -- "/atom/safety/stopped (latched)" --> COORD
+  VG -- "/atom/safety/stopped (latched)" --> MANIP
+  VG -- "/atom/safety/stopped (latched)" --> HAL
+  MANIP -- "Action /uf850_traj_controller/follow_joint_trajectory" --> HAL
+  MANIP -- "Action /atom/gripper/control" --> HAL
+  VG -- "/atom/base/cmd_vel" --> HAL
+  HAL -- "/odom, /imu/data, /scan, /scan_low, /camera/color/image_raw, /joint_states" --> BASE
+  HAL -- "/camera/color/image_raw" --> PERC
+```
+
+---
+
+## 二、离线全栈验证结果（G1–G5 逐项验收）
+
+### 2.1 静态构建、继承资产与单元测试（G1 & G2）
+
+- **继承夹爪完整性**：`python3 -B tools/gripper/verify_inherited.py` → **`31 assets match 78778117a79541afc780145c9fd0c9cf6bdb373c, including 14 hydrated LFS objects`**。
+- **`colcon build`**：`atom_operator_interfaces`、`atom_gripper_description`、`atom_gripper_gz`、`atom_mobile_description`、`atom_base`、`atom_mobile_manip` 6 个包全部离线编过。
+- **`pytest` 回归（26/26 全通）**：
+  - `atom_mobile_description/test/test_description.py` + `atom_base/test/test_simulation.py`（12/12）
+  - `tools/mobile_manip/test_supervisor.py`（9/9）
+  - `atom_mobile_manip/test/test_architecture.py`（5/5：上层零 `gz` 导入检查、静态实验室地图空闲/障碍格核对、M1 历史真实腕部帧 AprilTag 实测解码、刚体杠杆臂 `visual_dock_pose_in_odom` 精确零误差验证、`ros_gz_bridge` 禁用 `/sim/tf` 单父节点验证）。
+
+### 2.2 标称全栈闭环（Nominal，`m4_ros2_fullstack_eval.py`）（G3）
+
+静态实验室占据栅格地图 [chem_lab_20261225.yaml](../ros2_ws/src/atom_mobile_manip/maps/chem_lab_20261225.yaml)（`132×124 @ 0.05 m`，由 [export_lab_map.py](../tools/mobile_manip/export_lab_map.py) 导出）**刻意排除了临时放置的 `21.5 cm` 低矮溢液托盘**，仅含永久墙体、实验台、中央岛、通风橱与试剂柜。完整 15 节点 ROS 2 栈启动并自主完成东墙 Opentrons Flex（`0°`）→ 绕中央实验岛 → 北墙正交 DynaPro NanoStar（`+90°`）试管转运：
+
+| 验收维度 | 实测结果 | 门限 / 要求 | 状态 |
+|---|---|---|---|
+| 在线核心 ROS 2 节点 | **15 / 15**（`map_server`, `amcl`, `ekf_filter_node`, `base_velocity_gate`, `planner_server`, `controller_server`, `bt_navigator`, `collision_monitor`, `mission_manager`, `fine_adjust_server`, `atom_arm_sim_bridge`, `atom_gripper_sim_bridge`, `atom_wrist_perception`, `atom_manip_skill_server`, `atom_mobile_manip_coordinator`） | 15 / 15 | PASS |
+| `/tf` 单父节点唯一性 | `tf_unique = true`（`odom ← ['map']` 仅 `amcl`；`base_link ← ['odom']` 仅 `ekf_filter_node`；其余全部连杆均为唯一父节点） | 严格唯一 | PASS |
+| Nav2 实时自主全局规划 | `nav2_plans_received = 408`，最长规划 `100` 个路径点（`SmacPlannerLattice` 自主选择东-北侧更短通道绕过中央实验岛） | `> 0` 且自主绕障到达 | PASS |
+| Station A 视觉精对准（`atom_base/fine_adjust_server`） | `pre_dock` 残差 `dx=+253.16, dy=-215.06 mm, dyaw=-5.65°` → 1 轮刚体微调后 `docked` 残差 **`dx=+9.82, dy=+15.81 mm`** | 落入机械臂 `±30 mm` 补偿包络 | PASS |
+| Station B 持管视觉精对准（`+90°` 正交） | `pre_dock` 残差 `dx=+262.20, dy=-121.09 mm, dyaw=-6.32°` → **持管状态**下 1 轮微调后 `docked` 残差 **`dx=+10.77, dy=+15.32 mm`** | 落入机械臂 `±30 mm` 补偿包络且不掉管 | PASS |
+| 连续持管转运双侧接触率 | **`99.984%`**（持管窗口 `t = 66.59 → 178.01 s`，连续持握 **`111.42 s`**） | `≥ 99.0%` | PASS |
+| 双指同步误差（中位 / P99） | **`0.00061 mm` / `0.04329 mm`** | P99 `< 0.10 mm` | PASS |
+| Station B Slot 1 最终落位误差 `(X, Y, Z)` | **`(1.46, 1.34, 0.00) mm`**（目标 `(-682.5, 2171.05, 1063.5)`，实测 `(-683.96, 2172.39, 1063.5)`） | `< (3.5, 3.5, 1.5) mm` | PASS |
+| 释放后残留接触步数 | **`0`** | `0` | PASS |
+| 4 格 HUD 录像核验 | `ATOM_ros2_fullstack_lab_20261227.mp4`（`avc1`, `1280×720`, `10 fps`, `365/365` 帧回读成功，含紫色实时 Nav2 `/plan` 轨迹叠加） | 全部帧可解码 | PASS |
+
+### 2.3 统一 `/atom/safety/stop` 跨子系统急停联锁对照（`--fault-stop`）（G4）
+
+在机器人在 Station A 取起试管并进入 `NAV_TO_STATION_B_DYNAPRO` 途中（行驶 `≥ 0.35 m`，坐标 `(+1.570, -0.721)`，持管 `qL = -11.84 mm, C = 2/2`）时，向公共总线 `/atom/safety/stop` 注入 `Bool(True)`，验证全栈 8 项安全联锁：
+
+| 急停联锁验收项 | 实测值 | 状态 |
+|---|---|---|
+| `/atom/safety/stopped` 锁存总线置 `True` | `stopped_bus_latched = true` | PASS |
+| `base_velocity_gate` 切入 `stopped=True` | `velocity_gate_stopped = true` | PASS |
+| `base_velocity_gate` 撤销使能 `enabled=False` | `velocity_gate_disabled = true` | PASS |
+| `base_velocity_gate` 立即输出零速 `v=0, w=0` | `velocity_gate_zero_cmd = true` | PASS |
+| `atom_gripper_sim_bridge` 收到急停置 `system_stopped=True` 且持管不掉管 | `gripper_saw_stop = true`（`C=2/2 hold=True`） | PASS |
+| `atom_manip_skill_server` 在急停期间拒绝新操作 Goal | `manip_rejected_while_stopped = true` | PASS |
+| `/atom/safety/reset` 成功清除软件急停 | `reset_cleared_stop = true` | PASS |
+| `/atom/safety/reset` 后底盘保持 `enabled=False`（严禁自动恢复行驶） | `reset_kept_base_disabled = true` | PASS |
+
+---
+
+## 三、全栈联调中定位并修复的关键工程问题
+
+1. **OpenCV 4.6 密集小架 AprilTag 检出与 ABI 兼容**：Ubuntu 24.04 容器内置 OpenCV 4.6 需使用 `DetectorParameters_create()`（直接构造 `DetectorParameters()` 会触发 SIGSEGV），并沿用 `atom_xarm_sim/perception/markers.py` 经验证的密集标签参数（`minMarkerDistanceRate=0.01, minCornerDistanceRate=0.02, minMarkerPerimeterRate=0.01, CORNER_REFINE_NONE`），确保 5 个 40 mm 小架 Tag 在 250–510 mm 处 100% 稳定检出。
+2. **刚体杠杆臂精对准公式（`visual_dock_pose_in_odom`）**：单 Tag PnP 航向角在 500 mm 处噪声达 `±5°`，且腕部相机位于 `base_link` 前方 `0.642 m`（到 Tag 总杠杆臂 `0.885 m`）。改用 AMCL/map 航向角对齐工位法向并用精确二维刚体变换同时补偿 `(dx, dy)` 与杠杆臂偏航，使 `fine_adjust_server` 从高达 `dy = -215 mm, dyaw = -5.65°` 的粗停泊残差一次性收敛至 `(+9.8, +15.8) mm`。
+3. **DART 万向轮滑移与 `RegulatedPurePursuit` 原地转向平衡点**：原 `nav2_real.yaml` 中 `max_angular_accel = 0.15` 在 20 Hz 步长下每拍仅递增 `0.0075 rad/s`，被 DART 仿真万向轮摩擦卡在 `0.02 rad/s`（90° 转向耗时 77 s）。仅在 `mobile_manip.launch.py` 的 `backend:=gazebo` 运行时覆盖中提高至 `rotate_to_heading_angular_vel=0.35, max_angular_accel=1.5` 并降频至 `10 / 2 Hz`（保持实机 `nav2_real.yaml` 零修改），90° 转向恢复正常。
+4. **急停时持管保夹力（物理闭环捕获的真实安全缺陷）**：首次 `--fault-stop` 对照中，`gripper_sim_bridge` 收到急停后把指令覆盖成实测回弹位置 `q_cur = -11.84 mm`，瞬间卸掉夹紧力导致试管失接触，随即触发 `coordinator` 安全监控在 `/atom/safety/reset` 后重新锁死急停。修复为“持管急停保持机械夹紧力不掉管（仅禁止新动作并切 `armed=False`），空爪急停才冻结位置”，8/8 联锁一次全通。
+
+---
+
+## 四、实机部署一键切换清单（`backend:=external`, `use_sim_time:=false`）
+
+将本套 ROS 2 架构搬上实验室真机时，上层 `atom_mobile_manip`（`coordinator`、`manip_skill_server`、`wrist_perception`）与 `atom_base`（Nav2 + AMCL + EKF + `mission_manager` + `fine_adjust_server` + `velocity_gate`）**无需改代码**，只需按以下接口表接入真实硬件驱动并执行：
+
+```bash
+ros2 launch atom_mobile_manip mobile_manip.launch.py \
+  backend:=external use_sim_time:=false \
+  map:=/path/to/real_lab_map.yaml \
+  stations_file:=/path/to/real_lab_stations.yaml \
+  gripper_port:=/dev/ttyUSB0 gripper_motion:=false
+```
+
+| 子系统 | 仿真 HAL（`backend:=gazebo`） | 实机硬件驱动（`backend:=external`） | 对齐的 ROS 2 标准契约 |
+|---|---|---|---|
+| **底盘驱动与里程计** | Gazebo `DiffDrive` + `ros_gz_bridge` | `tracer_ros2`（`ugv_sdk` CAN 总线） | 订阅 `/atom/base/cmd_vel` (`Twist`)；发布 `/odom` (`Odometry`) |
+| **IMU 与 EKF 融合** | Gazebo `imu` + `ekf_filter_node` | 机载 IMU 驱动 + 同一 `ekf_filter_node` | 发布 `/imu/data` (`Imu`)；EKF 唯一发布 `odom -> base_link` 与 `/odometry/filtered` |
+| **前向 Livox 双层切片** | Gazebo `scan` / `scan_low` | `livox_ros_driver2` + 两路 `pointcloud_to_laserscan` | 发布 `/scan`（0.25 m）与 `/scan_low`（0.18 m，`LaserScan`） |
+| **xArm 850 机械臂** | `atom_arm_sim_bridge` | 官方 `xarm_ros2`（`uf850_moveit_config` / `xarm_controller`） | 提供 Action `/uf850_traj_controller/follow_joint_trajectory` (`FollowJointTrajectory`)；发布 `/joint_states` |
+| **自研 ESP32 夹爪** | `atom_gripper_sim_bridge` | `atom_gripper_hardware/hardware_bridge`（`mobile_manip.launch.py` 已内置切换） | 提供 Action `/atom/gripper/control` (`ControlGripper`: `arm/disarm/stop/open/close/move 2000..2600`)；发布 `/atom/gripper/status` |
+| **腕部 D435i 相机** | Gazebo `sim_rgb` + `ros_gz_bridge` | `realsense2_camera` | 发布 `/camera/color/image_raw` (`Image`) 与 `/camera/color/camera_info` (`CameraInfo`) |
+| **全局安全急停链** | `base_velocity_gate` 软件急停总线 | 硬件安全继电器（底盘 + xArm 控制器硬断电）+ 同源 `base_velocity_gate` `/atom/safety/stop` | 订阅 `/atom/safety/stop` (`Bool`)；锁存发布 `/atom/safety/stopped`；服务 `/atom/safety/reset` (`Trigger`) |
+
+---
+
+## 五、显式仿真边界（实机上线前必测项）
+
+1. **A05 相机与 TCP 实物标定**：仿真仍使用临时腕部光学外参（`+34.3403 mm` 已知横向偏移），上真机前必须用真实 V3 支架完成手眼标定与 `/camera/color/camera_info` 内参标定，并重算 `ik_plan.json` 或改为在线 MoveIt 规划；
+2. **A04 支座尺寸与质量惯量**：铝型材支座占地（`0.36 × 0.32 m`）与 TRACER 2.0 质量惯量仍为名义值，待返校卷尺与称重实测后更新 Xacro 与 Nav2 `footprint`；
+3. **导板槽口与玻璃管摩擦**：仿真架采用 `20 mm` 槽口（保留 `28 mm` 高度）与 `mu=0.88` 硅胶摩擦，实物需验证 `15.6 mm` 圆孔公差、湿玻璃摩擦与 ESP32 磁力传感力标定；
+4. **A06 原生 Ubuntu 实时性**：`150 ms` 双时钟验收仍待迁移原生 Ubuntu（硬件 GPU OpenGL）环境复测；
+5. **硬件 E-stop**：`/atom/safety/stop` 为软件层统一急停总线，不能替代物理急停蘑菇头与安全继电器硬断电链。
+
+---
+
+## 六、离线复现命令
+
+```bash
+# 1. 继承资产完整性核验（31/31）
+python3 -B tools/gripper/verify_inherited.py
+
+# 2. 断网 Docker 编译 6 个包 + 26 项单元测试 + M4 Nominal（含 4 格 HUD 录像）+ M4 Safety Stop 对照
+docker run --rm --network none \
+  -v "$PWD":/workspace:ro \
+  -v "$PWD/tmp/m4_ros2_fullstack_20261227":/results \
+  -v "$PWD/output/video":/video_out \
+  atom-sim-offline:20261212 bash -lc '
+    set -e
+    source /jazzy_ws/install/setup.bash
+    mkdir -p /tmp/ws/src
+    for pkg in atom_operator_interfaces atom_gripper_description atom_gripper_gz atom_mobile_description atom_base atom_mobile_manip; do
+      ln -s "/workspace/ros2_ws/src/$pkg" "/tmp/ws/src/$pkg"
+    done
+    cd /tmp/ws
+    colcon build --packages-select atom_operator_interfaces atom_gripper_description atom_gripper_gz atom_mobile_description atom_base atom_mobile_manip --cmake-args -DCMAKE_BUILD_TYPE=Release
+    source /tmp/ws/install/setup.bash
+    pytest -q /workspace/ros2_ws/src/atom_mobile_description/test/test_description.py \
+      /workspace/ros2_ws/src/atom_base/test/test_simulation.py \
+      /workspace/tools/mobile_manip/test_supervisor.py \
+      /workspace/ros2_ws/src/atom_mobile_manip/test/test_architecture.py
+    cmake -S /workspace/tools/mobile_manip -B /tmp/mobile_trace_build -DCMAKE_BUILD_TYPE=Release
+    cmake --build /tmp/mobile_trace_build -j2
+    python3 -B /workspace/tools/mobile_manip/m4_ros2_fullstack_eval.py --out /results/nominal --video /video_out/ATOM_ros2_fullstack_lab_20261227.mp4
+    python3 -B /workspace/tools/mobile_manip/m4_ros2_fullstack_eval.py --out /results/fault_stop --fault-stop
+  '
+```

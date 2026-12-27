@@ -1,0 +1,104 @@
+{
+  "mode": "m4_ros2_safety_stop_interlock",
+  "required_nodes_present": [
+    "amcl",
+    "atom_arm_sim_bridge",
+    "atom_gripper_sim_bridge",
+    "atom_manip_skill_server",
+    "atom_mobile_manip_coordinator",
+    "atom_wrist_perception",
+    "base_velocity_gate",
+    "bt_navigator",
+    "collision_monitor",
+    "controller_server",
+    "ekf_filter_node",
+    "fine_adjust_server",
+    "map_server",
+    "mission_manager",
+    "planner_server"
+  ],
+  "tf_unique": true,
+  "tf_parents": {
+    "base_link": [
+      "odom"
+    ],
+    "link1": [
+      "link_base"
+    ],
+    "link2": [
+      "link1"
+    ],
+    "link3": [
+      "link2"
+    ],
+    "link4": [
+      "link3"
+    ],
+    "link5": [
+      "link4"
+    ],
+    "link6": [
+      "link5"
+    ],
+    "left_finger": [
+      "gripper_base"
+    ],
+    "left_wheel": [
+      "base_link"
+    ],
+    "right_finger": [
+      "gripper_base"
+    ],
+    "right_wheel": [
+      "base_link"
+    ],
+    "odom": [
+      "map"
+    ]
+  },
+  "fault_check": {
+    "injected_xy": [
+      1.57,
+      -0.721
+    ],
+    "stopped_bus_latched": true,
+    "velocity_gate_stopped": true,
+    "velocity_gate_disabled": true,
+    "velocity_gate_zero_cmd": true,
+    "gripper_saw_stop": true,
+    "manip_rejected_while_stopped": true,
+    "reset_cleared_stop": true,
+    "reset_kept_base_disabled": true
+  },
+  "keyframes": {
+    "INIT_STOW": {
+      "file": "01_init_stow.hud.png",
+      "sim_time_s": 1.55
+    },
+    "NAV_TO_STATION_A_OPENTRONS": {
+      "file": "02_nav_to_station_a_opentrons.hud.png",
+      "sim_time_s": 4.94
+    },
+    "OBSERVE_STATION_A_OPENTRONS": {
+      "file": "03_observe_station_a_opentrons.hud.png",
+      "sim_time_s": 18.61
+    },
+    "FINE_ADJUST_STATION_A_OPENTRONS": {
+      "file": "04_fine_adjust_station_a_opentrons.hud.png",
+      "sim_time_s": 24.16
+    },
+    "PICK_A": {
+      "file": "05_pick_a.hud.png",
+      "sim_time_s": 51.57
+    },
+    "NAV_TO_STATION_B_DYNAPRO": {
+      "file": "06_nav_to_station_b_dynapro.hud.png",
+      "sim_time_s": 72.79
+    },
+    "FAULT_HOLD": {
+      "file": "07_fault_hold.hud.png",
+      "sim_time_s": 85.15
+    }
+  },
+  "all_passed": true
+}

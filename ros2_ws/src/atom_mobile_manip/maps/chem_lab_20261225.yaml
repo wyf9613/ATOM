@@ -1,0 +1,8 @@
+# Static Chemistry Automation Lab map exported from lab_world.py (excludes temporary low spill tray)
+image: chem_lab_20261225.pgm
+mode: trinary
+resolution: 0.05
+origin: [-2.8, -2.75, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.25

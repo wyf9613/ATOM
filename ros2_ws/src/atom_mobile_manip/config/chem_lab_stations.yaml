@@ -1,0 +1,25 @@
+# Declarative lab workstation table (Sim & Real use identical format; swap YAML per lab).
+# pre_dock is 0.20 m ahead of the nominal dock pose so Nav2 coarse arrival (+/-7 cm)
+# never risks contacting the bench and atom_base/fine_adjust_server always glides forward
+# (allow_reverse: false, matching forward-only Livox LiDAR).
+home:
+  x: 0.72
+  y: -1.05
+  yaw: 0.0
+
+stations:
+  station_a_opentrons:
+    label: Station A (Opentrons Flex)
+    pre_dock: [1.43, -1.05, 0.0]
+    dock: [1.55, -1.05, 0.0]
+    rack_type: small
+    tag_id: 2
+    slot_role: source
+
+  station_b_dynapro:
+    label: Station B (DynaPro NanoStar)
+    pre_dock: [-0.65, 1.13, 1.5707963]
+    dock: [-0.65, 1.25, 1.5707963]
+    rack_type: small
+    tag_id: 1
+    slot_role: target

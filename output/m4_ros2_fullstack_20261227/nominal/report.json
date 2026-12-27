@@ -1,0 +1,280 @@
+{
+  "mode": "m4_ros2_fullstack_nominal",
+  "metrics": {
+    "coordinator_final_state": "COMPLETE",
+    "total_sim_time_s": 190.41,
+    "required_nodes_online": 15,
+    "required_nodes_total": 15,
+    "tf_unique": true,
+    "nav2_plans_received": 408,
+    "nav2_max_plan_poses": 100,
+    "scan_low_only_detections_during_b_nav": 0,
+    "fine_adjust_runs": [
+      {
+        "dx_req_mm": 253.16,
+        "dy_req_mm": -215.06,
+        "dyaw_deg": -5.65,
+        "holding": false,
+        "ok": true
+      },
+      {
+        "dx_req_mm": 262.2,
+        "dy_req_mm": -121.09,
+        "dyaw_deg": -6.32,
+        "holding": true,
+        "ok": true
+      }
+    ],
+    "station_obs": {
+      "station_a_opentrons_pre": {
+        "tag_id": 2,
+        "dx_vis_mm": 253.16,
+        "dy_vis_mm": -215.06,
+        "optical_mm": [
+          215.06,
+          0.85,
+          496.16
+        ],
+        "tag_yaw_rad": -0.1449,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "age_s": 0.055
+      },
+      "station_a_opentrons_docked": {
+        "tag_id": 2,
+        "dx_vis_mm": 9.82,
+        "dy_vis_mm": 15.81,
+        "optical_mm": [
+          -15.81,
+          1.41,
+          252.82
+        ],
+        "tag_yaw_rad": 0.0043,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "age_s": 0.063
+      },
+      "station_b_dynapro_pre": {
+        "tag_id": 1,
+        "dx_vis_mm": 262.2,
+        "dy_vis_mm": -121.09,
+        "optical_mm": [
+          121.09,
+          40.27,
+          505.2
+        ],
+        "tag_yaw_rad": -0.0819,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "age_s": 0.039
+      },
+      "station_b_dynapro_docked": {
+        "tag_id": 1,
+        "dx_vis_mm": 10.77,
+        "dy_vis_mm": 15.32,
+        "optical_mm": [
+          -15.32,
+          39.32,
+          253.77
+        ],
+        "tag_yaw_rad": -0.0681,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "age_s": 0.031
+      }
+    },
+    "carry_window_s": [
+      66.59,
+      178.01
+    ],
+    "carry_bilateral_contact_pct": 99.984,
+    "carry_median_pair_diff_mm": 0.00061,
+    "carry_p99_pair_diff_mm": 0.04329,
+    "tube_final_xyz_mm": [
+      -683.96,
+      2172.39,
+      1063.5
+    ],
+    "dst_slot1_nominal_xyz_mm": [
+      -682.5,
+      2171.05,
+      1063.5
+    ],
+    "dst_slot1_err_xyz_mm": [
+      1.46,
+      1.34,
+      0.0
+    ],
+    "final_released_contact_steps": 0
+  },
+  "tf_parents": {
+    "base_link": [
+      "odom"
+    ],
+    "link1": [
+      "link_base"
+    ],
+    "link2": [
+      "link1"
+    ],
+    "link3": [
+      "link2"
+    ],
+    "link4": [
+      "link3"
+    ],
+    "link5": [
+      "link4"
+    ],
+    "link6": [
+      "link5"
+    ],
+    "left_finger": [
+      "gripper_base"
+    ],
+    "left_wheel": [
+      "base_link"
+    ],
+    "right_finger": [
+      "gripper_base"
+    ],
+    "right_wheel": [
+      "base_link"
+    ],
+    "odom": [
+      "map"
+    ]
+  },
+  "coordinator_history": [
+    {
+      "t_s": 0.0,
+      "state": "IDLE",
+      "detail": "Coordinator ready"
+    },
+    {
+      "t_s": 1.269,
+      "state": "SAFETY_RESET",
+      "detail": "Clearing initial software stop via /atom/safety/reset"
+    },
+    {
+      "t_s": 1.332,
+      "state": "INIT_STOW",
+      "detail": "Stowing arm and opening gripper via manip_skill_server"
+    },
+    {
+      "t_s": 4.734,
+      "state": "NAV_TO_STATION_A_OPENTRONS",
+      "detail": "Nav2 -> station_a_opentrons pre_dock [1.43, -1.05, 0.0]"
+    },
+    {
+      "t_s": 17.507,
+      "state": "OBSERVE_STATION_A_OPENTRONS",
+      "detail": "Observing Tag 2 at pre_dock"
+    },
+    {
+      "t_s": 23.558,
+      "state": "FINE_ADJUST_STATION_A_OPENTRONS",
+      "detail": "atom_base/fine_adjust pass=1 dx=+253.2 dy=-215.1mm"
+    },
+    {
+      "t_s": 54.068,
+      "state": "PICK_A",
+      "detail": "Picking Tag 2 comp=(+9.8,+15.8)mm"
+    },
+    {
+      "t_s": 74.55,
+      "state": "NAV_TO_STATION_B_DYNAPRO",
+      "detail": "Nav2 -> station_b_dynapro pre_dock [-0.65, 1.13, 1.5707963]"
+    },
+    {
+      "t_s": 144.388,
+      "state": "OBSERVE_STATION_B_DYNAPRO",
+      "detail": "Observing Tag 1 at pre_dock"
+    },
+    {
+      "t_s": 148.557,
+      "state": "FINE_ADJUST_STATION_B_DYNAPRO",
+      "detail": "atom_base/fine_adjust pass=1 dx=+262.2 dy=-121.1mm"
+    },
+    {
+      "t_s": 167.539,
+      "state": "PLACE_B",
+      "detail": "Placing Tag 1 comp=(+10.8,+15.3)mm"
+    },
+    {
+      "t_s": 190.238,
+      "state": "COMPLETE",
+      "detail": "End-to-end ROS 2 transfer station_a_opentrons -> station_b_dynapro succeeded"
+    }
+  ],
+  "keyframes": {
+    "INIT_STOW": {
+      "file": "01_init_stow.hud.png",
+      "sim_time_s": 1.38
+    },
+    "NAV_TO_STATION_A_OPENTRONS": {
+      "file": "02_nav_to_station_a_opentrons.hud.png",
+      "sim_time_s": 4.75
+    },
+    "OBSERVE_STATION_A_OPENTRONS": {
+      "file": "03_observe_station_a_opentrons.hud.png",
+      "sim_time_s": 17.51
+    },
+    "FINE_ADJUST_STATION_A_OPENTRONS": {
+      "file": "04_fine_adjust_station_a_opentrons.hud.png",
+      "sim_time_s": 23.61
+    },
+    "PICK_A": {
+      "file": "05_pick_a.hud.png",
+      "sim_time_s": 54.13
+    },
+    "NAV_TO_STATION_B_DYNAPRO": {
+      "file": "06_nav_to_station_b_dynapro.hud.png",
+      "sim_time_s": 74.55
+    },
+    "OBSERVE_STATION_B_DYNAPRO": {
+      "file": "07_observe_station_b_dynapro.hud.png",
+      "sim_time_s": 144.4
+    },
+    "FINE_ADJUST_STATION_B_DYNAPRO": {
+      "file": "08_fine_adjust_station_b_dynapro.hud.png",
+      "sim_time_s": 148.57
+    },
+    "PLACE_B": {
+      "file": "09_place_b.hud.png",
+      "sim_time_s": 167.55
+    },
+    "COMPLETE": {
+      "file": "10_complete.hud.png",
+      "sim_time_s": 190.24
+    }
+  },
+  "video": {
+    "file": "/video_out/ATOM_ros2_fullstack_lab_20261227.mp4",
+    "codec": "avc1",
+    "width": 1280,
+    "height": 720,
+    "fps": 10.0,
+    "decoded_frames": 365,
+    "bytes": 1113539
+  },
+  "all_passed": true
+}

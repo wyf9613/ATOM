@@ -1,5 +1,14 @@
 # Decision Log
 
+## 2026-12-27 — Sim-to-Real standard ROS 2 whole-robot architecture (`atom_mobile_manip`, branch `gemini/ros2-full-stack`)
+
+1. **Zero-modification integration of inherited `atom_base` with a clean upper manipulation package (`ros2_ws/src/atom_mobile_manip`)**:
+   Keep `ros2_ws/src/atom_base`, `atom_mobile.urdf.xacro`, and all 31 inherited gripper assets completely untouched. Run the full inherited production base stack (`map_server`, `amcl`, `robot_localization` EKF, Nav2 8 servers, `mission_manager`, `fine_adjust_server`, `base_velocity_gate`) alongside Sim/Real-identical upper nodes (`atom_wrist_perception`, `atom_manip_skill_server`, `atom_mobile_manip_coordinator`, statically audited for zero `gz` imports) and swappable HAL adapters (`atom_arm_sim_bridge`, `atom_gripper_sim_bridge`). Switching `backend:=gazebo use_sim_time:=true` to `backend:=external use_sim_time:=false` swaps only the HAL layer (Gazebo bridges -> real `tracer_ros2` + Livox + `xarm_ros2` + D435i + `atom_gripper_hardware/hardware_bridge`).
+2. **Strict `/tf` single-parent ownership & rigid-body lever-arm visual docking**:
+   Omit `/sim/tf` from `ros_gz_bridge` so `ekf_filter_node` is the sole publisher of `odom -> base_link` (fusing `/odom` linear velocities and `/imu/data` gyro yaw in Gazebo) and `amcl` is the sole publisher of `map -> odom`. For visual fine docking via `atom_base/fine_adjust_server`, compute exact 2D rigid-body `odom` targets (`visual_dock_pose_in_odom`) compensating the `0.885 m` base-to-tag lever arm with AMCL/map yaw alignment rather than noisy single-tag PnP yaw.
+3. **Preserve mechanical clamping force during E-stop while holding a sample**:
+   When `/atom/safety/stopped` latches `True`, `atom_gripper_sim_bridge` rejects all new actuation commands and sets `armed=False`, but retains the active pinch setpoint if `holding == True` so a held chemical vial is never dropped during an E-stop; unloaded jaws freeze immediately. Gazebo-only Nav2 runtime overrides (`rotate_to_heading_angular_vel=0.35, max_angular_accel=1.5, controller_frequency=10 Hz`) avoid DART caster slip stall while leaving `atom_base/config/nav2_real.yaml` untouched ([M4_ROS2_FULLSTACK_20261227.md](M4_ROS2_FULLSTACK_20261227.md)).
+
 ## 2026-12-25 — Whole-robot mobile manipulation DART integration (M1 & M2, branch `gemini/mobile-manip-sim`)
 
 1. **Separate unified movable DART description (`atom_mobile_dart.urdf.xacro`) leaving `atom_mobile.urdf.xacro` untouched**:

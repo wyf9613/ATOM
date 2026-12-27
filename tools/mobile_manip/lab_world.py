@@ -267,7 +267,7 @@ def build_fume_hood_and_cabinets():
     return _static_model('lab_fume_hood_and_cabinets', boxes=boxes, cyls=cyls)
 
 
-def build_low_spill_obstacle(wide_block: bool = False):
+def build_low_spill_obstacle(wide_block: bool = False, tray_y: float = -1.02):
     """Low spill tray h = 0.215 m: above /sim/scan_low (z=0.18), below /sim/scan (z=0.25)."""
     if wide_block:
         boxes = [
@@ -281,18 +281,18 @@ def build_low_spill_obstacle(wide_block: bool = False):
         ]
     else:
         boxes = [
-            ('tray_base', '-0.05 -1.02 0.1075 0 0 0', '0.34 0.34 0.215', (0.96, 0.74, 0.08, 1.0), True),
-            ('tray_stripe', '0.122 -1.02 0.15 0 0 0', '0.01 0.30 0.06', (0.12, 0.12, 0.12, 1.0), False),
+            ('tray_base', f'-0.05 {tray_y:.3f} 0.1075 0 0 0', '0.34 0.34 0.215', (0.96, 0.74, 0.08, 1.0), True),
+            ('tray_stripe', f'0.122 {tray_y:.3f} 0.15 0 0 0', '0.01 0.30 0.06', (0.12, 0.12, 0.12, 1.0), False),
         ]
         cyls = [
-            ('drum1', '-0.05 -0.95 0.11 0 0 0', 0.065, 0.20, (0.18, 0.48, 0.78, 1.0), False),
-            ('drum2', '-0.05 -1.09 0.11 0 0 0', 0.065, 0.20, (0.82, 0.24, 0.18, 1.0), False),
+            ('drum1', f'-0.05 {tray_y + 0.07:.3f} 0.11 0 0 0', 0.065, 0.20, (0.18, 0.48, 0.78, 1.0), False),
+            ('drum2', f'-0.05 {tray_y - 0.07:.3f} 0.11 0 0 0', 0.065, 0.20, (0.82, 0.24, 0.18, 1.0), False),
         ]
     return _static_model('low_spill_tray_obstacle', boxes=boxes, cyls=cyls)
 
 
 def build_chemistry_lab_world(world_name, robot_model, tube_model, cameras=(), *,
-                              wide_low_block: bool = False):
+                              wide_low_block: bool = False, tray_y: float = -1.02):
     rack_a, _ = build_station_rack(
         'station_a_rack', STATION_A_POSE[0], STATION_A_POSE[1],
         yaw=STATION_A_POSE[2], remove_tubes=('tube1', 'tube2'),
@@ -308,7 +308,7 @@ def build_chemistry_lab_world(world_name, robot_model, tube_model, cameras=(), *
         build_station_b_dynapro(),
         build_central_island(),
         build_fume_hood_and_cabinets(),
-        build_low_spill_obstacle(wide_block=wide_low_block),
+        build_low_spill_obstacle(wide_block=wide_low_block, tray_y=tray_y),
         rack_a,
         rack_b,
         tube_model,
