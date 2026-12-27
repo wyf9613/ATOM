@@ -9,6 +9,7 @@ Builds:
   - Optional external observer cameras (side + overview, strictly for review/video)
 """
 import copy
+import math
 from pathlib import Path
 import subprocess
 import tempfile
@@ -138,9 +139,9 @@ def build_robot_model(spawn_xyz=(0.0, 0.0, 0.0005), spawn_yaw=0.0,
     return model
 
 
-def build_station_rack(name: str, base_x: float, base_y: float, *,
+def build_station_rack(name: str, base_x: float, base_y: float, *, yaw: float = 0.0,
                        remove_tubes=('tube1', 'tube2'), bench_color=(0.76, 0.78, 0.80)):
-    """Build a lab workbench + physically-colliding `small` rack for a station at (base_x, base_y)."""
+    """Build a lab workbench + physically-colliding `small` rack for a station at (base_x, base_y, yaw)."""
     ref_root = ET.parse(SMALL_REF_SDF).getroot()
     rack = copy.deepcopy(ref_root.find("world/model[@name='small_visual_only']"))
     assert rack is not None
@@ -152,11 +153,14 @@ def build_station_rack(name: str, base_x: float, base_y: float, *,
             panel.remove(v)
 
     # Original small_centre_seat.sdf rack pose is (-0.24, -0.02565972467, 0.0).
-    # Shift by (base_x + X_SHIFT, base_y, Z_SHIFT) so it aligns identically with tool_flange!
-    rx = -0.24000000000 + base_x + X_SHIFT
-    ry = -0.02565972467 + base_y
+    # Rotate by station yaw about (base_x, base_y) so it aligns identically with tool_flange!
+    rx_loc = -0.24000000000 + X_SHIFT
+    ry_loc = -0.02565972467
+    c, s = math.cos(yaw), math.sin(yaw)
+    rx = base_x + rx_loc * c - ry_loc * s
+    ry = base_y + rx_loc * s + ry_loc * c
     rz = 0.0 + Z_SHIFT
-    rack.find('pose').text = f'{rx:.9f} {ry:.9f} {rz:.9f} 0 0 0'
+    rack.find('pose').text = f'{rx:.9f} {ry:.9f} {rz:.9f} 0 0 {yaw:.9f}'
 
     # Real DART collision boxes in rack local frame (identical to A07)
     cols = [
@@ -181,14 +185,14 @@ def build_station_rack(name: str, base_x: float, base_y: float, *,
 
     # Add lab workbench pedestal beneath rack (front edge X_world = base_x + 0.888 m,
     # flush with rack front panel -> +13.5 mm clearance to d435i_body and >0.54 m to TRACER bumper)
-    bx_w = base_x + 1.088  # depth 0.40 m -> X_world in [base_x + 0.888, base_x + 1.288]
-    by_w = base_y
+    bx_w = base_x + 1.088 * c  # depth 0.40 m -> local X in [0.888, 1.288]
+    by_w = base_y + 1.088 * s
     bz_w = BENCH_TOP_Z * 0.5
     r_c, g_c, b_c = bench_color
     bench = ET.fromstring(f"""
     <model name="{name}_bench">
       <static>true</static>
-      <pose>{bx_w:.6f} {by_w:.6f} {bz_w:.6f} 0 0 0</pose>
+      <pose>{bx_w:.6f} {by_w:.6f} {bz_w:.6f} 0 0 {yaw:.9f}</pose>
       <link name="bench_link">
         <collision name="bench_col">
           <geometry><box><size>0.40 0.56 {BENCH_TOP_Z:.6f}</size></box></geometry>
@@ -205,13 +209,14 @@ def build_station_rack(name: str, base_x: float, base_y: float, *,
     return rack, bench
 
 
-def build_dynamic_tube(base_x: float, base_y: float, *,
+def build_dynamic_tube(base_x: float, base_y: float, *, yaw: float = 0.0,
                        inject_drop_step: int = 0, inject_drop_force_z: float = -15.0):
     r, h, m = TUBE_RAD, TUBE_LEN, TUBE_MASS
     ixx = m * (3 * r * r + h * h) / 12.0
     izz = m * r * r / 2.0
-    tx = base_x + TUBE_X_REL
-    ty = base_y + SLOT2_Y_REL
+    cy, sy = math.cos(yaw), math.sin(yaw)
+    tx = base_x + TUBE_X_REL * cy - SLOT2_Y_REL * sy
+    ty = base_y + TUBE_X_REL * sy + SLOT2_Y_REL * cy
     tz = TUBE_INIT_Z
     plugin_xml = ''
     if inject_drop_step > 0:
