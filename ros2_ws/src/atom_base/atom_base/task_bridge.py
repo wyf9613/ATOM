@@ -33,6 +33,7 @@ from std_srvs.srv import Trigger
 from nav_msgs.msg import OccupancyGrid, Path
 from tf2_ros import Buffer, TransformListener
 
+from atom_base import mission_input
 from atom_base.map_utils import load_map, encode_png_gray
 
 
@@ -231,27 +232,28 @@ class BridgeNode(Node):
 
     @staticmethod
     def validate_point(raw):
-        return {
-            'x': float(raw['x']),
-            'y': float(raw['y']),
-            'yaw': float(raw.get('yaw', 0.0)),
-            'wait': float(raw.get('wait', 0.0)),
-            'label': str(raw.get('label', ''))[:64],
-        }
+        point = mission_input.parse_point(raw)
+        point['label'] = point['label'][:64]
+        return point
 
     def publish_cmd(self, raw):
         kind = raw.get('cmd')
         if kind == 'cancel':
             cmd = {'cmd': 'cancel'}
-        elif kind == 'goto':
-            cmd = self.validate_point(raw)
-            cmd['cmd'] = 'goto'
-        elif kind == 'route':
-            cmd = {
-                'cmd': 'route',
-                'label': str(raw.get('label', ''))[:64],
-                'points': [self.validate_point(p) for p in raw['points']],
-            }
+        elif kind in ('goto', 'route'):
+            ticket = mission_input.ticket_fields(raw)
+            if kind == 'goto':
+                cmd = mission_input.parse_point(raw) if ticket else self.validate_point(raw)
+            else:
+                points = mission_input.route_points(raw['points'])
+                label = str(raw.get('label', ''))
+                if not ticket:
+                    label = label[:64]
+                    for point in points:
+                        point['label'] = point['label'][:64]
+                cmd = {'label': label, 'points': points}
+            # Never create a new issue time or truncate a correlated station name.
+            cmd.update(ticket, cmd=kind)
         else:
             raise ValueError(f'unknown cmd {kind!r}')
         msg = String()
@@ -328,9 +330,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_bytes(handle.read(), ctype)
 
     def do_POST(self):  # noqa: N802
-        length = int(self.headers.get('Content-Length', 0))
         try:
-            raw = json.loads(self.rfile.read(length) or b'{}')
+            length = int(self.headers.get('Content-Length', 0))
+            if length < 0:
+                raise ValueError('negative content length')
+            data = self.rfile.read(length) or b'{}'
+            raw = mission_input.decode(data) if self.path == '/cmd' else json.loads(data)
             if not isinstance(raw, dict):
                 raise ValueError('body must be a JSON object')
             if self.path == '/cmd':
@@ -342,7 +347,7 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.send_json({'error': 'not found'}, 404)
                 return
-        except (ValueError, KeyError, TypeError) as error:
+        except (ValueError, KeyError, TypeError, OverflowError, RecursionError) as error:
             self.send_json({'ok': False, 'error': str(error)}, 400)
             return
         self.send_json({'ok': True, 'sent': sent})

@@ -8,6 +8,12 @@ Interface contract (all payloads are JSON inside std_msgs/String):
     {"cmd": "route", "label": "A then B",
      "points": [{"x": -9.0, "y": 1.0, "yaw": 0.0, "wait": 5.0}, ...]}
     {"cmd": "cancel"}
+    Optional for goto/route: include a unique request_id, issued_ns (ROS time)
+    and label together. Only correlated events can be used for docking review.
+    Legacy uncorrelated commands retain their original interface.
+
+  /mission/stop_cleared (Bool, transient local)
+    Acknowledges the manager's view of the software stop. Does not enable motion.
 
   /mission_event (publish, transient local so late joiners get last state)
     {"state": "idle"}
@@ -64,6 +70,9 @@ from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool, String
 from tf2_ros import Buffer, TransformListener
 
+from . import mission_input
+from .measurements import fresh
+
 
 def yaw_to_quaternion(yaw):
     return 0.0, 0.0, math.sin(yaw / 2.0), math.cos(yaw / 2.0)
@@ -88,7 +97,9 @@ class MissionManager(Node):
             String, 'mission_cmd', self.on_command, 10)
         self.event_pub = self.create_publisher(
             String, 'mission_event', latched)
+        self.stop_ack = self.create_publisher(Bool, '/mission/stop_cleared', latched)
         self.system_stopped = True
+        self.stop_ack.publish(Bool(data=False))
         self.cancel_requested = False
         self.request_pending = False
         self.create_subscription(Bool, '/atom/safety/stopped', self.on_stop, latched)
@@ -179,6 +190,9 @@ class MissionManager(Node):
         self.reloc = None          # active relocalisation state (dict)
 
         # Mission state
+        self.route_ticket = None
+        self.used_requests = set()
+        self.session_start_ns = self.get_clock().now().nanoseconds
         self.route = []           # list of point dicts
         self.route_label = ''
         self.index = 0
@@ -189,7 +203,7 @@ class MissionManager(Node):
 
         self.publish_event({'state': 'idle'})
         self.get_logger().info(
-            'Mission manager ready. Listening on /mission_cmd. '
+            'Listening on /mission_cmd. Waiting for software stop state. '
             f'Home ({self.home[0]:.2f}, {self.home[1]:.2f}), '
             f'relocalise at home: {self.relocalize_enabled} (mode {self.reloc_mode})')
 
@@ -200,6 +214,23 @@ class MissionManager(Node):
         msg.data = json.dumps(event, ensure_ascii=False)
         self.event_pub.publish(msg)
         self.get_logger().info(f'event: {msg.data}')
+
+    def publish_route_event(self, event):
+        if self.route_ticket is not None:
+            request_id, issued_ns = self.route_ticket
+            event = dict(event, request_id=request_id, issued_ns=issued_ns,
+                         route_label=self.route_label, stamp_ns=self.get_clock().now().nanoseconds)
+        self.publish_event(event)
+
+    def route_callback(self, callback):
+        """Ignore late planner results, feedback or timers from a finished route."""
+        route = self.route
+
+        def current(*args):
+            if route is self.route and route:
+                return callback(*args)
+
+        return current
 
     def current_point(self):
         if 0 <= self.index < len(self.route):
@@ -222,67 +253,54 @@ class MissionManager(Node):
         if msg.data and not previous:
             self.pending_route = None
             self.cancel_current('system software stop')
+        if previous != self.system_stopped:
+            self.stop_ack.publish(Bool(data=not self.system_stopped))
 
     def on_command(self, msg):
         try:
-            cmd = json.loads(msg.data)
-        except json.JSONDecodeError as error:
-            self.publish_event({'state': 'failed',
-                                'reason': f'bad JSON: {error}'})
+            cmd = mission_input.decode(msg.data)
+        except (ValueError, TypeError, RecursionError) as error:
+            self.publish_event({'state': 'failed', 'reason': f'bad command: {error}'})
             return
 
-        if not isinstance(cmd, dict):
-            self.publish_event({'state': 'failed', 'reason': 'command must be an object'})
-            return
         kind = cmd.get('cmd')
         if kind != 'cancel' and self.system_stopped:
             self.publish_event({'state': 'failed', 'reason': 'system software stop is active'})
             return
         if kind == 'cancel':
             self.cancel_current('cancelled by operator')
-        elif kind == 'goto':
+        elif kind in ('goto', 'route'):
             try:
-                point = self.parse_point(cmd)
-            except (KeyError, TypeError, ValueError) as error:
-                self.publish_event({'state': 'failed',
-                                    'reason': f'bad goto: {error}'})
+                points = ([self.parse_point(cmd)] if kind == 'goto'
+                          else mission_input.route_points(cmd['points']))
+            except (KeyError, TypeError, ValueError, OverflowError) as error:
+                self.publish_event({'state': 'failed', 'reason': f'bad {kind}: {error}'})
                 return
-            self.start_route([point], cmd.get('label', ''))
-        elif kind == 'route':
-            try:
-                points = [self.parse_point(p) for p in cmd['points']]
-            except (KeyError, TypeError, ValueError) as error:
-                self.publish_event({'state': 'failed',
-                                    'reason': f'bad route: {error}'})
-                return
-            if not points:
-                self.publish_event({'state': 'failed',
-                                    'reason': 'route has no points'})
-                return
-            self.start_route(points, cmd.get('label', ''))
+            self.start_route(points, cmd.get('label', ''), cmd)
         else:
-            self.publish_event({'state': 'failed',
-                                'reason': f'unknown cmd: {kind}'})
+            self.publish_event({'state': 'failed', 'reason': f'unknown cmd: {kind}'})
 
-    @staticmethod
-    def parse_point(raw):
-        point = {
-            'x': float(raw['x']),
-            'y': float(raw['y']),
-            'yaw': float(raw.get('yaw', 0.0)),
-            'wait': float(raw.get('wait', 0.0)),
-            'label': str(raw.get('label', '')),
-        }
-        if not all(math.isfinite(point[n]) for n in ('x', 'y', 'yaw', 'wait')) or point['wait'] < 0:
-            raise ValueError('coordinates must be finite and wait nonnegative')
-        return point
+    parse_point = staticmethod(mission_input.parse_point)
 
-    def start_route(self, points, label):
+    def start_route(self, points, label, command=None):
         if self.is_busy():
             self.publish_event({'state': 'failed', 'reason': 'busy; cancel and await completion before replacing mission'})
             return
+        command = command or {}
+        ticket = None
+        if 'request_id' in command or 'issued_ns' in command:
+            request_id, issued = command.get('request_id'), command.get('issued_ns')
+            if (not isinstance(request_id, str) or not request_id.strip() or request_id != request_id.strip()
+                    or not isinstance(label, str) or not label.strip()
+                    or not fresh(issued, self.get_clock().now().nanoseconds, .5)
+                    or issued <= self.session_start_ns or request_id in self.used_requests):
+                self.publish_event({'state': 'failed', 'reason': 'invalid, expired or repeated route request'})
+                return
+            ticket = (request_id, issued)
+            self.used_requests.add(request_id)
+        self.route_ticket = ticket
         self.cancel_requested = False
-        self.route = points
+        self.route = list(points)
         self.route_label = label
         self.index = 0
         self.send_current_goal()
@@ -301,12 +319,16 @@ class MissionManager(Node):
             self.finish_route('cancelled', reason)
             return
         if self.reloc is not None:
+            if self.reloc['cancelled']:
+                return
             self.reloc['cancelled'] = reason
             if self.reloc.get('handle') is not None:
                 self.reloc['handle'].cancel_goal_async()
-            else:
+            elif self.reloc['phase'] != 'spin':
                 self.end_relocalize_timer()
                 self.finish_route('cancelled', reason)
+            # Pending acceptance still owns this action. Its response will
+            # cancel an accepted handle, then wait for the terminal result.
             return
         if self.wait_timer is not None:
             self.wait_timer.cancel()
@@ -378,7 +400,7 @@ class MissionManager(Node):
             self.finish_route('cancelled', 'cancelled while awaiting planner acceptance')
             return
         self.path_handle = handle
-        handle.get_result_async().add_done_callback(self.on_plan_result)
+        handle.get_result_async().add_done_callback(self.route_callback(self.on_plan_result))
 
     def send_direct(self):
         point = self.current_point()
@@ -426,13 +448,11 @@ class MissionManager(Node):
         pts = self.simplify(pts, 0.08)   # drop centimetre-scale jogs of the grid path
         corners = []
         seg_dir = math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0])
-        seg_start = 0
         for k in range(1, len(pts) - 1):
             d = math.atan2(pts[k + 1][1] - pts[k][1], pts[k + 1][0] - pts[k][0])
             if abs(math.atan2(math.sin(d - seg_dir), math.cos(d - seg_dir))) > self.corner_angle:
                 corners.append(k)
                 seg_dir = d
-                seg_start = k
         # drop corners that are too close to the previous corner / start / goal
         kept = []
         last = pts[0]
@@ -582,7 +602,7 @@ class MissionManager(Node):
         self.publish_navigating(None)
         self.request_pending = True
         future = self.nav_client.send_goal_async(
-            goal, feedback_callback=self.on_feedback)
+            goal, feedback_callback=self.route_callback(self.on_feedback))
         future.add_done_callback(self.on_goal_response)
 
     def publish_navigating(self, distance):
@@ -603,7 +623,7 @@ class MissionManager(Node):
             # straight-leg waypoints for the web page (corners, then the user point)
             event['waypoints'] = [{'x': round(l['x'], 3), 'y': round(l['y'], 3), 'yaw': round(l['yaw'], 3)}
                                   for l in self.legs]
-        self.publish_event(event)
+        self.publish_route_event(event)
 
     def on_goal_response(self, future):
         self.request_pending = False
@@ -618,7 +638,7 @@ class MissionManager(Node):
         self.goal_handle = handle
         if self.cancel_requested or self.system_stopped:
             handle.cancel_goal_async()
-        handle.get_result_async().add_done_callback(self.on_result)
+        handle.get_result_async().add_done_callback(self.route_callback(self.on_result))
 
     def on_feedback(self, feedback_msg):
         if not self.route:
@@ -643,7 +663,7 @@ class MissionManager(Node):
         if status == GoalStatus.STATUS_SUCCEEDED:
             # Nav2 (Humble) can report a goal sent immediately after a success as "reached" at once,
             # because the controller still holds the previous path end. Give it a moment first.
-            self.after_success_timer = self.create_timer(0.8, self.on_success_settled)
+            self.after_success_timer = self.create_timer(0.8, self.route_callback(self.on_success_settled))
         elif status == GoalStatus.STATUS_CANCELED:
             self.finish_route('cancelled', 'cancelled')
         elif status == GoalStatus.STATUS_ABORTED:
@@ -681,10 +701,10 @@ class MissionManager(Node):
         point = self.current_point()
         wait = point['wait'] if point else 0.0
         if wait > 0.0:
-            self.publish_event({'state': 'waiting',
+            self.publish_route_event({'state': 'waiting',
                                 'label': self.point_label(),
                                 'seconds': wait})
-            self.wait_timer = self.create_timer(wait, self.on_wait_done)
+            self.wait_timer = self.create_timer(wait, self.route_callback(self.on_wait_done))
         else:
             self.advance()
 
@@ -707,8 +727,9 @@ class MissionManager(Node):
         event = {'state': state, 'label': label}
         if reason:
             event['reason'] = reason
-        self.publish_event(event)
+        self.publish_route_event(event)
 
+        self.route_ticket = None
         self.route = []
         self.route_label = ''
         self.index = 0
@@ -821,9 +842,23 @@ class MissionManager(Node):
         if m is not None:
             self.reloc['scores'].append((now, m))
 
+    def reloc_callback(self, callback):
+        """A previous spin or settle timer cannot complete a later visit."""
+        visit = self.reloc
+
+        def current(*args):
+            if visit is not None and visit is self.reloc:
+                return callback(*args)
+
+        return current
+
     def start_relocalize(self, standalone=False):
         """Spin at the current spot and (mode amcl) correct the pose. `standalone`: not part of a route
         (start-up correction); it ends in 'idle' instead of continuing a route and never fails a route."""
+        if self.system_stopped or self.cancel_requested:
+            if not standalone and self.route:
+                self.finish_route('cancelled', 'stop before relocalisation')
+            return
         label = 'startup' if standalone else self.point_label()
         if not self.spin_client.wait_for_server(timeout_sec=2.0):
             if standalone:
@@ -849,7 +884,7 @@ class MissionManager(Node):
         goal = Spin.Goal()
         goal.target_yaw = float(self.spin_angle)
         goal.time_allowance = Duration(sec=int(self.spin_time_allowance))
-        self.spin_client.send_goal_async(goal).add_done_callback(self.on_spin_response)
+        self.spin_client.send_goal_async(goal).add_done_callback(self.reloc_callback(self.on_spin_response))
 
     def on_spin_response(self, future):
         if self.reloc is None:
@@ -860,12 +895,16 @@ class MissionManager(Node):
             self.finish_route('failed', f'relocalisation spin failed: {error}')
             return
         if not handle.accepted:
-            self.finish_route('failed', 'relocalisation spin rejected by Nav2')
+            if self.reloc['cancelled']:
+                self.finish_route('cancelled', self.reloc['cancelled'])
+            else:
+                self.finish_route('failed', 'relocalisation spin rejected by Nav2')
             return
         self.reloc['handle'] = handle
-        if self.reloc['cancelled']:
+        if self.reloc['cancelled'] or self.system_stopped or self.cancel_requested:
+            self.reloc['cancelled'] = self.reloc['cancelled'] or 'stop before spin acceptance'
             handle.cancel_goal_async()
-        handle.get_result_async().add_done_callback(self.on_spin_result)
+        handle.get_result_async().add_done_callback(self.reloc_callback(self.on_spin_result))
 
     def on_spin_result(self, future):
         if self.reloc is None:
@@ -884,7 +923,7 @@ class MissionManager(Node):
         self.reloc['spin_ok'] = status == GoalStatus.STATUS_SUCCEEDED
         self.reloc['t_spin_end'] = time.monotonic()
         self.reloc['phase'] = 'settle'
-        self.reloc['timer'] = self.create_timer(self.settle_seconds, self.on_settle_done)
+        self.reloc['timer'] = self.create_timer(self.settle_seconds, self.reloc_callback(self.on_settle_done))
 
     def start_pending(self):
         """Start the route that was waiting for the start-up correction to be cancelled."""
@@ -1029,9 +1068,16 @@ class MissionManager(Node):
 
     def on_start_tick(self):
         """Once Nav2, TF and the map are up (and start_delay has passed), run the correction once."""
-        if self.is_busy() or self.route:
-            self.start_timer.cancel(); self.destroy_timer(self.start_timer); self.start_timer = None
-            self.get_logger().info('start-up correction skipped: a mission started first')
+        if self.start_timer is None:
+            return
+        if self.is_busy() or self.route or self.cancel_requested:
+            self.start_timer.cancel()
+            self.destroy_timer(self.start_timer)
+            self.start_timer = None
+            self.get_logger().info('start-up correction skipped after a mission or cancellation')
+            return
+        if self.system_stopped:
+            self.start_ready_since = None
             return
         ready = (self.near_wall is not None and self.robot_pose() is not None
                  and self.spin_client.server_is_ready())

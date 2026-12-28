@@ -8,7 +8,6 @@ stop, stale ownership/TF/scan/tag data and cancellation prevent continued motion
 The legacy ALIGN String/SDK arm-search path is deliberately disabled.
 """
 import math
-import json
 import threading
 import time
 
@@ -19,13 +18,17 @@ from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, HistoryPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from sensor_msgs.msg import LaserScan
 from std_msgs.msg import Bool, String
 from std_srvs.srv import SetBool, Trigger
 from tf2_ros import Buffer, TransformListener
 
 from . import control
+from .gazebo_scans import HOLD, configure_gazebo_pair
+from .measurements import (
+    ControlState, fresh, front_minimum, timestamp, valid_frame, valid_geometry, valid_tf,
+)
 from .geom import planar, transform_pose, wrap, yaw_to_quat
 
 
@@ -33,7 +36,7 @@ class FineAdjustServer(Node):
 
     def __init__(self):
         super().__init__('fine_adjust_server')
-        p = self.declare_parameters('', [
+        self.declare_parameters('', [
             ('cmd_vel_topic', '/atom/base/fine_cmd_vel'),
             ('odom_frame', 'odom'),
             ('base_frame', 'base_link'),
@@ -75,6 +78,7 @@ class FineAdjustServer(Node):
             ('mission_wait_correction_s', 5.0),
         ])
         g = lambda n: self.get_parameter(n).value  # noqa: E731
+        self.scan_pair = configure_gazebo_pair(self, topic=g('scan_topic'))
         self.cmd_pub = self.create_publisher(Twist, g('cmd_vel_topic'), 10)
         self.odom_frame, self.base_frame = g('odom_frame'), g('base_frame')
         self.period = 1.0 / g('rate_hz')
@@ -90,19 +94,23 @@ class FineAdjustServer(Node):
 
         self.tf_buffer = Buffer()
         self.tf_listener = TransformListener(self.tf_buffer, self)
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.goal_odom = None          # (x, y, yaw) in odom
-        self.last_correction = None    # PoseStamped, raw, any frame
+        self.last_correction = None    # accepted PoseStamped with capture-time TF
         self.last_correction_time = None
         self.active = False
         self.following = False
         self.follow_thread = None
-        self.follow_rejects = 0
-        self.scan_blocked = False
+        self.correction_seen = -math.inf
+        self.correction_floor_ns = 0
+        self.scan_seen = -math.inf
+        self.scan_stamp_ns = 0
+        self.scan_blocked = bool(g('scan_topic'))
         self.last_scan_time = None
         self.system_stopped = True
         self.control_ready = False
         self.control_seen = -math.inf
+        self.control_stamp_ns = 0
         self.cancel_event = threading.Event()
         # The legacy String mission bridge bypasses action ownership/cancellation.
         # Compose ALIGN in the existing task executor using /fine_adjust instead.
@@ -113,10 +121,15 @@ class FineAdjustServer(Node):
         self.create_subscription(PoseStamped, '/fine_adjust/goal_correction', self.on_correction, 10, callback_group=cb)
         if g('scan_topic'):
             self.create_subscription(LaserScan, g('scan_topic'), self.on_scan, qos_profile_sensor_data, callback_group=cb)
+        if self.scan_pair is not None:
+            self.create_subscription(LaserScan, '/scan_low', lambda m: self.on_scan(m, lower=True),
+                                     qos_profile_sensor_data, callback_group=cb)
         latched_state = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
         self.create_subscription(Bool, '/atom/safety/stopped', self.on_stop, latched_state, callback_group=cb)
-        self.create_subscription(String, '/atom/base/control_state', self.on_control_state, latched_state, callback_group=cb)
+        # A latched stop can prohibit motion. Do not inherit a latched grant on startup.
+        self.create_subscription(String, '/atom/base/control_state', self.on_control_state, 1, callback_group=cb)
         self.create_service(SetBool, '/fine_adjust/follow', self.on_follow, callback_group=cb)
+        self.create_service(Trigger, '/fine_adjust/ready', self.on_ready, callback_group=cb)
         self.server = ActionServer(self, NavigateToPose, 'fine_adjust', execute_callback=self.execute,
                                    goal_callback=self.on_goal, cancel_callback=self.on_cancel, callback_group=cb)
 
@@ -124,43 +137,64 @@ class FineAdjustServer(Node):
                                f'tol {self.cfg["xy_tol"]*100:.0f} cm / {g("yaw_tol_deg")} deg')
 
     # ------------------------------------------------------------ helpers
+    def _revoke(self):
+        self.control_ready = False
+        self.cancel_event.set()
+        self.following = False
+        self.last_correction = None
+        self.last_correction_time = None
+        self.correction_seen = -math.inf
+
     def on_stop(self, msg):
-        self.system_stopped = msg.data
-        if msg.data:
-            self.cancel_event.set()
-            self.following = False
-            self.publish_cmd(0., 0.)
+        with self.lock:
+            self.system_stopped = msg.data
+            if msg.data:
+                self.control_stamp_ns = max(self.control_stamp_ns, self.get_clock().now().nanoseconds)
+                self._revoke()
+                self.publish_cmd(0., 0.)
+
+    def _fresh(self, stamp):
+        return fresh(stamp, self.get_clock().now().nanoseconds, self.get_parameter('data_timeout_s').value)
 
     def on_control_state(self, msg):
-        try:
-            s = json.loads(msg.data)
-            self.control_ready = s['owner'] == 'fine' and s['enabled'] and not s['stopped']
+        state = ControlState.parse(msg.data)
+        with self.lock:
+            if (state is None or not self._fresh(state.stamp_ns)
+                    or state.stamp_ns <= self.control_stamp_ns):
+                self._revoke()
+                return
+            previous = self.owns_motion()
+            self.control_stamp_ns = state.stamp_ns
+            if self.system_stopped or state.owner != 'fine' or not state.enabled or state.stopped:
+                self._revoke()
+                return
+            if not previous:
+                # No target from a prior owner/lease can enable this one.
+                self._revoke()
+                self.correction_floor_ns = max(self.correction_floor_ns, state.stamp_ns)
+            self.control_ready = True
             self.control_seen = time.monotonic()
-        except (ValueError, KeyError, TypeError):
-            self.control_ready = False
-        if not self.control_ready:
-            self.cancel_event.set()
-            self.following = False
 
     def owns_motion(self):
-        return (not self.system_stopped and self.control_ready
-                and time.monotonic()-self.control_seen < self.get_parameter('data_timeout_s').value)
+        with self.lock:
+            return (not self.system_stopped and self.control_ready
+                    and self._fresh(self.control_stamp_ns)
+                    and 0 <= time.monotonic()-self.control_seen < self.get_parameter('data_timeout_s').value)
 
     def data_ready(self):
         timeout = self.get_parameter('data_timeout_s').value
-        now = self.get_clock().now()
-        if self.get_parameter('scan_topic').value:
-            if self.last_scan_time is None or not 0 <= (now-self.last_scan_time).nanoseconds < timeout*1e9:
-                return False
-        if self.get_parameter('require_tag').value:
-            with self.lock:
-                corr = self.last_correction
-            if corr is None:
-                return False
-            age = (now-rclpy.time.Time.from_msg(corr.header.stamp)).nanoseconds/1e9
-            if not -0.05 <= age < timeout:
-                return False
-        return True
+        with self.lock:
+            now = time.monotonic()
+            if self.scan_pair is not None or self.get_parameter('scan_topic').value:
+                if (self.last_scan_time is None or not self._fresh(self.last_scan_time.nanoseconds)
+                        or not 0 <= now-self.scan_seen < timeout):
+                    return False
+            if self.get_parameter('require_tag').value:
+                if (self.last_correction is None or self.last_correction_time is None
+                        or not self._fresh(self.last_correction_time.nanoseconds)
+                        or not 0 <= now-self.correction_seen < timeout):
+                    return False
+            return True
 
     def base_in_odom(self):
         try:
@@ -168,29 +202,46 @@ class FineAdjustServer(Node):
         except Exception as e:  # noqa: BLE001
             self.get_logger().warn(f'no TF {self.odom_frame}->{self.base_frame}: {e}', throttle_duration_sec=2.0)
             return None
-        age = (self.get_clock().now()-rclpy.time.Time.from_msg(ts.header.stamp)).nanoseconds/1e9
-        if not -0.05 <= age < self.get_parameter('data_timeout_s').value:
+        if (not valid_tf(ts, self.odom_frame, self.base_frame)
+                or not self._fresh(timestamp(ts.header.stamp))):
             return None
         t, q = ts.transform.translation, ts.transform.rotation
         return t.x, t.y, math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
 
+    def valid_goal(self, ps):
+        return (valid_frame(ps.header.frame_id) and self._fresh(timestamp(ps.header.stamp))
+                and valid_geometry(ps.pose.position, ps.pose.orientation))
+
     def pose_to_odom(self, ps):
-        """PoseStamped in any frame -> (x, y, yaw) in odom, or None."""
-        if ps.header.frame_id in ('', self.odom_frame):
+        """Reject unknown frames and require the transform at the observation time."""
+        if not self.valid_goal(ps):
+            return None
+        if ps.header.frame_id == self.odom_frame:
             return planar(ps.pose)
         try:
-            ts = self.tf_buffer.lookup_transform(self.odom_frame, ps.header.frame_id, rclpy.time.Time.from_msg(ps.header.stamp))
+            ts = self.tf_buffer.lookup_transform(self.odom_frame, ps.header.frame_id,
+                                                 rclpy.time.Time.from_msg(ps.header.stamp))
         except Exception as e:  # noqa: BLE001
-            self.get_logger().warn(f'cannot transform goal from {ps.header.frame_id}: {e}')
+            self.get_logger().warn(f'cannot transform goal from {ps.header.frame_id}: {e}', throttle_duration_sec=2.0)
             return None
-        return planar(transform_pose(ps, ts).pose)
+        if (not valid_tf(ts, self.odom_frame, ps.header.frame_id)
+                or ts.header.stamp != ps.header.stamp or not self._fresh(timestamp(ps.header.stamp))):
+            return None
+        target = planar(transform_pose(ps, ts).pose)
+        return target if all(math.isfinite(v) for v in target) else None
 
     def publish_cmd(self, v, w):
         if not rclpy.ok():
             return
-        m = Twist()
-        m.linear.x, m.angular.z = float(v), float(w)
-        self.cmd_pub.publish(m)
+        with self.lock:
+            # Cancellation or loss of a stream may race the preceding control step.
+            if (v or w) and (not self.active or not math.isfinite(v) or not math.isfinite(w)
+                             or self.cancel_event.is_set() or not self.owns_motion()
+                             or not self.data_ready() or self.scan_blocked or self.base_in_odom() is None):
+                v = w = 0.
+            m = Twist()
+            m.linear.x, m.angular.z = float(v), float(w)
+            self.cmd_pub.publish(m)
 
     def stop(self):
         for _ in range(3):
@@ -199,69 +250,94 @@ class FineAdjustServer(Node):
 
     # ---------------------------------------------------------- callbacks
     def on_correction(self, msg):
-        with self.lock:
-            self.last_correction = msg
-            self.last_correction_time = self.get_clock().now()
-            if not self.active or self.goal_odom is None:
-                return
-            new = self.pose_to_odom(msg)
-            if new is None:
-                return
-            gx, gy, gyaw = self.goal_odom
-            jump = math.hypot(new[0] - gx, new[1] - gy)
-            if self.following:
-                # live tracking: blend faster, no freeze; still reject a one-off normal flip (IPPE ambiguity),
-                # but accept it if it persists ~1 s (the tag really was turned / moved far)
-                a = float(self.get_parameter('follow_alpha').value)
-                dyaw = abs(wrap(new[2] - gyaw))
-                if jump > 2.0 * self.cfg['correction_max_jump'] or dyaw > math.radians(90.0):
-                    self.follow_rejects += 1
-                    if self.follow_rejects < 30:
-                        return
-                    self.get_logger().warn(f'follow: goal jumped {jump:.2f} m / {math.degrees(dyaw):.0f} deg, re-anchoring')
-                    self.goal_odom = new
-                else:
-                    self.goal_odom = (gx + a * (new[0] - gx), gy + a * (new[1] - gy), gyaw + a * wrap(new[2] - gyaw))
-                self.follow_rejects = 0
-                return
-            if jump > self.cfg['correction_max_jump']:
-                self.get_logger().warn(f'goal correction ignored: {jump:.2f} m away from current goal', throttle_duration_sec=2.0)
-                return
-            dyaw = abs(wrap(new[2] - gyaw))
-            if dyaw > math.radians(self.cfg['correction_max_yaw_jump_deg']):
-                self.get_logger().warn(f'goal correction ignored: heading jump {math.degrees(dyaw):.0f} deg (tag normal flip?)', throttle_duration_sec=2.0)
-                return
-            cur = self.base_in_odom()
-            if cur is not None and math.hypot(gx - cur[0], gy - cur[1]) < self.cfg['freeze_dist']:
-                return   # close to the goal: stop chasing tag noise, finish on odometry
-            a = self.cfg['correction_alpha']
-            self.goal_odom = (gx + a * (new[0] - gx), gy + a * (new[1] - gy), gyaw + a * wrap(new[2] - gyaw))
-
-    def on_scan(self, msg):
-        n = len(msg.ranges)
-        if n == 0:
+        stamp = timestamp(msg.header.stamp)
+        if not self._fresh(stamp):
             return
-        half = int(math.radians(30.0) / max(msg.angle_increment, 1e-6))
-        centre = int((0.0 - msg.angle_min) / max(msg.angle_increment, 1e-6))
-        lo, hi = max(0, centre - half), min(n, centre + half)
-        front = [r for r in msg.ranges[lo:hi] if msg.range_min < r < msg.range_max]
-        self.scan_blocked = not front or min(front) < self.cfg['stop_dist']
-        self.last_scan_time = self.get_clock().now()
+        new = self.pose_to_odom(msg)
+        with self.lock:
+            if (new is None or stamp <= self.correction_floor_ns or not self._fresh(stamp)):
+                return
+            # Retain the prior estimate on rejection. Never refresh its age.
+            if self.active and self.goal_odom is not None:
+                gx, gy, gyaw = self.goal_odom
+                jump = math.hypot(new[0] - gx, new[1] - gy)
+                dyaw = abs(wrap(new[2] - gyaw))
+                if self.following:
+                    if jump > 2.0*self.cfg['correction_max_jump'] or dyaw > math.radians(90.0):
+                        return
+                    a = float(self.get_parameter('follow_alpha').value)
+                else:
+                    if (jump > self.cfg['correction_max_jump']
+                            or dyaw > math.radians(self.cfg['correction_max_yaw_jump_deg'])):
+                        self.get_logger().warn('goal correction outside position or yaw bounds', throttle_duration_sec=2.)
+                        return
+                    cur = self.base_in_odom()
+                    if cur is None:
+                        return
+                    # Close to the goal, retain the odometry target while still
+                    # requiring a valid, consistent observation.
+                    a = 0. if math.hypot(gx-cur[0], gy-cur[1]) < self.cfg['freeze_dist'] else self.cfg['correction_alpha']
+                if not math.isfinite(a) or not 0. <= a <= 1.:
+                    return
+                self.goal_odom = (gx + a*(new[0]-gx), gy + a*(new[1]-gy), gyaw + a*wrap(new[2]-gyaw))
+            self.last_correction = msg
+            self.last_correction_time = rclpy.time.Time.from_msg(msg.header.stamp)
+            self.correction_seen = time.monotonic()
+            self.correction_floor_ns = stamp
+
+    def on_scan(self, msg, *, lower=False):
+        if self.scan_pair is not None:
+            with self.lock:
+                limit = self.cfg['stop_dist']
+                result = self.scan_pair.observe(
+                    msg, lower, now_ns=self.get_clock().now().nanoseconds, seen=time.monotonic(),
+                    timeout=self.get_parameter('data_timeout_s').value, stop_dist=limit)
+                if result is HOLD:
+                    self.scan_blocked = True
+                    self.last_scan_time = None
+                elif result is not None:
+                    self.scan_stamp_ns = result.stamp_ns
+                    self.scan_blocked = result.distance < limit
+                    self.last_scan_time = rclpy.time.Time.from_msg(msg.header.stamp)
+                    self.scan_seen = result.seen
+            return
+        stamp = timestamp(msg.header.stamp)
+        distance = front_minimum(msg)
+        with self.lock:
+            if not self._fresh(stamp) or stamp <= self.scan_stamp_ns:
+                self.scan_blocked = True
+                self.last_scan_time = None
+                return
+            self.scan_stamp_ns = stamp
+            if distance is None:
+                self.scan_blocked = True
+                self.last_scan_time = None
+                return
+            self.scan_blocked = distance < self.cfg['stop_dist']
+            self.last_scan_time = rclpy.time.Time.from_msg(msg.header.stamp)
+            self.scan_seen = time.monotonic()
+
+    def on_ready(self, request, response):
+        """Read-only readiness snapshot. The action still enforces its own checks."""
+        with self.lock:
+            response.success = bool(
+                not self.active and not self.following and self.owns_motion() and self.data_ready()
+                and not self.scan_blocked and self.base_in_odom() is not None)
+        response.message = 'ready' if response.success else 'busy or missing control, clearance, TF or data'
+        return response
 
     def on_goal(self, goal_request):
-        p = goal_request.pose.pose
-        valid = bool(goal_request.pose.header.frame_id) and all(math.isfinite(v) for v in (
-            p.position.x, p.position.y, p.position.z,
-            p.orientation.x, p.orientation.y, p.orientation.z, p.orientation.w))
-        valid = valid and abs(sum(v*v for v in (p.orientation.x,p.orientation.y,p.orientation.z,p.orientation.w))-1.0) < 0.01
+        valid = self.valid_goal(goal_request.pose)
         with self.lock:
             if self.active or self.following or not valid or not self.owns_motion():
                 return GoalResponse.REJECT
+            self.goal_odom = None
             self.active = True  # Reserve atomically before the executor starts.
             self.cancel_event.clear()
         return GoalResponse.ACCEPT
 
     def on_cancel(self, goal_handle):
+        self.cancel_event.set()
         return CancelResponse.ACCEPT
 
     # ------------------------------------------------------------ control
@@ -351,6 +427,7 @@ class FineAdjustServer(Node):
             self.follow_thread.start()
             resp.success, resp.message = True, 'follow ON: base keeps the tag-relative pose until disabled'
         elif self.following:
+            self.cancel_event.set()
             self.following = False
             if self.follow_thread is not None:
                 self.follow_thread.join(timeout=2.0)
@@ -404,7 +481,6 @@ class FineAdjustServer(Node):
                     if corr_t is not None and (self.get_clock().now() - corr_t).nanoseconds > 3.0e9:
                         with self.lock:
                             self.goal_odom = None      # next sighting re-anchors instead of blending from a stale goal
-                            self.follow_rejects = 0
                     time.sleep(self.period)
                     continue
                 cur = self.base_in_odom()
