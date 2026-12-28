@@ -37,7 +37,9 @@ def _wait_future(fut, timeout_s: float):
 
 
 class MobileManipCoordinatorNode(Node):
-    FINE_TRIGGER_MM = 24.0
+    FINE_TRIGGER_MM = 20.0
+    GRIPPER_STALE_SIM_S = 0.60
+    GRIPPER_STALE_WALL_S = 3.0
 
     def __init__(self):
         super().__init__('atom_mobile_manip_coordinator')
@@ -62,9 +64,11 @@ class MobileManipCoordinatorNode(Node):
         self.system_stopped = True
         self.mission_event = None
         self.gripper_status = None
+        self.gripper_rx_mono = 0.0
         self.arm_state = 'UNKNOWN'
         self.running = False
         self.holding_tube = False
+        self.fault_latched = False
         self.req_seq = 0
         self.metrics = dict(fine_adjust_runs=[], station_obs={})
 
@@ -104,11 +108,13 @@ class MobileManipCoordinatorNode(Node):
         with self.lock:
             self.state = state
             self.detail = detail
+            if state == 'FAULT_HOLD':
+                self.fault_latched = True
             self.history.append(dict(t_s=self._sim_s(), state=state, detail=detail))
             payload = dict(
                 state=self.state, detail=self.detail, holding_tube=self.holding_tube,
-                system_stopped=self.system_stopped, arm_state=self.arm_state,
-                metrics=self.metrics, history=self.history[-20:],
+                fault_latched=self.fault_latched, system_stopped=self.system_stopped,
+                arm_state=self.arm_state, metrics=self.metrics, history=self.history[-20:],
             )
         self.state_pub.publish(String(data=json.dumps(payload)))
         self.get_logger().info(f'[{state}] {detail}')
@@ -130,6 +136,7 @@ class MobileManipCoordinatorNode(Node):
             d = json.loads(msg.data)
             with self.lock:
                 self.gripper_status = d
+                self.gripper_rx_mono = time.monotonic()
         except json.JSONDecodeError:
             pass
 
@@ -138,16 +145,42 @@ class MobileManipCoordinatorNode(Node):
             self.arm_state = msg.data
 
     def _tick_safety_monitor(self):
+        now_ns = self.get_clock().now().nanoseconds
+        mono_now = time.monotonic()
+        use_sim = bool(self.get_parameter('use_sim_time').value)
+        wall_limit = 15.0 if use_sim else 1.5
         with self.lock:
             holding = self.holding_tube
+            state = self.state
             gs = self.gripper_status
+            rx_mono = self.gripper_rx_mono
             stopped = self.system_stopped
-        if holding and gs is not None and gs.get('fault') and not stopped:
-            self.get_logger().error(f'HOLD FAULT DETECTED -> LATCHING /atom/safety/stop: {gs["fault"]}')
+        if not holding or stopped:
+            return
+        reason = None
+        if gs is None:
+            reason = 'gripper_status_missing'
+        elif rx_mono > 0.0 and (mono_now - rx_mono) > wall_limit:
+            reason = f'gripper_status_stream_lost(dt={mono_now - rx_mono:.2f}s)'
+        elif gs.get('fault'):
+            reason = f'gripper_fault:{gs["fault"]}'
+        elif not gs.get('sensor_fresh', True):
+            reason = 'gripper_sensor_stale'
+        elif state != 'PLACE_B' and not gs.get('grasp_verified', True):
+            reason = 'grasp_unverified_while_holding'
+        else:
+            s_ns = int(gs.get('sensor_stamp_ns') or gs.get('stamp_ns') or 0)
+            p_ns = int(gs.get('stamp_ns') or 0)
+            if s_ns > 0 and (now_ns - s_ns) * 1e-9 > self.GRIPPER_STALE_SIM_S:
+                reason = f'gripper_sensor_sim_stale(age={(now_ns - s_ns) * 1e-9:.2f}s)'
+            elif p_ns > 0 and (now_ns - p_ns) * 1e-9 > self.GRIPPER_STALE_SIM_S:
+                reason = f'gripper_status_sim_stale(age={(now_ns - p_ns) * 1e-9:.2f}s)'
+        if reason is not None:
+            self.get_logger().error(f'HOLD FAULT DETECTED -> LATCHING /atom/safety/stop: {reason}')
             self.stop_pub.publish(Bool(data=True))
             self.mission_pub.publish(String(data=json.dumps({'cmd': 'cancel'})))
             self._set_brake(True)
-            self._set_state('FAULT_HOLD', f'gripper_fault:{gs["fault"]}')
+            self._set_state('FAULT_HOLD', reason)
 
     def _set_brake(self, engaged: bool):
         if self.use_brake:
@@ -177,7 +210,13 @@ class MobileManipCoordinatorNode(Node):
         if gh is None or not gh.accepted:
             return None
         wrapped = _wait_future(gh.get_result_async(), timeout_s)
-        return wrapped.result if wrapped is not None else None
+        if wrapped is None:
+            try:
+                _wait_future(gh.cancel_goal_async(), 2.0)
+            except Exception:  # noqa: BLE001
+                pass
+            return None
+        return wrapped.result
 
     def _lookup_tf_pose(self, target_frame: str = 'odom'):
         try:
@@ -190,7 +229,7 @@ class MobileManipCoordinatorNode(Node):
         except Exception:  # noqa: BLE001
             return None
 
-    def _nav_to_pose(self, label: str, xyz_yaw, timeout_s: float = 600.0) -> bool:
+    def _nav_to_pose(self, label: str, xyz_yaw, timeout_s: float = 1200.0) -> bool:
         with self.lock:
             if self.system_stopped:
                 return False
@@ -249,17 +288,31 @@ class MobileManipCoordinatorNode(Node):
         if r_ret is None or not r_ret.success:
             return False
 
-        # Use AMCL/map yaw to align cleanly to station normal (eliminates single-tag PnP yaw noise)
-        dyaw_cmd = wrap_angle(dock_yaw_map - base_map[2]) if base_map is not None else 0.0
+        # Prefer multi-tag rack-normal fit (eliminates AMCL map-to-rack yaw offset);
+        # fall back to AMCL/map yaw only if multi-tag fit is absent or out of sanity bounds.
+        rack_dyaw = obs.get('rack_dyaw_rad')
+        if rack_dyaw is not None and abs(float(rack_dyaw)) <= math.radians(15.0):
+            dyaw_cmd = float(rack_dyaw)
+            yaw_src = 'multi_tag_normal'
+        elif base_map is not None:
+            dyaw_cmd = wrap_angle(dock_yaw_map - base_map[2])
+            yaw_src = 'amcl_map'
+        else:
+            dyaw_cmd = 0.0
+            yaw_src = 'zero'
+
         y_obs_m = -0.060 if tag_id == 2 else 0.0
         target_odom = visual_dock_pose_in_odom(
             base_odom, obs['optical_mm'], y_obs_m=y_obs_m, dyaw_rad=dyaw_cmd)
         self.fine_tgt_pub.publish(String(data=json.dumps(dict(active=True, odom_pose=list(target_odom)))))
         try:
             ok = False
+            attempts = 0
+            attempt_statuses = []
             for attempt in range(20):
                 if self.system_stopped:
                     break
+                attempts += 1
                 self._set_brake(False)
                 if not self._call_bool(self.select_fine_cli, True):
                     return False
@@ -283,10 +336,12 @@ class MobileManipCoordinatorNode(Node):
                 goal.pose = ps
                 gh = _wait_future(self.fine_cli.send_goal_async(goal), 10.0)
                 if gh is None or not gh.accepted:
+                    attempt_statuses.append('rejected')
                     time.sleep(0.25)
                     continue
                 wrapped = _wait_future(gh.get_result_async(), 180.0)
                 ok = (wrapped is not None and wrapped.status == 4)
+                attempt_statuses.append('succeeded' if ok else f'status_{wrapped.status if wrapped else "timeout"}')
                 if ok or self.system_stopped:
                     break
                 self.get_logger().warn(f'FineAdjust attempt {attempt + 1} interrupted; retrying cleanly')
@@ -296,7 +351,12 @@ class MobileManipCoordinatorNode(Node):
                 dx_req_mm=round(float(obs['dx_vis_mm']), 2),
                 dy_req_mm=round(float(obs['dy_vis_mm']), 2),
                 dyaw_deg=round(math.degrees(dyaw_cmd), 2),
-                holding=holding, ok=ok,
+                yaw_source=yaw_src,
+                holding=holding,
+                attempts=attempts,
+                retries=max(0, attempts - 1),
+                attempt_statuses=attempt_statuses,
+                ok=ok,
             ))
             return ok
         finally:
@@ -320,14 +380,15 @@ class MobileManipCoordinatorNode(Node):
         dx, dy = float(obs['dx_vis_mm']), float(obs['dy_vis_mm'])
         self.metrics['station_obs'][f'{station_key}_pre'] = obs
 
-        # If outside arm +/-20 mm micro-compensation window, use atom_base/fine_adjust_server (up to 2 forward passes)
+        # If outside arm +/-20 mm micro-compensation window or rack yaw > 1.5 deg, use fine_adjust_server
         for trim_idx in range(2):
-            if abs(dx) <= 20.0 and abs(dy) <= 20.0:
+            rack_dyaw_deg = abs(math.degrees(float(obs.get('rack_dyaw_rad') or 0.0)))
+            if abs(dx) <= 20.0 and abs(dy) <= 20.0 and rack_dyaw_deg <= 1.5:
                 break
             if trim_idx > 0 and dx < 15.0:
                 break
             self._set_state(f'FINE_ADJUST_{station_key.upper()}',
-                            f'atom_base/fine_adjust pass={trim_idx + 1} dx={dx:+.1f} dy={dy:+.1f}mm')
+                            f'atom_base/fine_adjust pass={trim_idx + 1} dx={dx:+.1f} dy={dy:+.1f}mm dyaw={rack_dyaw_deg:.1f}d')
             if not self._run_fine_adjust(obs, float(st['dock'][2]), tag_id=tag_id, holding=holding):
                 self.get_logger().error(f'FineAdjust failed at {station_key}')
                 return None
@@ -341,6 +402,19 @@ class MobileManipCoordinatorNode(Node):
 
     def _run_transfer_worker(self):
         try:
+            # Strict safety guard: NEVER auto-reset or auto-open gripper (OBSERVE(0)) when holding
+            # a tube or after a latched fault! Require manual operator recovery instead.
+            with self.lock:
+                gs = getattr(self, 'gripper_status', None)
+                holding_now = bool(self.holding_tube or (isinstance(gs, dict) and gs.get('holding')))
+                faulted = bool(getattr(self, 'fault_latched', False))
+            if holding_now or faulted:
+                self._set_state(
+                    'FAULT_HOLD',
+                    f'Refusing start/auto-reset while holding_tube={holding_now} fault_latched={faulted}',
+                )
+                return
+
             if self.auto_reset:
                 self._set_state('SAFETY_RESET', 'Clearing initial software stop via /atom/safety/reset')
                 if not self._call_trigger(self.reset_cli, timeout_s=10.0):
@@ -370,7 +444,7 @@ class MobileManipCoordinatorNode(Node):
             with self.lock:
                 self.holding_tube = True
 
-            # 2. Station B: Nav2 (autonomous around island + unmapped low tray!) -> FineAdjust -> Place -> Stow
+            # 2. Station B: Nav2 (autonomous around island) -> FineAdjust -> Place -> Stow
             dst = self.stations[self.dst_name]
             obs_b = self._dock_and_observe(self.dst_name, int(dst['tag_id']), holding=True)
             if obs_b is None:
@@ -379,11 +453,12 @@ class MobileManipCoordinatorNode(Node):
 
             self._set_state('PLACE_B', f'Placing Tag {dst["tag_id"]} comp=({obs_b["dx_vis_mm"]:+.1f},{obs_b["dy_vis_mm"]:+.1f})mm')
             r_place = self._call_manip(ExecuteTask.Goal.PLACE, int(dst['tag_id']), timeout_s=180.0)
-            with self.lock:
-                self.holding_tube = False
             if r_place is None or not r_place.success:
+                # Keep holding_tube=True on failure so a subsequent start can never auto-open the gripper!
                 self._set_state('FAULT_HOLD', f'Place B failed: {r_place.message if r_place else "timeout"}')
                 return
+            with self.lock:
+                self.holding_tube = False
 
             self._set_state('COMPLETE', f'End-to-end ROS 2 transfer {self.src_name} -> {self.dst_name} succeeded')
         finally:
@@ -394,6 +469,11 @@ class MobileManipCoordinatorNode(Node):
         with self.lock:
             if self.running:
                 resp.success, resp.message = False, 'Transfer already running'
+                return resp
+            holding_now = bool(self.holding_tube or (isinstance(self.gripper_status, dict) and self.gripper_status.get('holding')))
+            if holding_now or self.fault_latched:
+                resp.success = False
+                resp.message = f'Refusing start: holding_tube={holding_now}, fault_latched={self.fault_latched}; manual recovery required'
                 return resp
             self.running = True
         threading.Thread(target=self._run_transfer_worker, daemon=True).start()

@@ -3,10 +3,11 @@
 
 Subscribes:
   - /camera/color/image_raw (sensor_msgs/Image)
-  - /camera/color/camera_info (sensor_msgs/CameraInfo, optional; falls back to provisional K)
+  - /camera/color/camera_info (sensor_msgs/CameraInfo, optional; falls back to intrinsics_file)
   - /atom/wrist/fine_adjust_target (std_msgs/String JSON: {"active": bool, "odom_pose": [x,y,yaw]})
 Publishes:
-  - /atom/wrist/tag_detections (std_msgs/String JSON with exact ROS header timestamp)
+  - /atom/wrist/tag_detections (std_msgs/String JSON with exact source ROS header timestamp;
+    unstamped images are rejected rather than fabricated with current clock time)
   - /fine_adjust/goal_correction (geometry_msgs/PoseStamped in odom frame for atom_base/fine_adjust_server)
 """
 import json
@@ -54,7 +55,8 @@ class WristPerceptionNode(Node):
         self.tag_size_m = float(self.get_parameter('tag_size_m').value)
 
         self.lock = threading.Lock()
-        self.fine_target_odom = None  # (x, y, yaw) published at 10 Hz while fine_adjust active
+        self.fine_target_odom = None  # (x, y, yaw) locked pre-dock odom goal while fine_adjust active
+        self.seq = 0
 
         self.det_pub = self.create_publisher(String, '/atom/wrist/tag_detections', 10)
         self.corr_pub = self.create_publisher(PoseStamped, '/fine_adjust/goal_correction', 10)
@@ -98,6 +100,12 @@ class WristPerceptionNode(Node):
         self.corr_pub.publish(ps)
 
     def _on_image(self, msg: Image):
+        # Strictly reject unstamped images rather than fabricating current clock time.
+        stamp_ns = int(msg.header.stamp.sec) * 1_000_000_000 + int(msg.header.stamp.nanosec)
+        if stamp_ns <= 0:
+            self.get_logger().warn('Dropping unstamped wrist image (header.stamp <= 0)',
+                                   throttle_duration_sec=5.0)
+            return
         try:
             gray = _image_msg_to_gray(msg)
         except Exception as exc:  # noqa: BLE001
@@ -105,12 +113,14 @@ class WristPerceptionNode(Node):
             return
         with self.lock:
             K = self.K.copy()
+            self.seq += 1
+            seq = self.seq
         obs = detect_apriltags_36h11(gray, K, tag_size_m=self.tag_size_m)
-        stamp_ns = int(msg.header.stamp.sec) * 1_000_000_000 + int(msg.header.stamp.nanosec)
-        if stamp_ns <= 0:
-            stamp_ns = self.get_clock().now().nanoseconds
         payload = dict(
+            seq=seq,
             stamp_ns=stamp_ns,
+            rx_stamp_ns=self.get_clock().now().nanoseconds,
+            frame_id=msg.header.frame_id,
             visible_ids=[o['id'] for o in obs],
             observations=obs,
         )

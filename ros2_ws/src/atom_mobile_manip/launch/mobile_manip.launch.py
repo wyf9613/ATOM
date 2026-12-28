@@ -83,6 +83,26 @@ def setup(context):
     manip_share = Path(get_package_share_directory('atom_mobile_manip'))
     desc_share = Path(get_package_share_directory('atom_mobile_description'))
 
+    # In external (real hardware) mode, refuse to silently fall back to simulation map/stations/provisional intrinsics.
+    map_path = g('map')
+    stations_path = g('stations_file')
+    intrinsics_path = g('intrinsics_file')
+    if backend == 'external':
+        missing_ext = [
+            name for name, val in (
+                ('map', map_path), ('stations_file', stations_path), ('intrinsics_file', intrinsics_path)
+            ) if not val
+        ]
+        if missing_ext:
+            raise ValueError(
+                f'backend:=external requires explicit calibrated paths for {missing_ext} '
+                '(simulation/provisional defaults are refused in hardware mode)'
+            )
+    else:
+        map_path = map_path or str(manip_share / 'maps/chem_lab_20261225.yaml')
+        stations_path = stations_path or str(manip_share / 'config/chem_lab_stations.yaml')
+        intrinsics_path = intrinsics_path or str(manip_share / 'config/wrist_intrinsics_provisional.json')
+
     runtime = tempfile.TemporaryDirectory(prefix='atom_m4_')
     rdir = Path(runtime.name)
     actions = [
@@ -187,7 +207,7 @@ def setup(context):
         base_share / 'config/bt_nav_to_pose_clear_wait.xml')
     nav_cfg['bt_navigator']['ros__parameters']['default_nav_through_poses_bt_xml'] = str(
         base_share / 'config/bt_nav_through_poses_clear_wait.xml')
-    nav_cfg['map_server']['ros__parameters']['yaml_filename'] = g('map')
+    nav_cfg['map_server']['ros__parameters']['yaml_filename'] = map_path
     if backend == 'gazebo':
         # Stay strictly below TRACER 2.0 URDF wheel joint velocity limit (2.0 rad/s = 0.125 m/s)
         # while avoiding RegulatedPurePursuit rotate_to_heading slip stall under DART caster drag.
@@ -200,7 +220,7 @@ def setup(context):
         nav_cfg['controller_server']['ros__parameters']['FollowPath']['max_angular_accel'] = 1.5
         nav_cfg['velocity_smoother']['ros__parameters']['max_velocity'] = [0.11, 0.0, 0.35]
         nav_cfg['velocity_smoother']['ros__parameters']['min_velocity'] = [-0.11, 0.0, -0.35]
-        nav_cfg['velocity_smoother']['ros__parameters']['max_accel'] = [0.25, 0.0, 0.8]
+        nav_cfg['velocity_smoother']['ros__parameters']['max_accel'] = [0.15, 0.0, 0.35]
         # Give AMCL & costmaps clean transform tolerance under software rendering
         nav_cfg['controller_server']['ros__parameters']['FollowPath']['transform_tolerance'] = 0.5
         nav_cfg['collision_monitor']['ros__parameters']['transform_tolerance'] = 0.5
@@ -233,7 +253,12 @@ def setup(context):
         actions.append(Node(
             package='nav2_lifecycle_manager', executable='lifecycle_manager',
             name=f'lifecycle_manager_{label}', output='screen',
-            parameters=[{'use_sim_time': simulated, 'autostart': True, 'node_names': names}],
+            parameters=[{
+                'use_sim_time': simulated,
+                'autostart': True,
+                'node_names': names,
+                'bond_timeout': 30.0 if backend == 'gazebo' else 4.0,
+            }],
         ))
 
     actions.append(Node(
@@ -250,7 +275,7 @@ def setup(context):
         fa_overrides['data_timeout_s'] = 2.5
         fa_overrides['v_max'] = 0.08
         fa_overrides['xy_tol'] = 0.02
-        fa_overrides['yaw_tol_deg'] = 1.0
+        fa_overrides['yaw_tol_deg'] = 0.6
     actions.append(Node(
         package='atom_base', executable='fine_adjust_server', output='screen',
         parameters=[str(base_share / 'config/fine_adjust.yaml'), fa_overrides],
@@ -260,7 +285,10 @@ def setup(context):
     actions.extend([
         Node(
             package='atom_mobile_manip', executable='wrist_perception', output='screen',
-            parameters=[{'use_sim_time': simulated}],
+            parameters=[{
+                'use_sim_time': simulated,
+                'intrinsics_file': intrinsics_path,
+            }],
         ),
         Node(
             package='atom_mobile_manip', executable='manip_skill_server', output='screen',
@@ -273,7 +301,7 @@ def setup(context):
             package='atom_mobile_manip', executable='coordinator', output='screen',
             parameters=[{
                 'use_sim_time': simulated,
-                'stations_file': g('stations_file'),
+                'stations_file': stations_path,
                 'auto_reset_on_start': g('auto_reset_on_start') == 'true',
                 'use_parking_brake': backend == 'gazebo',
             }],
@@ -283,16 +311,16 @@ def setup(context):
 
 
 def generate_launch_description():
-    manip_share = Path(get_package_share_directory('atom_mobile_manip'))
     defaults = {
         'backend': 'gazebo',
         'use_sim_time': 'true',
         'world_sdf': '',
-        'camera_rate': '2',
-        'map': str(manip_share / 'maps/chem_lab_20261225.yaml'),
-        'stations_file': str(manip_share / 'config/chem_lab_stations.yaml'),
+        'camera_rate': '3',
+        'map': '',
+        'stations_file': '',
+        'intrinsics_file': '',
         'arm_action_name': '/uf850_traj_controller/follow_joint_trajectory',
-        'auto_reset_on_start': 'true',
+        'auto_reset_on_start': 'false',
         'base_top_height': '0.169',
         'pedestal_height': '0.805',
         'gripper_port': '/dev/ttyUSB0',

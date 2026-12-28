@@ -1,9 +1,9 @@
 # M4 · Sim-to-Real 标准 ROS 2 整机全栈架构集成报告
 
 - **分支**：`gemini/ros2-full-stack`（基于 `gemini/mobile-manip-sim` 提交 `bbf136c` 创建）
-- **日期**：2026-12-27
+- **日期**：2026-12-27（2026-12-28 依 GPT 独立审查完成全量加固与重验）
 - **离线验证环境**：断网 Docker `atom-sim-offline:20261212`（`--network none`，Ubuntu 24.04，ROS 2 Jazzy，Gazebo Harmonic `gz sim 8.15.0`，DART `6.13.2`，Nav2 1.3.13，`robot_localization` EKF，OpenCV 4.6）
-- **核心视频产物**：[ATOM_ros2_fullstack_lab_20261227.mp4](../output/video/ATOM_ros2_fullstack_lab_20261227.mp4)（`1280×720`，H.264 `avc1`，`10 fps`，`365` 帧，`1.1 MB`）
+- **核心视频产物**：[ATOM_ros2_fullstack_lab_20261227.mp4](../output/video/ATOM_ros2_fullstack_lab_20261227.mp4)（`1280×720`，H.264 `avc1`，`10 fps`，`349` 帧，`1.1 MB`）
 - **数据与关键帧归档**：
   - 标称全栈闭环：[output/m4_ros2_fullstack_20261227/nominal/report.json](../output/m4_ros2_fullstack_20261227/nominal/report.json)（含 11 张 4 格 HUD 关键帧）
   - 统一急停联锁对照：[output/m4_ros2_fullstack_20261227/fault_stop/report.json](../output/m4_ros2_fullstack_20261227/fault_stop/report.json)（含 7 张 4 格 HUD 关键帧）
@@ -63,10 +63,10 @@ flowchart TB
 
 - **继承夹爪完整性**：`python3 -B tools/gripper/verify_inherited.py` → **`31 assets match 78778117a79541afc780145c9fd0c9cf6bdb373c, including 14 hydrated LFS objects`**。
 - **`colcon build`**：`atom_operator_interfaces`、`atom_gripper_description`、`atom_gripper_gz`、`atom_mobile_description`、`atom_base`、`atom_mobile_manip` 6 个包全部离线编过。
-- **`pytest` 回归（26/26 全通）**：
-  - `atom_mobile_description/test/test_description.py` + `atom_base/test/test_simulation.py`（12/12）
+- **`pytest` 回归（91/91 全通，纯净 `git archive` 检出同通过）**：
+  - `atom_mobile_description/test/test_description.py` + `atom_base/test/{test_simulation,test_measurements,test_tag_inputs}.py`（73/73）
   - `tools/mobile_manip/test_supervisor.py`（9/9）
-  - `atom_mobile_manip/test/test_architecture.py`（5/5：上层零 `gz` 导入检查、静态实验室地图空闲/障碍格核对、M1 历史真实腕部帧 AprilTag 实测解码、刚体杠杆臂 `visual_dock_pose_in_odom` 精确零误差验证、`ros_gz_bridge` 禁用 `/sim/tf` 单父节点验证）。
+  - `atom_mobile_manip/test/test_architecture.py`（9/9：上层零 `gz` 导入检查、静态地图核对、多码架型几何校验与四槽/大架原图拒收、机械臂卡死/无反馈/急停竞态中止、夹爪断流 10 s 判 stale、未来/陈旧图像拒收、持管重启防开爪、`backend:=external` 强制标定与心跳检查）。
 
 ### 2.2 标称全栈闭环（Nominal，`m4_ros2_fullstack_eval.py`）（G3）
 
@@ -76,14 +76,14 @@ flowchart TB
 |---|---|---|---|
 | 在线核心 ROS 2 节点 | **15 / 15**（`map_server`, `amcl`, `ekf_filter_node`, `base_velocity_gate`, `planner_server`, `controller_server`, `bt_navigator`, `collision_monitor`, `mission_manager`, `fine_adjust_server`, `atom_arm_sim_bridge`, `atom_gripper_sim_bridge`, `atom_wrist_perception`, `atom_manip_skill_server`, `atom_mobile_manip_coordinator`） | 15 / 15 | PASS |
 | `/tf` 单父节点唯一性 | `tf_unique = true`（`odom ← ['map']` 仅 `amcl`；`base_link ← ['odom']` 仅 `ekf_filter_node`；其余全部连杆均为唯一父节点） | 严格唯一 | PASS |
-| Nav2 实时自主全局规划 | `nav2_plans_received = 408`，最长规划 `100` 个路径点（`SmacPlannerLattice` 自主选择东-北侧更短通道绕过中央实验岛） | `> 0` 且自主绕障到达 | PASS |
-| Station A 视觉精对准（`atom_base/fine_adjust_server`） | `pre_dock` 残差 `dx=+253.16, dy=-215.06 mm, dyaw=-5.65°` → 1 轮刚体微调后 `docked` 残差 **`dx=+9.82, dy=+15.81 mm`** | 落入机械臂 `±30 mm` 补偿包络 | PASS |
-| Station B 持管视觉精对准（`+90°` 正交） | `pre_dock` 残差 `dx=+262.20, dy=-121.09 mm, dyaw=-6.32°` → **持管状态**下 1 轮微调后 `docked` 残差 **`dx=+10.77, dy=+15.32 mm`** | 落入机械臂 `±30 mm` 补偿包络且不掉管 | PASS |
-| 连续持管转运双侧接触率 | **`99.984%`**（持管窗口 `t = 66.59 → 178.01 s`，连续持握 **`111.42 s`**） | `≥ 99.0%` | PASS |
-| 双指同步误差（中位 / P99） | **`0.00061 mm` / `0.04329 mm`** | P99 `< 0.10 mm` | PASS |
-| Station B Slot 1 最终落位误差 `(X, Y, Z)` | **`(1.46, 1.34, 0.00) mm`**（目标 `(-682.5, 2171.05, 1063.5)`，实测 `(-683.96, 2172.39, 1063.5)`） | `< (3.5, 3.5, 1.5) mm` | PASS |
+| Nav2 实时自主全局规划 | `nav2_plans_received = 309`，最长规划 `108` 个路径点（`SmacPlannerLattice` 自主选择东-北侧更短通道绕过中央实验岛；注：`scan_low_only_detections_during_b_nav = 0`，本轮未经过南侧托盘，低障专项仍以 M3 为证据） | `> 0` 且自主绕障到达 | PASS |
+| Station A 视觉精对准（`atom_base/fine_adjust_server`） | `pre_dock` `dx=+249.79, dy=-33.78 mm, dyaw=-1.33°`（多码架面法向）→ **`attempts=1, retries=0`** 一次收敛至 `docked` **`dx=+12.73, dy=+6.24 mm, rack_dyaw=+1.01°`** | 落入机械臂 `±30 mm` 包络，透明记重试 | PASS |
+| Station B 持管视觉精对准（`+90°` 正交） | `pre_dock` `dx=+200.30, dy=-85.35 mm, dyaw=-9.35°`（多码架面法向，抵消 AMCL `3.9°` 偏航漂移）→ **持管状态 `attempts=1, retries=0`** 一次收敛至 `docked` **`dx=+13.50, dy=-3.71 mm, rack_dyaw=-1.47°`**；B 站进近弦角 **`0.40°`**（横移 `0.98 mm`，较初版 `3.22° / 7.86 mm` 改善 8 倍） | 落入机械臂 `±30 mm` 包络且不掉管 | PASS |
+| 连续持管转运双侧接触率（严格绑定 `transfer_tube` 且 `depth > 0`） | **`99.992%`**（持管窗口 `t = 46.75 → 170.66 s`，连续持握 **`123.91 s`**） | `≥ 99.0%` | PASS |
+| 双指同步误差（中位 / P99） | **`0.00059 mm` / `0.03334 mm`** | P99 `< 0.10 mm` | PASS |
+| Station B Slot 1 最终落位误差 `(X, Y, Z)`（`20×21 mm` 仿真槽口） | **`(1.15, 1.65, 0.00) mm`**（目标 `(-682.5, 2171.05, 1063.5)`，实测 `(-681.35, 2172.70, 1063.5)`；注：仍为仿真槽口工装，非 `15.6 mm` 图纸圆孔验收） | `< (3.5, 3.5, 1.5) mm` | PASS |
 | 释放后残留接触步数 | **`0`** | `0` | PASS |
-| 4 格 HUD 录像核验 | `ATOM_ros2_fullstack_lab_20261227.mp4`（`avc1`, `1280×720`, `10 fps`, `365/365` 帧回读成功，含紫色实时 Nav2 `/plan` 轨迹叠加） | 全部帧可解码 | PASS |
+| 4 格 HUD 录像核验 | `ATOM_ros2_fullstack_lab_20261227.mp4`（`avc1`, `1280×720`, `10 fps`, `349/349` 帧回读成功，含紫色实时 Nav2 `/plan` 轨迹叠加） | 全部帧可解码 | PASS |
 
 ### 2.3 统一 `/atom/safety/stop` 跨子系统急停联锁对照（`--fault-stop`）（G4）
 
@@ -108,6 +108,14 @@ flowchart TB
 2. **刚体杠杆臂精对准公式（`visual_dock_pose_in_odom`）**：单 Tag PnP 航向角在 500 mm 处噪声达 `±5°`，且腕部相机位于 `base_link` 前方 `0.642 m`（到 Tag 总杠杆臂 `0.885 m`）。改用 AMCL/map 航向角对齐工位法向并用精确二维刚体变换同时补偿 `(dx, dy)` 与杠杆臂偏航，使 `fine_adjust_server` 从高达 `dy = -215 mm, dyaw = -5.65°` 的粗停泊残差一次性收敛至 `(+9.8, +15.8) mm`。
 3. **DART 万向轮滑移与 `RegulatedPurePursuit` 原地转向平衡点**：原 `nav2_real.yaml` 中 `max_angular_accel = 0.15` 在 20 Hz 步长下每拍仅递增 `0.0075 rad/s`，被 DART 仿真万向轮摩擦卡在 `0.02 rad/s`（90° 转向耗时 77 s）。仅在 `mobile_manip.launch.py` 的 `backend:=gazebo` 运行时覆盖中提高至 `rotate_to_heading_angular_vel=0.35, max_angular_accel=1.5` 并降频至 `10 / 2 Hz`（保持实机 `nav2_real.yaml` 零修改），90° 转向恢复正常。
 4. **急停时持管保夹力（物理闭环捕获的真实安全缺陷）**：首次 `--fault-stop` 对照中，`gripper_sim_bridge` 收到急停后把指令覆盖成实测回弹位置 `q_cur = -11.84 mm`，瞬间卸掉夹紧力导致试管失接触，随即触发 `coordinator` 安全监控在 `/atom/safety/reset` 后重新锁死急停。修复为“持管急停保持机械夹紧力不掉管（仅禁止新动作并切 `armed=False`），空爪急停才冻结位置”，8/8 联锁一次全通。
+
+5. **2026-12-28 依 GPT 独立审查报告（`GEMINI_REVIEW_20261228.md`）完成的 6 项深度加固**：
+   - **干净提交自包含（审查项 #1）**：将工作区中 Codex 原作的 `atom_base` 双层扫描/精调就绪服务及 `verify_inherited.py` 原样纳入独立前序依赖提交，确保 `git archive HEAD` 纯净检出可直接编译并通过全量 `91/91` 单测；
+   - **严格到位、取消透传与持管重启保护（审查项 #2）**：`arm_sim_bridge` 取消超时 `OR` 放行（未到位或无反馈一律 `abort`，入口停机竞态零发布）；`manip_skill_server` 增加独占任务锁、段间取消检查与下层动作 cancel；`coordinator` 在 `holding_tube=True` 或 `fault_latched=True` 时拒绝自动 `reset` 与 `OBSERVE(0)` 开爪，且仅在 `PLACE` 确认成功后清 `holding_tube`；
+   - **接触反馈断流与目标管正深度绑定（审查项 #3）**：`gripper_sim_bridge` 独立记录 `sensor_stamp_ns`，断流 `> 0.5 s` 立刻置 `grasp_verified=False` 并上报故障；`mobile_trace.cc` 严格要求接触对包含 `transfer_tube` 且 `depth > 0`；
+   - **跨架型/重复 ID/无戳/未来/旧图拦截 + 亚像素精确标定（审查项 #4）**：`common.py` 切用 `CORNER_REFINE_SUBPIX` 与精确 SDF 基准 `NOMINAL_TAG_Z_MM=240.02 mm`，新增 `validate_rack_observations` 按 `+60 mm` 签名 pitch 拦截 `-70 mm` 反向四槽架和大架并拟合多码真实架面法向 `rack_dyaw_rad`（B 站进近弦角由 `3.22°` 压至 `0.40°`）；`wrist_perception` 丢弃无戳图；`manip_skill_server` 将新鲜度收紧为 `0 ≤ age ≤ 0.50 s`；
+   - **`backend:=external` 硬件契约补全（审查项 #6）**：`manip_skill_server` 5 Hz 发布 `/atom/gripper/control_heartbeat` 维持 `HardwareBridge` `1.5 s` 租约；`mobile_manip.launch.py` 在 `external` 模式下拒绝静默加载仿真地图/工位/临时内参；保留 `HardwareBridge` 保守 `grasp_verified=False` 作为实机力标定前的硬保护；
+   - **诚实透明口径（审查项 #7）**：`fine_adjust_runs` 如实记录 `attempts`、`retries` 与 `attempt_statuses`（本轮两站均实测 `attempts=1, retries=0`），并明确标注 `scan_low_only_detections_during_b_nav=0` 与 `20×21 mm` 仿真槽口边界（审查项 #5 的 `15.6 mm` 严格图纸圆孔 + 实体邻管验收列为下一阶段独立工装任务）。
 
 ---
 

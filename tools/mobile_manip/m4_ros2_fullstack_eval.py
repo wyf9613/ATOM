@@ -359,10 +359,10 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
 
     robot = build_robot_model(
         spawn_xyz=(SPAWN_POSE[0], SPAWN_POSE[1], 0.0005), spawn_yaw=SPAWN_POSE[2],
-        trace_path=trace_path, camera_rate=2.0, strip_gpu_lidars=False,
+        trace_path=trace_path, camera_rate=3.0, strip_gpu_lidars=False,
     )
     tube = build_dynamic_tube(STATION_A_POSE[0], STATION_A_POSE[1], yaw=STATION_A_POSE[2])
-    cam_rate = 1.2 if video_out is not None else 0.5
+    cam_rate = 1.0 if video_out is not None else 0.5
     cams = [
         make_observer_cam('iso_cam', '/lab/iso', '-1.95 -3.75 3.35 0 0.56 1.05', hfov=1.15, rate=cam_rate),
         make_observer_cam('top_cam', '/lab/top', '0.50 0.35 7.00 0 1.5708 1.5708', hfov=1.05, rate=cam_rate),
@@ -411,7 +411,7 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
         with launch_log.open('w') as lf:
             proc = subprocess.Popen([
                 'ros2', 'launch', 'atom_mobile_manip', 'mobile_manip.launch.py',
-                'backend:=gazebo', 'use_sim_time:=true',
+                'backend:=gazebo', 'use_sim_time:=true', 'auto_reset_on_start:=true',
                 f'world_sdf:={sdf_path}',
             ], env=env, stdin=subprocess.DEVNULL, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
 
@@ -453,7 +453,7 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
             fault_injected = False
             b_nav_start_xy = None
             t_run = time.monotonic()
-            while time.monotonic() - t_run < 1500.0:
+            while time.monotonic() - t_run < 2000.0:
                 tick_capture()
                 with obs.lock:
                     st = obs.coord_state.get('state', '')

@@ -170,14 +170,26 @@ class MobileTrace final : public gz::sim::System,
             const auto &ct = _data->Data().contact(i);
             const std::string c1 = ct.collision1().name();
             const std::string c2 = ct.collision2().name();
+            // Strictly bind contact count to the target tube collision pair (not rack/neighbor contact).
+            if (!this->tubeName.empty() &&
+                c1.find(this->tubeName) == std::string::npos &&
+                c2.find(this->tubeName) == std::string::npos) {
+              continue;
+            }
             const bool isLeft = (ename.find("left") != std::string::npos ||
                                  c1.find("left_3") != std::string::npos ||
-                                 c2.find("left_3") != std::string::npos);
+                                 c2.find("left_3") != std::string::npos ||
+                                 c1.find("left_finger") != std::string::npos ||
+                                 c2.find("left_finger") != std::string::npos);
             const bool isRight = (ename.find("right") != std::string::npos ||
                                   c1.find("right_3") != std::string::npos ||
-                                  c2.find("right_3") != std::string::npos);
+                                  c2.find("right_3") != std::string::npos ||
+                                  c1.find("right_finger") != std::string::npos ||
+                                  c2.find("right_finger") != std::string::npos);
             for (int k = 0; k < ct.depth_size(); ++k) {
               const double d = ct.depth(k);
+              // Require strictly positive penetration depth.
+              if (d <= 0.0) continue;
               if (isLeft) {
                 ++leftPts;
                 if (d > leftMaxDepth) leftMaxDepth = d;

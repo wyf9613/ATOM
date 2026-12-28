@@ -45,6 +45,10 @@ def _make_gz_arm_msg(pts):
 
 
 class ArmSimBridgeNode(Node):
+    GOAL_TOL_RAD = 0.045
+    SETTLE_TOL_RAD = 0.010
+    JOINT_STALE_S = 0.50
+
     def __init__(self):
         super().__init__('atom_arm_sim_bridge')
         self.declare_parameter('action_name', '/uf850_traj_controller/follow_joint_trajectory')
@@ -54,6 +58,7 @@ class ArmSimBridgeNode(Node):
         self.lock = threading.RLock()
         self.joint_pos = {j: 0.0 for j in ARM_JOINTS}
         self.joints_seen = False
+        self.joints_stamp_ns = 0
         self.system_stopped = bool(self.get_parameter('require_safety_clear').value)
         self.active_handle = None
 
@@ -77,14 +82,20 @@ class ArmSimBridgeNode(Node):
         self.get_logger().info(f'atom_arm_sim_bridge listening on {self.get_parameter("action_name").value}')
 
     def _on_joints(self, msg: JointState):
+        pos_map = dict(zip(msg.name, msg.position))
+        if not all(j in pos_map for j in ARM_JOINTS):
+            return
+        now_ns = self.get_clock().now().nanoseconds
         with self.lock:
-            for nm, pos in zip(msg.name, msg.position):
-                if nm in self.joint_pos:
-                    self.joint_pos[nm] = float(pos)
-                    self.joints_seen = True
+            for j in ARM_JOINTS:
+                self.joint_pos[j] = float(pos_map[j])
+            self.joints_seen = True
+            self.joints_stamp_ns = now_ns
 
     def _hold_current_pose(self):
         with self.lock:
+            if not self.joints_seen:
+                return
             q_cur = [self.joint_pos[j] for j in ARM_JOINTS]
         self.gz_pub.publish(_make_gz_arm_msg([(0.0, q_cur), (0.15, q_cur)]))
 
@@ -97,7 +108,7 @@ class ArmSimBridgeNode(Node):
 
     def _on_goal(self, goal_req: FollowJointTrajectory.Goal):
         with self.lock:
-            if self.system_stopped or self.active_handle is not None:
+            if self.system_stopped or self.active_handle is not None or not self.joints_seen:
                 return GoalResponse.REJECT
         traj = goal_req.trajectory
         if set(ARM_JOINTS) - set(traj.joint_names) or not traj.points:
@@ -113,6 +124,28 @@ class ArmSimBridgeNode(Node):
             self.active_handle = handle
         res = FollowJointTrajectory.Result()
         try:
+            # Strict pre-publish guard: never issue any trajectory if stopped, canceled, or missing feedback.
+            with self.lock:
+                stopped = self.system_stopped
+                seen = self.joints_seen
+                q0 = [self.joint_pos[j] for j in ARM_JOINTS]
+            if handle.is_cancel_requested:
+                handle.canceled()
+                res.error_code = FollowJointTrajectory.Result.SUCCESSFUL
+                res.error_string = 'Canceled before dispatch'
+                return res
+            if stopped:
+                self._hold_current_pose()
+                handle.abort()
+                res.error_code = FollowJointTrajectory.Result.INVALID_GOAL
+                res.error_string = 'System software stop latched before dispatch'
+                return res
+            if not seen:
+                handle.abort()
+                res.error_code = FollowJointTrajectory.Result.INVALID_GOAL
+                res.error_string = 'No /joint_states feedback received'
+                return res
+
             traj = handle.request.trajectory
             idx_map = [traj.joint_names.index(j) for j in ARM_JOINTS]
             raw_pts = []
@@ -123,8 +156,6 @@ class ArmSimBridgeNode(Node):
 
             # Ensure dense smooth >= 20 Hz trajectory to eliminate DART step-torque impulses
             if len(raw_pts) == 1:
-                with self.lock:
-                    q0 = [self.joint_pos[j] for j in ARM_JOINTS]
                 dur = max(0.5, raw_pts[0][0])
                 q1 = raw_pts[0][1]
                 n = max(12, int(round(dur * 20)))
@@ -141,8 +172,13 @@ class ArmSimBridgeNode(Node):
             t0_ns = self.get_clock().now().nanoseconds
             self.gz_pub.publish(_make_gz_arm_msg(pts))
 
-            # Wait in ROS clock (sim time) for trajectory completion + clean servo settle
+            # Wait in ROS clock (sim time) for genuine goal attainment; abort on timeout/stale/tolerance miss.
             deadline_s = total_dur + 0.50
+            max_wait_s = total_dur + 2.50
+            goal_tol = getattr(self, 'GOAL_TOL_RAD', 0.025)
+            settle_tol = getattr(self, 'SETTLE_TOL_RAD', 0.008)
+            stale_limit = getattr(self, 'JOINT_STALE_S', 0.50)
+            reached = False
             while True:
                 if handle.is_cancel_requested:
                     self._hold_current_pose()
@@ -150,8 +186,11 @@ class ArmSimBridgeNode(Node):
                     res.error_code = FollowJointTrajectory.Result.SUCCESSFUL
                     res.error_string = 'Canceled'
                     return res
+                now_ns = self.get_clock().now().nanoseconds
                 with self.lock:
                     stopped = self.system_stopped
+                    seen = self.joints_seen
+                    j_stamp = getattr(self, 'joints_stamp_ns', now_ns)
                     q_cur = [self.joint_pos[j] for j in ARM_JOINTS]
                 if stopped:
                     self._hold_current_pose()
@@ -159,12 +198,24 @@ class ArmSimBridgeNode(Node):
                     res.error_code = FollowJointTrajectory.Result.INVALID_GOAL
                     res.error_string = 'System software stop latched'
                     return res
-                elapsed_s = (self.get_clock().now().nanoseconds - t0_ns) * 1e-9
+                elapsed_s = (now_ns - t0_ns) * 1e-9
+                feedback_fresh = bool(seen and (j_stamp == 0 or (now_ns - j_stamp) * 1e-9 <= stale_limit))
+                max_err = max(abs(a - b) for a, b in zip(q_cur, q_goal))
                 if elapsed_s >= deadline_s:
-                    max_err = max(abs(a - b) for a, b in zip(q_cur, q_goal))
-                    if max_err <= 0.008 or elapsed_s >= total_dur + 2.5:
+                    if feedback_fresh and max_err <= settle_tol:
+                        reached = True
+                        break
+                    if elapsed_s >= max_wait_s:
+                        reached = bool(feedback_fresh and max_err <= goal_tol)
                         break
                 time.sleep(0.02)
+
+            if not reached:
+                self._hold_current_pose()
+                handle.abort()
+                res.error_code = getattr(FollowJointTrajectory.Result, 'GOAL_TOLERANCE_VIOLATED', -5)
+                res.error_string = f'Goal not reached (max_err={max_err:.4f}rad, fresh={feedback_fresh})'
+                return res
 
             handle.succeed()
             res.error_code = FollowJointTrajectory.Result.SUCCESSFUL
