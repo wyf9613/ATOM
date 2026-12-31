@@ -283,3 +283,119 @@ def test_launch_bridge_and_external_hardware_guards():
     # Verify manip_skill_server publishes gripper owner lease heartbeat
     ms_src = (PKG_ROOT / 'atom_mobile_manip/manip_skill_server_node.py').read_text()
     assert '/atom/gripper/control_heartbeat' in ms_src
+
+
+def test_uf850_fk_ik_and_strict_vertical_cartesian_straightness():
+    """Verify pure-NumPy UF850 FK matches MoveIt ik_plan.json (<0.005 mm), 6-DOF IK handles
+    yawed+shifted targets (<0.01 mm), and vertical insertion/lift keeps XY straight (<0.005 mm)."""
+    import numpy as np
+    from atom_mobile_manip.common import R_HORIZ_NOM, cartesian_ik_trajectory, uf850_fk_eef, uf850_solve_ik
+
+    plan = json.loads((PKG_ROOT / 'config/ik_plan.json').read_text())
+    for name, d in plan['poses'].items():
+        T = uf850_fk_eef(d['q'])
+        ref = np.array(d['fk']['link_eef']['xyz'], dtype=float)
+        assert float(np.linalg.norm(T[:3, 3] - ref)) < 5e-6, f'FK mismatch on {name}'
+
+    yaw = math.radians(-2.5)
+    c, s = math.cos(yaw), math.sin(yaw)
+    R_des = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]) @ R_HORIZ_NOM
+    p_over = np.array([0.725, 0.025, 1.118])
+    p_place = np.array([0.725, 0.025, 1.080])
+    q_over = uf850_solve_ik(p_over, R_des, plan['poses']['over_dst']['q'])
+    T_over = uf850_fk_eef(q_over)
+    assert float(np.linalg.norm(T_over[:3, 3] - p_over)) < 1e-5
+    assert float(np.linalg.norm(T_over[:3, :3] - R_des)) < 1e-4
+
+    pts = cartesian_ik_trajectory(p_over, p_place, yaw, yaw, q_over, 3.0)
+    assert len(pts) >= 50
+    for _, qi in pts:
+        Ti = uf850_fk_eef(qi)
+        xy_dev = math.hypot(Ti[0, 3] - p_over[0], Ti[1, 3] - p_over[1])
+        assert xy_dev < 5e-6, f'Vertical descent XY bow {xy_dev*1000:.4f} mm'
+
+
+def test_multi_tag_centroid_pnp_small_large_and_four_rejection():
+    """Verify multi-tag centroid Gauss-Newton PnP hits <0.25 mm on small & large racks while
+    rejecting 4-slot rack images."""
+    import cv2
+    import numpy as np
+    from atom_mobile_manip.common import detect_apriltags_36h11, estimate_rack_pose_in_base, uf850_fk_eef
+
+    sight_dir = REPO_ROOT / 'output/sightline_20261224'
+    small_img = sight_dir / 'small_centre_seat.rgb.png'
+    large_img = sight_dir / 'large_centre_seat.rgb.png'
+    four_img = sight_dir / 'four_search_seat.rgb.png'
+    if not (small_img.is_file() and large_img.is_file() and four_img.is_file()):
+        pytest.skip('Sightline archived PNGs not present')
+
+    K = np.array(json.loads((PKG_ROOT / 'config/wrist_intrinsics_provisional.json').read_text())['K'], dtype=np.float64)
+    plan = json.loads((PKG_ROOT / 'config/ik_plan.json').read_text())
+    T_reobs = uf850_fk_eef(plan['poses']['reobs_dst']['q'])
+
+    obs_s = detect_apriltags_36h11(cv2.imread(str(small_img), cv2.IMREAD_GRAYSCALE), K)
+    ok_s, info_s = estimate_rack_pose_in_base(obs_s, K, T_reobs, rack_type='small', expected_id=1)
+    assert ok_s, info_s
+    assert info_s['method'] == 'multi_tag_centroid_gn'
+    assert info_s['reproj_rmse_px'] < 0.5
+    assert abs(info_s['tag_base_xyz'][0] - 0.88207) < 0.00025
+    assert abs(info_s['tag_base_xyz'][1] - 0.03250) < 0.00025
+    assert abs(math.degrees(info_s['rack_yaw_rad'])) < 0.2
+
+    obs_l = detect_apriltags_36h11(cv2.imread(str(large_img), cv2.IMREAD_GRAYSCALE), K)
+    ok_l, info_l = estimate_rack_pose_in_base(obs_l, K, T_reobs, rack_type='large', expected_id=6)
+    assert ok_l, info_l
+    assert info_l['method'] == 'multi_tag_centroid_gn'
+    assert abs(info_l['tag_base_xyz'][0] - 0.88207) < 0.00025
+    assert abs(math.degrees(info_l['rack_yaw_rad'])) < 0.2
+
+    obs_f = detect_apriltags_36h11(cv2.imread(str(four_img), cv2.IMREAD_GRAYSCALE), K)
+    ok_fs, _ = estimate_rack_pose_in_base(obs_f, K, T_reobs, rack_type='small', expected_id=1)
+    ok_fl, _ = estimate_rack_pose_in_base(obs_f, K, T_reobs, rack_type='large', expected_id=6)
+    assert not ok_fs and not ok_fl
+
+
+def test_drawing_15_6mm_circular_hole_and_neighbor_tube_geometry():
+    """Verify drawing_15_6mm guide plate builds exact 15.60 mm inscribed bores (r=7.800 mm)
+    with zero collision intrusion inside the bore and real neighbor tube collisions."""
+    import sys as _sys
+    small_ref = REPO_ROOT / 'output/sightline_20261224/small_centre_seat.sdf'
+    if not small_ref.is_file():
+        pytest.skip('small_centre_seat.sdf not present')
+    _sys.path.insert(0, str(REPO_ROOT / 'tools/mobile_manip'))
+    import world_builder as wb
+    orig_ref = wb.SMALL_REF_SDF
+    try:
+        wb.SMALL_REF_SDF = small_ref
+        rack, _ = wb.build_station_rack(
+            'test_rack', 0.0, 0.0, yaw=0.0,
+            remove_tubes=('tube1',), hole_mode='drawing_15_6mm', physical_neighbor_tubes=True,
+        )
+    finally:
+        wb.SMALL_REF_SDF = orig_ref
+
+    panel = rack.find("link[@name='panel']")
+    col_names = [c.get('name', '') for c in panel.findall('collision')]
+    hole_segs = [n for n in col_names if n.startswith('guide_hole')]
+    assert len(hole_segs) == 120
+    nbr_cols = sorted(n for n in col_names if n.startswith('neighbor_tube'))
+    assert nbr_cols == ['neighbor_tube0_col', 'neighbor_tube2_col', 'neighbor_tube3_col', 'neighbor_tube4_col']
+
+    hx = 0.68105
+    slot_ys = [-0.00184027533 + (2 - k) * 0.060 for k in range(5)]
+    for c in panel.findall('collision'):
+        nm = c.get('name', '')
+        if not nm.startswith('guide_'):
+            continue
+        p = [float(v) for v in c.findtext('pose').split()]
+        sz = [float(v) for v in c.findtext('geometry/box/size').split()]
+        cx, cy, yaw = p[0], p[1], p[5]
+        ca, sa = math.cos(-yaw), math.sin(-yaw)
+        hx_b, hy_b = sz[0] * 0.5, sz[1] * 0.5
+        for hy in slot_ys:
+            dx, dy = hx - cx, hy - cy
+            lx = dx * ca - dy * sa
+            ly = dx * sa + dy * ca
+            qx, qy = max(abs(lx) - hx_b, 0.0), max(abs(ly) - hy_b, 0.0)
+            dist_m = math.hypot(qx, qy)
+            assert dist_m >= 0.007799, f'{nm} intrudes into 15.60 mm bore: dist={dist_m*1000:.4f} mm'

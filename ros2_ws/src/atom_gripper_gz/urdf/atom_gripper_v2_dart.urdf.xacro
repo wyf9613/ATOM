@@ -86,6 +86,16 @@
         <origin xyz="0.029689656 0.000499999 0.140035998"/>
         <geometry><box size="0.024379313 0.020999998 0.056999997"/></geometry>
       </collision>
+      <!-- Symmetric 32 deg V-cradle cheeks matching inherited left_finger.stl notch at Z_flange=209.05 mm:
+           prevents zero-resistance cylinder rolling along flat pad while preserving left_3 primary contact. -->
+      <collision name="${prefix}left_v_front">
+        <origin xyz="0.017700 0.000500 0.161898" rpy="0 -0.558505 0"/>
+        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+      </collision>
+      <collision name="${prefix}left_v_rear">
+        <origin xyz="0.017700 0.000500 0.152274" rpy="0 0.558505 0"/>
+        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+      </collision>
     </link>
     <joint name="${prefix}left_finger_joint" type="prismatic">
       <parent link="${prefix}gripper_base"/>
@@ -121,6 +131,15 @@
         <origin xyz="-0.033370204 0.000450000 0.140035998"/>
         <geometry><box size="0.024379309 0.020999999 0.056999997"/></geometry>
       </collision>
+      <!-- Mirror 32 deg V-cradle cheeks matching inherited right_finger.stl notch at Z_flange=209.05 mm. -->
+      <collision name="${prefix}right_v_front">
+        <origin xyz="-0.021380 0.000450 0.161898" rpy="0 0.558505 0"/>
+        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+      </collision>
+      <collision name="${prefix}right_v_rear">
+        <origin xyz="-0.021380 0.000450 0.152274" rpy="0 -0.558505 0"/>
+        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+      </collision>
     </link>
     <joint name="${prefix}right_finger_joint" type="prismatic">
       <parent link="${prefix}gripper_base"/>
@@ -148,6 +167,8 @@
           <topic>/atom/gripper/contact/left</topic>
           <contact>
             <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_3_collision_3</collision>
+            <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_v_front_collision_4</collision>
+            <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_v_rear_collision_5</collision>
           </contact>
         </sensor>
       </xacro:if>
@@ -162,6 +183,8 @@
           <topic>/atom/gripper/contact/right</topic>
           <contact>
             <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_3_collision_3</collision>
+            <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_v_front_collision_4</collision>
+            <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_v_rear_collision_5</collision>
           </contact>
         </sensor>
       </xacro:if>

@@ -121,6 +121,7 @@ class WristPerceptionNode(Node):
             stamp_ns=stamp_ns,
             rx_stamp_ns=self.get_clock().now().nanoseconds,
             frame_id=msg.header.frame_id,
+            camera_K=K.tolist(),
             visible_ids=[o['id'] for o in obs],
             observations=obs,
         )

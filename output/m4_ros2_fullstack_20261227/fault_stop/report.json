@@ -58,8 +58,8 @@
   },
   "fault_check": {
     "injected_xy": [
-      1.553,
-      -0.708
+      1.515,
+      -0.698
     ],
     "stopped_bus_latched": true,
     "velocity_gate_stopped": true,
@@ -73,31 +73,31 @@
   "keyframes": {
     "INIT_STOW": {
       "file": "01_init_stow.hud.png",
-      "sim_time_s": 1.52
+      "sim_time_s": 1.3
     },
     "NAV_TO_STATION_A_OPENTRONS": {
       "file": "02_nav_to_station_a_opentrons.hud.png",
-      "sim_time_s": 4.99
+      "sim_time_s": 6.71
     },
     "OBSERVE_STATION_A_OPENTRONS": {
       "file": "03_observe_station_a_opentrons.hud.png",
-      "sim_time_s": 20.54
+      "sim_time_s": 14.76
     },
     "FINE_ADJUST_STATION_A_OPENTRONS": {
       "file": "04_fine_adjust_station_a_opentrons.hud.png",
-      "sim_time_s": 25.39
+      "sim_time_s": 20.6
     },
     "PICK_A": {
       "file": "05_pick_a.hud.png",
-      "sim_time_s": 52.03
+      "sim_time_s": 56.55
     },
     "NAV_TO_STATION_B_DYNAPRO": {
       "file": "06_nav_to_station_b_dynapro.hud.png",
-      "sim_time_s": 70.69
+      "sim_time_s": 84.6
     },
     "FAULT_HOLD": {
       "file": "07_fault_hold.hud.png",
-      "sim_time_s": 83.68
+      "sim_time_s": 99.73
     }
   },
   "all_passed": true

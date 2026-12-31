@@ -139,9 +139,71 @@ def build_robot_model(spawn_xyz=(0.0, 0.0, 0.0005), spawn_yaw=0.0,
     return model
 
 
+def _build_drawing_15_6mm_guide_collisions(panel: ET.Element, active_slots=None):
+    """Build drawing-exact 15.60 mm circular-hole guide plate collisions in DART.
+
+    Matches hardware/试管架/v1/parameters.json:
+      - thickness = 3.0 mm, guide_above_seat = 25.0 mm (z = -0.015 in rack local frame)
+      - 5 holes at 60.0 mm pitch, exact diameter = 15.60 mm (r_in = 0.007800 m)
+      - Modeled by 24 circumscribed tangent boxes on active transfer holes (and all 5 holes
+        when active_slots is None) with exact r_in = 7.800 mm, max vertex delta +0.067 mm,
+        zero intrusion inside 15.60 mm circle, plus solid front/rear/divider guide plate fill.
+    """
+    hx = 0.68105
+    hz = -0.015
+    thick = 0.003
+    r_in = 0.007800  # Exact 15.60 mm drawing diameter / 2
+    wall = 0.0040
+    slot_ys = [-0.00184027533 + (2 - k) * 0.060 for k in range(5)]
+
+    def _add_box(cname: str, pose_str: str, size_str: str, mu: str = '0.15'):
+        panel.append(ET.fromstring(f"""
+        <collision name="{cname}">
+          <pose>{pose_str}</pose>
+          <geometry><box><size>{size_str}</size></box></geometry>
+          <surface><friction><ode><mu>{mu}</mu><mu2>{mu}</mu2></ode></friction></surface>
+        </collision>"""))
+
+    # Circumscribed tangent faces around each of the 5 circular holes (exact 15.60 mm inscribed bore)
+    for k, hy in enumerate(slot_ys):
+        n_seg = 24 if (active_slots is None or k in active_slots) else 8
+        seg_len = 2.0 * r_in * math.tan(math.pi / n_seg) + 0.0008
+        for i in range(n_seg):
+            ang = 2.0 * math.pi * i / n_seg
+            cx = hx + (r_in + wall * 0.5) * math.cos(ang)
+            cy = hy + (r_in + wall * 0.5) * math.sin(ang)
+            _add_box(
+                f'guide_hole{k}_seg{i:02d}_col',
+                f'{cx:.6f} {cy:.6f} {hz:.6f} 0 0 {ang:.6f}',
+                f'{wall:.6f} {seg_len:.6f} {thick:.6f}',
+            )
+
+    # Solid front & rear guide-plate deck outside hole radius (x in [0.64505, 0.71705])
+    # Stop strictly at hx +/- 0.0085 m so deck strips never intrude into r = 7.80 mm bore.
+    _add_box('guide_front_deck_col', '0.65880 -0.00184027533 -0.015 0 0 0', '0.02750 0.314 0.003')
+    _add_box('guide_rear_deck_col', '0.70330 -0.00184027533 -0.015 0 0 0', '0.02750 0.314 0.003')
+    # Solid inter-slot dividers between adjacent 15.60 mm rings
+    for idx, (ya, yb) in enumerate(zip(slot_ys[:-1], slot_ys[1:])):
+        ymid = 0.5 * (ya + yb)
+        span_y = abs(ya - yb) - 0.0170  # 60 mm - 17 mm = 43 mm solid bridge
+        _add_box(f'guide_div_{idx}_col', f'{hx:.6f} {ymid:.6f} {hz:.6f} 0 0 0', f'0.0170 {span_y:.6f} {thick:.6f}')
+    # End bridges outside slot 0 (+Y) and slot 4 (-Y)
+    _add_box('guide_end_l_col', f'{hx:.6f} {slot_ys[0] + 0.02275:.6f} {hz:.6f} 0 0 0', '0.0170 0.0285 0.003')
+    _add_box('guide_end_r_col', f'{hx:.6f} {slot_ys[-1] - 0.02275:.6f} {hz:.6f} 0 0 0', '0.0170 0.0285 0.003')
+
+
 def build_station_rack(name: str, base_x: float, base_y: float, *, yaw: float = 0.0,
-                       remove_tubes=('tube1', 'tube2'), bench_color=(0.76, 0.78, 0.80)):
-    """Build a lab workbench + physically-colliding `small` rack for a station at (base_x, base_y, yaw)."""
+                       remove_tubes=('tube1', 'tube2'), bench_color=(0.76, 0.78, 0.80),
+                       hole_mode: str = 'slotted', physical_neighbor_tubes: bool = False,
+                       active_slots=None):
+    """Build a lab workbench + physically-colliding `small` rack for a station at (base_x, base_y, yaw).
+
+    hole_mode:
+      - 'slotted'       : legacy 20x21 mm rectangular simulation guide slots (M1/M2/M3 compatibility)
+      - 'drawing_15_6mm': exact hardware/试管架/v1/parameters.json 15.60 mm circular holes (3 mm MDF)
+    physical_neighbor_tubes:
+      - True adds real DART cylinder collisions (`neighbor_tubeK_col`) to every occupied neighbor slot.
+    """
     ref_root = ET.parse(SMALL_REF_SDF).getroot()
     rack = copy.deepcopy(ref_root.find("world/model[@name='small_visual_only']"))
     assert rack is not None
@@ -162,19 +224,14 @@ def build_station_rack(name: str, base_x: float, base_y: float, *, yaw: float = 
     rz = 0.0 + Z_SHIFT
     rack.find('pose').text = f'{rx:.9f} {ry:.9f} {rz:.9f} 0 0 {yaw:.9f}'
 
-    # Real DART collision boxes in rack local frame (identical to A07)
-    cols = [
+    # Base rack structural collisions (seat, front tag panel, left/right side walls)
+    base_cols = [
         ('seat_col', '0.68105 -0.00184027533 -0.043 0 0 0', '0.072 0.314 0.003'),
         ('panel_col', '0.64375 -0.00184027533 -0.073 0 0 0', '0.003 0.320 0.063'),
         ('side_r_col', '0.68105 -0.16034027533 -0.055 0 0 0', '0.090 0.003 0.099'),
         ('side_l_col', '0.68105 0.15665972467 -0.055 0 0 0', '0.090 0.003 0.099'),
-        ('guide_front_col', '0.65805 -0.00184027533 -0.015 0 0 0', '0.026 0.314 0.003'),
-        ('guide_rear_col', '0.70405 -0.00184027533 -0.015 0 0 0', '0.026 0.314 0.003'),
-        ('guide_div_mid_col', '0.68105 0.02815972467 -0.015 0 0 0', '0.020 0.040 0.003'),
-        ('guide_div_r_col', '0.68105 -0.08584027533 -0.015 0 0 0', '0.020 0.146 0.003'),
-        ('guide_div_l_col', '0.68105 0.11265972467 -0.015 0 0 0', '0.020 0.087 0.003'),
     ]
-    for cname, cpose, csize in cols:
+    for cname, cpose, csize in base_cols:
         mu_val = '0.6' if cname == 'seat_col' else '0.15'
         panel.append(ET.fromstring(f"""
         <collision name="{cname}">
@@ -182,6 +239,38 @@ def build_station_rack(name: str, base_x: float, base_y: float, *, yaw: float = 
           <geometry><box><size>{csize}</size></box></geometry>
           <surface><friction><ode><mu>{mu_val}</mu><mu2>{mu_val}</mu2></ode></friction></surface>
         </collision>"""))
+
+    if hole_mode == 'drawing_15_6mm':
+        _build_drawing_15_6mm_guide_collisions(panel, active_slots=active_slots)
+    elif hole_mode == 'slotted':
+        slotted_cols = [
+            ('guide_front_col', '0.65805 -0.00184027533 -0.015 0 0 0', '0.026 0.314 0.003'),
+            ('guide_rear_col', '0.70405 -0.00184027533 -0.015 0 0 0', '0.026 0.314 0.003'),
+            ('guide_div_mid_col', '0.68105 0.02815972467 -0.015 0 0 0', '0.020 0.040 0.003'),
+            ('guide_div_r_col', '0.68105 -0.08584027533 -0.015 0 0 0', '0.020 0.146 0.003'),
+            ('guide_div_l_col', '0.68105 0.11265972467 -0.015 0 0 0', '0.020 0.087 0.003'),
+        ]
+        for cname, cpose, csize in slotted_cols:
+            panel.append(ET.fromstring(f"""
+            <collision name="{cname}">
+              <pose>{cpose}</pose>
+              <geometry><box><size>{csize}</size></box></geometry>
+              <surface><friction><ode><mu>0.15</mu><mu2>0.15</mu2></ode></friction></surface>
+            </collision>"""))
+    else:
+        raise ValueError(f'Unknown hole_mode: {hole_mode}')
+
+    if physical_neighbor_tubes:
+        for v in list(panel.findall('visual')):
+            nm = v.get('name', '')
+            if nm.startswith('tube'):
+                tpose = v.findtext('pose', '0 0 0 0 0 0')
+                panel.append(ET.fromstring(f"""
+                <collision name="neighbor_{nm}_col">
+                  <pose>{tpose}</pose>
+                  <geometry><cylinder><radius>{TUBE_RAD:.6f}</radius><length>{TUBE_LEN:.6f}</length></cylinder></geometry>
+                  <surface><friction><ode><mu>0.4</mu><mu2>0.4</mu2></ode></friction></surface>
+                </collision>"""))
 
     # Add lab workbench pedestal beneath rack (front edge X_world = base_x + 0.888 m,
     # flush with rack front panel -> +13.5 mm clearance to d435i_body and >0.54 m to TRACER bumper)

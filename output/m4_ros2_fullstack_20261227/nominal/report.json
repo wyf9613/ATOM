@@ -2,36 +2,67 @@
   "mode": "m4_ros2_fullstack_nominal",
   "metrics": {
     "coordinator_final_state": "COMPLETE",
-    "total_sim_time_s": 183.17,
+    "hole_mode": "drawing_15_6mm",
+    "physical_neighbor_tubes": true,
+    "total_sim_time_s": 353.11,
     "required_nodes_online": 15,
     "required_nodes_total": 15,
     "tf_unique": true,
-    "nav2_plans_received": 309,
-    "nav2_max_plan_poses": 108,
-    "scan_low_only_detections_during_b_nav": 0,
+    "nav2_plans_received": 922,
+    "nav2_max_plan_poses": 73,
+    "scan_low_only_detections_during_b_nav": 24,
+    "min_scan_low_during_b_nav_m": 0.406,
     "fine_adjust_runs": [
       {
-        "dx_req_mm": 249.79,
-        "dy_req_mm": -33.78,
-        "dyaw_deg": -1.33,
+        "dx_req_mm": 260.22,
+        "dy_req_mm": -13.44,
+        "dyaw_deg": -0.36,
         "yaw_source": "multi_tag_normal",
         "holding": false,
-        "attempts": 1,
-        "retries": 0,
+        "attempts": 3,
+        "retries": 2,
         "attempt_statuses": [
+          "status_6",
+          "status_6",
           "succeeded"
         ],
         "ok": true
       },
       {
-        "dx_req_mm": 200.3,
-        "dy_req_mm": -85.35,
-        "dyaw_deg": -9.35,
+        "dx_req_mm": 22.77,
+        "dy_req_mm": 10.8,
+        "dyaw_deg": 0.08,
+        "yaw_source": "multi_tag_normal",
+        "holding": false,
+        "attempts": 5,
+        "retries": 4,
+        "attempt_statuses": [
+          "status_6",
+          "status_6",
+          "status_6",
+          "status_6",
+          "succeeded"
+        ],
+        "ok": true
+      },
+      {
+        "dx_req_mm": 187.14,
+        "dy_req_mm": -15.1,
+        "dyaw_deg": -10.28,
         "yaw_source": "multi_tag_normal",
         "holding": true,
-        "attempts": 1,
-        "retries": 0,
+        "attempts": 10,
+        "retries": 9,
         "attempt_statuses": [
+          "status_6",
+          "status_6",
+          "status_6",
+          "status_6",
+          "status_6",
+          "rejected",
+          "status_6",
+          "status_6",
+          "status_6",
           "succeeded"
         ],
         "ok": true
@@ -41,17 +72,17 @@
       "station_a_opentrons_pre": {
         "tag_id": 2,
         "rack_type": "small",
-        "dx_vis_mm": 249.79,
-        "dy_vis_mm": -33.78,
+        "dx_vis_mm": 260.22,
+        "dy_vis_mm": -13.44,
         "optical_mm": [
-          33.78,
-          2.03,
-          489.81
+          13.44,
+          0.6,
+          500.24
         ],
-        "tag_yaw_rad": 0.0172,
-        "rack_dyaw_rad": -0.0232,
-        "seq": 25,
-        "stamp_ns": 17316000000,
+        "tag_yaw_rad": -0.1573,
+        "rack_dyaw_rad": -0.00633,
+        "seq": 15,
+        "stamp_ns": 20000000000,
         "visible_ids": [
           0,
           1,
@@ -59,22 +90,22 @@
           3,
           4
         ],
-        "age_s": 0.045
+        "age_s": 0.116
       },
       "station_a_opentrons_docked": {
         "tag_id": 2,
         "rack_type": "small",
-        "dx_vis_mm": 12.73,
-        "dy_vis_mm": 6.24,
+        "dx_vis_mm": 17.88,
+        "dy_vis_mm": 0.61,
         "optical_mm": [
-          -6.24,
-          1.55,
-          252.75
+          -0.61,
+          0.16,
+          257.9
         ],
-        "tag_yaw_rad": 0.0217,
-        "rack_dyaw_rad": 0.0176,
-        "seq": 48,
-        "stamp_ns": 35631000000,
+        "tag_yaw_rad": -0.009,
+        "rack_dyaw_rad": -0.00159,
+        "seq": 51,
+        "stamp_ns": 66000000000,
         "visible_ids": [
           0,
           1,
@@ -82,64 +113,65 @@
           3,
           4
         ],
-        "age_s": 0.101
+        "age_s": 0.108
       },
       "station_b_dynapro_pre": {
         "tag_id": 1,
         "rack_type": "small",
-        "dx_vis_mm": 200.3,
-        "dy_vis_mm": -85.35,
+        "dx_vis_mm": 187.14,
+        "dy_vis_mm": -15.1,
         "optical_mm": [
-          85.35,
-          38.25,
-          440.32
+          15.1,
+          38.65,
+          427.16
         ],
-        "tag_yaw_rad": -0.208,
-        "rack_dyaw_rad": -0.1632,
-        "seq": 178,
-        "stamp_ns": 134865000000,
+        "tag_yaw_rad": -0.168,
+        "rack_dyaw_rad": -0.17935,
+        "seq": 213,
+        "stamp_ns": 272500000000,
         "visible_ids": [
           0,
           1,
           2,
-          3
+          3,
+          4
         ],
-        "age_s": 0.031
+        "age_s": 0.022
       },
       "station_b_dynapro_docked": {
         "tag_id": 1,
         "rack_type": "small",
-        "dx_vis_mm": 13.5,
-        "dy_vis_mm": -3.71,
+        "dx_vis_mm": 10.03,
+        "dy_vis_mm": 6.43,
         "optical_mm": [
-          3.71,
-          39.57,
-          253.52
+          -6.43,
+          37.96,
+          250.05
         ],
-        "tag_yaw_rad": -0.0319,
-        "rack_dyaw_rad": -0.02561,
-        "seq": 203,
-        "stamp_ns": 160506000000,
+        "tag_yaw_rad": 0.0005,
+        "rack_dyaw_rad": -0.00735,
+        "seq": 252,
+        "stamp_ns": 322500000000,
         "visible_ids": [
           0,
           1,
           2,
           3
         ],
-        "age_s": 0.038
+        "age_s": 0.029
       }
     },
     "carry_window_s": [
-      46.75,
-      170.66
+      80.92,
+      342.22
     ],
-    "carry_bilateral_contact_pct": 99.992,
-    "carry_median_pair_diff_mm": 0.00059,
-    "carry_p99_pair_diff_mm": 0.03334,
+    "carry_bilateral_contact_pct": 99.839,
+    "carry_median_pair_diff_mm": 0.0013,
+    "carry_p99_pair_diff_mm": 0.04584,
     "tube_final_xyz_mm": [
-      -681.35,
-      2172.7,
-      1063.5
+      -682.41,
+      2171.11,
+      1064.31
     ],
     "dst_slot1_nominal_xyz_mm": [
       -682.5,
@@ -147,10 +179,18 @@
       1063.5
     ],
     "dst_slot1_err_xyz_mm": [
-      1.15,
-      1.65,
-      0.0
+      0.09,
+      0.06,
+      0.81
     ],
+    "dst_slot1_radial_err_mm": 0.108,
+    "pick_guide_samples": 1842,
+    "pick_guide_over_0_30mm": 94,
+    "pick_guide_max_radial_mm": 0.324,
+    "place_guide_samples": 10875,
+    "place_guide_over_0_30mm": 0,
+    "place_guide_max_radial_mm": 0.251,
+    "neighbor_tube_contact_steps": 0,
     "final_released_contact_steps": 0
   },
   "tf_parents": {
@@ -198,57 +238,67 @@
       "detail": "Coordinator ready"
     },
     {
-      "t_s": 1.293,
+      "t_s": 1.207,
       "state": "SAFETY_RESET",
       "detail": "Clearing initial software stop via /atom/safety/reset"
     },
     {
-      "t_s": 1.394,
+      "t_s": 1.28,
       "state": "INIT_STOW",
       "detail": "Stowing arm and opening gripper via manip_skill_server"
     },
     {
-      "t_s": 4.847,
+      "t_s": 6.695,
       "state": "NAV_TO_STATION_A_OPENTRONS",
       "detail": "Nav2 -> station_a_opentrons pre_dock [1.43, -1.05, 0.0]"
     },
     {
-      "t_s": 12.175,
+      "t_s": 14.67,
       "state": "OBSERVE_STATION_A_OPENTRONS",
       "detail": "Observing Tag 2 at pre_dock"
     },
     {
-      "t_s": 17.362,
+      "t_s": 20.118,
       "state": "FINE_ADJUST_STATION_A_OPENTRONS",
-      "detail": "atom_base/fine_adjust pass=1 dx=+249.8 dy=-33.8mm dyaw=1.3d"
+      "detail": "atom_base/fine_adjust pass=1 dx=+260.2 dy=-13.4mm dyaw=0.4d"
     },
     {
-      "t_s": 35.737,
+      "t_s": 40.556,
+      "state": "FINE_ADJUST_STATION_A_OPENTRONS",
+      "detail": "atom_base/fine_adjust pass=2 dx=+22.8 dy=+10.8mm dyaw=0.1d"
+    },
+    {
+      "t_s": 66.113,
       "state": "PICK_A",
-      "detail": "Picking Tag 2 comp=(+12.7,+6.2)mm"
+      "detail": "Picking Tag 2 comp=(+17.9,+0.6)mm"
     },
     {
-      "t_s": 56.704,
+      "t_s": 94.163,
+      "state": "NAV_TO_STATION_B_DYNAPRO",
+      "detail": "Nav2 -> station_b_dynapro corridor via[0] [1.55, 0.85, 2.85]"
+    },
+    {
+      "t_s": 156.349,
       "state": "NAV_TO_STATION_B_DYNAPRO",
       "detail": "Nav2 -> station_b_dynapro pre_dock [-0.65, 1.13, 1.5707963]"
     },
     {
-      "t_s": 129.454,
+      "t_s": 264.721,
       "state": "OBSERVE_STATION_B_DYNAPRO",
       "detail": "Observing Tag 1 at pre_dock"
     },
     {
-      "t_s": 134.922,
+      "t_s": 272.527,
       "state": "FINE_ADJUST_STATION_B_DYNAPRO",
-      "detail": "atom_base/fine_adjust pass=1 dx=+200.3 dy=-85.3mm dyaw=9.4d"
+      "detail": "atom_base/fine_adjust pass=1 dx=+187.1 dy=-15.1mm dyaw=10.3d"
     },
     {
-      "t_s": 160.563,
+      "t_s": 322.536,
       "state": "PLACE_B",
-      "detail": "Placing Tag 1 comp=(+13.5,-3.7)mm"
+      "detail": "Placing Tag 1 comp=(+10.0,+6.4)mm"
     },
     {
-      "t_s": 182.903,
+      "t_s": 352.937,
       "state": "COMPLETE",
       "detail": "End-to-end ROS 2 transfer station_a_opentrons -> station_b_dynapro succeeded"
     }
@@ -256,43 +306,43 @@
   "keyframes": {
     "INIT_STOW": {
       "file": "01_init_stow.hud.png",
-      "sim_time_s": 1.4
+      "sim_time_s": 1.29
     },
     "NAV_TO_STATION_A_OPENTRONS": {
       "file": "02_nav_to_station_a_opentrons.hud.png",
-      "sim_time_s": 4.9
+      "sim_time_s": 6.72
     },
     "OBSERVE_STATION_A_OPENTRONS": {
       "file": "03_observe_station_a_opentrons.hud.png",
-      "sim_time_s": 12.2
+      "sim_time_s": 14.67
     },
     "FINE_ADJUST_STATION_A_OPENTRONS": {
       "file": "04_fine_adjust_station_a_opentrons.hud.png",
-      "sim_time_s": 17.37
+      "sim_time_s": 20.14
     },
     "PICK_A": {
       "file": "05_pick_a.hud.png",
-      "sim_time_s": 35.75
+      "sim_time_s": 66.12
     },
     "NAV_TO_STATION_B_DYNAPRO": {
       "file": "06_nav_to_station_b_dynapro.hud.png",
-      "sim_time_s": 56.72
+      "sim_time_s": 94.21
     },
     "OBSERVE_STATION_B_DYNAPRO": {
       "file": "07_observe_station_b_dynapro.hud.png",
-      "sim_time_s": 129.5
+      "sim_time_s": 264.75
     },
     "FINE_ADJUST_STATION_B_DYNAPRO": {
       "file": "08_fine_adjust_station_b_dynapro.hud.png",
-      "sim_time_s": 134.93
+      "sim_time_s": 272.56
     },
     "PLACE_B": {
       "file": "09_place_b.hud.png",
-      "sim_time_s": 160.6
+      "sim_time_s": 322.56
     },
     "COMPLETE": {
       "file": "10_complete.hud.png",
-      "sim_time_s": 182.94
+      "sim_time_s": 352.97
     }
   },
   "video": {
@@ -301,8 +351,8 @@
     "width": 1280,
     "height": 720,
     "fps": 10.0,
-    "decoded_frames": 349,
-    "bytes": 1128484
+    "decoded_frames": 681,
+    "bytes": 1869791
   },
   "all_passed": true
 }

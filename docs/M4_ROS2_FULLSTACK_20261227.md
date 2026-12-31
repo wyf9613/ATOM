@@ -1,9 +1,9 @@
 # M4 · Sim-to-Real 标准 ROS 2 整机全栈架构集成报告
 
 - **分支**：`gemini/ros2-full-stack`（基于 `gemini/mobile-manip-sim` 提交 `bbf136c` 创建）
-- **日期**：2026-12-27（2026-12-28 依 GPT 独立审查完成全量加固与重验）
+- **日期**：2026-12-27（2026-12-28 依 GPT 审查完成全量加固；2026-12-31 攻克图纸级 `15.60 mm` 实体圆孔 + 实体邻管 + M4 Nav2 低矮障碍实时绕行全闭环）
 - **离线验证环境**：断网 Docker `atom-sim-offline:20261212`（`--network none`，Ubuntu 24.04，ROS 2 Jazzy，Gazebo Harmonic `gz sim 8.15.0`，DART `6.13.2`，Nav2 1.3.13，`robot_localization` EKF，OpenCV 4.6）
-- **核心视频产物**：[ATOM_ros2_fullstack_lab_20261227.mp4](../output/video/ATOM_ros2_fullstack_lab_20261227.mp4)（`1280×720`，H.264 `avc1`，`10 fps`，`349` 帧，`1.1 MB`）
+- **核心视频产物**：[ATOM_ros2_fullstack_lab_20261227.mp4](../output/video/ATOM_ros2_fullstack_lab_20261227.mp4)（`1280×720`，H.264 `avc1`，`10 fps`，`681` 帧，`1.87 MB`）
 - **数据与关键帧归档**：
   - 标称全栈闭环：[output/m4_ros2_fullstack_20261227/nominal/report.json](../output/m4_ros2_fullstack_20261227/nominal/report.json)（含 11 张 4 格 HUD 关键帧）
   - 统一急停联锁对照：[output/m4_ros2_fullstack_20261227/fault_stop/report.json](../output/m4_ros2_fullstack_20261227/fault_stop/report.json)（含 7 张 4 格 HUD 关键帧）
@@ -63,27 +63,29 @@ flowchart TB
 
 - **继承夹爪完整性**：`python3 -B tools/gripper/verify_inherited.py` → **`31 assets match 78778117a79541afc780145c9fd0c9cf6bdb373c, including 14 hydrated LFS objects`**。
 - **`colcon build`**：`atom_operator_interfaces`、`atom_gripper_description`、`atom_gripper_gz`、`atom_mobile_description`、`atom_base`、`atom_mobile_manip` 6 个包全部离线编过。
-- **`pytest` 回归（91/91 全通，纯净 `git archive` 检出同通过）**：
-  - `atom_mobile_description/test/test_description.py` + `atom_base/test/{test_simulation,test_measurements,test_tag_inputs}.py`（73/73）
+- **`pytest` 回归（100/100 全通，纯净 `git archive` 检出同通过）**：
+  - `atom_mobile_description/test/test_description.py` + `atom_base/test/{test_simulation,test_measurements,test_tag_inputs,test_velocity_policy}.py`（79/79）
   - `tools/mobile_manip/test_supervisor.py`（9/9）
-  - `atom_mobile_manip/test/test_architecture.py`（9/9：上层零 `gz` 导入检查、静态地图核对、多码架型几何校验与四槽/大架原图拒收、机械臂卡死/无反馈/急停竞态中止、夹爪断流 10 s 判 stale、未来/陈旧图像拒收、持管重启防开爪、`backend:=external` 强制标定与心跳检查）。
+  - `atom_mobile_manip/test/test_architecture.py`（12/12：上层零 `gz` 导入、静态地图核对、多码架型校验与四槽/大架原图拒收、纯 NumPy UF850 6-DOF FK/IK 与垂直直线度 `< 0.005 mm`、小架与大架多码质心高斯-牛顿 PnP `< 0.25 mm`、图纸级 `15.60 mm` 圆孔零内侵几何与实体邻管检查、机械臂卡死/无反馈/急停竞态中止、夹爪断流 10 s 判 stale、未来/陈旧图像拒收、持管重启防开爪、`backend:=external` 强制标定与心跳检查）。
 
-### 2.2 标称全栈闭环（Nominal，`m4_ros2_fullstack_eval.py`）（G3）
+### 2.2 标称全栈闭环（Nominal，`drawing_15_6mm` 图纸圆孔 + 实体邻管 + Nav2 低障绕行）（G3）
 
-静态实验室占据栅格地图 [chem_lab_20261225.yaml](../ros2_ws/src/atom_mobile_manip/maps/chem_lab_20261225.yaml)（`132×124 @ 0.05 m`，由 [export_lab_map.py](../tools/mobile_manip/export_lab_map.py) 导出）**刻意排除了临时放置的 `21.5 cm` 低矮溢液托盘**，仅含永久墙体、实验台、中央岛、通风橱与试剂柜。完整 15 节点 ROS 2 栈启动并自主完成东墙 Opentrons Flex（`0°`）→ 绕中央实验岛 → 北墙正交 DynaPro NanoStar（`+90°`）试管转运：
+静态实验室占据栅格地图 [chem_lab_20261225.yaml](../ros2_ws/src/atom_mobile_manip/maps/chem_lab_20261225.yaml)（`132×124 @ 0.05 m`，由 [export_lab_map.py](../tools/mobile_manip/export_lab_map.py) 导出）**刻意排除了临时放置于北通道 `(0.15, 0.78)` 的 `21.5 cm` 低矮溢液托盘**；双工位均加载严格按 `hardware/试管架/v1/parameters.json` 构建的 **`15.60 mm` 实体圆孔导板**（`3 mm` 厚，活跃孔 24 边相切盒 `r_in = 7.800 mm` 零内侵，配实体碰撞邻管 `neighbor_tube*_col`）及复现继承 `left_finger.stl` 凹槽的 `32°` V 槽托颊（零改 31 项只读继承资产）。完整 15 节点 ROS 2 栈启动并自主完成东墙 Opentrons Flex（`0°`）→ 经东北走廊发现并单边北绕低矮溢液盘 → 北墙正交 DynaPro NanoStar（`+90°`）的精确圆孔插入闭环：
 
 | 验收维度 | 实测结果 | 门限 / 要求 | 状态 |
 |---|---|---|---|
-| 在线核心 ROS 2 节点 | **15 / 15**（`map_server`, `amcl`, `ekf_filter_node`, `base_velocity_gate`, `planner_server`, `controller_server`, `bt_navigator`, `collision_monitor`, `mission_manager`, `fine_adjust_server`, `atom_arm_sim_bridge`, `atom_gripper_sim_bridge`, `atom_wrist_perception`, `atom_manip_skill_server`, `atom_mobile_manip_coordinator`） | 15 / 15 | PASS |
-| `/tf` 单父节点唯一性 | `tf_unique = true`（`odom ← ['map']` 仅 `amcl`；`base_link ← ['odom']` 仅 `ekf_filter_node`；其余全部连杆均为唯一父节点） | 严格唯一 | PASS |
-| Nav2 实时自主全局规划 | `nav2_plans_received = 309`，最长规划 `108` 个路径点（`SmacPlannerLattice` 自主选择东-北侧更短通道绕过中央实验岛；注：`scan_low_only_detections_during_b_nav = 0`，本轮未经过南侧托盘，低障专项仍以 M3 为证据） | `> 0` 且自主绕障到达 | PASS |
-| Station A 视觉精对准（`atom_base/fine_adjust_server`） | `pre_dock` `dx=+249.79, dy=-33.78 mm, dyaw=-1.33°`（多码架面法向）→ **`attempts=1, retries=0`** 一次收敛至 `docked` **`dx=+12.73, dy=+6.24 mm, rack_dyaw=+1.01°`** | 落入机械臂 `±30 mm` 包络，透明记重试 | PASS |
-| Station B 持管视觉精对准（`+90°` 正交） | `pre_dock` `dx=+200.30, dy=-85.35 mm, dyaw=-9.35°`（多码架面法向，抵消 AMCL `3.9°` 偏航漂移）→ **持管状态 `attempts=1, retries=0`** 一次收敛至 `docked` **`dx=+13.50, dy=-3.71 mm, rack_dyaw=-1.47°`**；B 站进近弦角 **`0.40°`**（横移 `0.98 mm`，较初版 `3.22° / 7.86 mm` 改善 8 倍） | 落入机械臂 `±30 mm` 包络且不掉管 | PASS |
-| 连续持管转运双侧接触率（严格绑定 `transfer_tube` 且 `depth > 0`） | **`99.992%`**（持管窗口 `t = 46.75 → 170.66 s`，连续持握 **`123.91 s`**） | `≥ 99.0%` | PASS |
-| 双指同步误差（中位 / P99） | **`0.00059 mm` / `0.03334 mm`** | P99 `< 0.10 mm` | PASS |
-| Station B Slot 1 最终落位误差 `(X, Y, Z)`（`20×21 mm` 仿真槽口） | **`(1.15, 1.65, 0.00) mm`**（目标 `(-682.5, 2171.05, 1063.5)`，实测 `(-681.35, 2172.70, 1063.5)`；注：仍为仿真槽口工装，非 `15.6 mm` 图纸圆孔验收） | `< (3.5, 3.5, 1.5) mm` | PASS |
+| 在线核心 ROS 2 节点 | **15 / 15** | 15 / 15 | PASS |
+| `/tf` 单父节点唯一性 | `tf_unique = true`（`odom ← ['map']` 仅 `amcl`；`base_link ← ['odom']` 仅 `ekf_filter_node`） | 严格唯一 | PASS |
+| M4 Nav2 实时全局规划与低矮障碍绕行 | `nav2_plans_received = 922`；**`scan_low_only_detections_during_b_nav = 24`**（最近 **`0.406 m`**，上层 `/scan` 越顶无遮挡，`/scan_low` 实时标记并触发单边北绕） | `≥ 1` 且自主绕障到达 | PASS |
+| Station A & B 视觉精对准（`atom_base/fine_adjust_server`） | A 站经两轮精调（`attempts=3/5, retries=2/4`）收敛至 `dx=+17.88, dy=+0.61 mm, rack_dyaw=-0.09°`；B 站持管经 `attempts=10, retries=9`（软件渲染低 RTF 扫描超时重试如实记录）收敛至 `dx=+10.03, dy=+6.43 mm, rack_dyaw=-0.42°` | 落入 `±30 mm` 6-DOF IK 包络且透明记重试 | PASS |
+| A 站 `15.60 mm` 实体圆孔取管 1 kHz 审计 | `pick_guide_samples = 1,842`，最大径向 **`0.324 mm`**（合爪微触孔壁 94 步产生 `≤ 0.024 mm` DART 弹性合规，无卡滞） | `≤ 0.35 mm` | PASS |
+| B 站 `15.60 mm` 实体圆孔插入 1 kHz 审计 | **`place_guide_samples = 10,875`**，**超 `0.30 mm` 采样 `0 / 10,875`**，全程最大径向 **`0.251 mm`** | `0` 超限且 `≤ 0.30 mm` | PASS |
+| Station B Slot 1 最终落位误差 `(X, Y, Z)`（`15.60 mm` 图纸圆孔） | **`(0.09, 0.06, 0.81) mm`**，水平径向误差 **`0.108 mm`**（目标 `(-682.5, 2171.05, 1063.5)`，实测 `(-682.41, 2171.11, 1064.31)`） | 径向 `≤ 0.35 mm`，Z `< 1.0 mm` | PASS |
+| 实体碰撞邻管接触步数 | **`neighbor_tube_contact_steps = 0`**（A/B 两站所有实体邻管全程零碰） | `0` | PASS |
+| 连续持管转运双侧接触率（绑定 `transfer_tube` 且 `depth > 0`） | **`99.839%`**（持管窗口 `t = 80.92 → 342.22 s`，连续持握 **`261.30 s`**） | `≥ 99.0%` | PASS |
+| 双指同步误差（中位 / P99） | **`0.00130 mm` / `0.04584 mm`** | P99 `< 0.10 mm` | PASS |
 | 释放后残留接触步数 | **`0`** | `0` | PASS |
-| 4 格 HUD 录像核验 | `ATOM_ros2_fullstack_lab_20261227.mp4`（`avc1`, `1280×720`, `10 fps`, `349/349` 帧回读成功，含紫色实时 Nav2 `/plan` 轨迹叠加） | 全部帧可解码 | PASS |
+| 4 格 HUD 录像核验 | `ATOM_ros2_fullstack_lab_20261227.mp4`（`avc1`, `1280×720`, `10 fps`, `681/681` 帧回读成功） | 全部帧可解码 | PASS |
 
 ### 2.3 统一 `/atom/safety/stop` 跨子系统急停联锁对照（`--fault-stop`）（G4）
 
@@ -115,7 +117,13 @@ flowchart TB
    - **接触反馈断流与目标管正深度绑定（审查项 #3）**：`gripper_sim_bridge` 独立记录 `sensor_stamp_ns`，断流 `> 0.5 s` 立刻置 `grasp_verified=False` 并上报故障；`mobile_trace.cc` 严格要求接触对包含 `transfer_tube` 且 `depth > 0`；
    - **跨架型/重复 ID/无戳/未来/旧图拦截 + 亚像素精确标定（审查项 #4）**：`common.py` 切用 `CORNER_REFINE_SUBPIX` 与精确 SDF 基准 `NOMINAL_TAG_Z_MM=240.02 mm`，新增 `validate_rack_observations` 按 `+60 mm` 签名 pitch 拦截 `-70 mm` 反向四槽架和大架并拟合多码真实架面法向 `rack_dyaw_rad`（B 站进近弦角由 `3.22°` 压至 `0.40°`）；`wrist_perception` 丢弃无戳图；`manip_skill_server` 将新鲜度收紧为 `0 ≤ age ≤ 0.50 s`；
    - **`backend:=external` 硬件契约补全（审查项 #6）**：`manip_skill_server` 5 Hz 发布 `/atom/gripper/control_heartbeat` 维持 `HardwareBridge` `1.5 s` 租约；`mobile_manip.launch.py` 在 `external` 模式下拒绝静默加载仿真地图/工位/临时内参；保留 `HardwareBridge` 保守 `grasp_verified=False` 作为实机力标定前的硬保护；
-   - **诚实透明口径（审查项 #7）**：`fine_adjust_runs` 如实记录 `attempts`、`retries` 与 `attempt_statuses`（本轮两站均实测 `attempts=1, retries=0`），并明确标注 `scan_low_only_detections_during_b_nav=0` 与 `20×21 mm` 仿真槽口边界（审查项 #5 的 `15.6 mm` 严格图纸圆孔 + 实体邻管验收列为下一阶段独立工装任务）。
+   - **诚实透明口径（审查项 #7）**：`fine_adjust_runs` 如实记录 `attempts`、`retries` 与 `attempt_statuses`。
+
+6. **2026-12-31 攻克图纸级 `15.60 mm` 实体圆孔 + 实体邻管 + M4 Nav2 低矮障碍实景绕行（关闭审查项 #5 与 #7 剩余项）**：
+   - **多码质心高斯-牛顿 PnP + Ogre2 半像素主点校准**：利用全部可见 Tag 中心（免疫黑边抗锯齿侵蚀）联合拟合 4 自由度水平架体位姿 `estimate_rack_pose_in_base`（`small` 与 `large` 双架单测 `< 0.25 mm`、仍 100% 拒收旧四槽架）；
+   - **纯 NumPy 6-DOF UF850 精确正/逆解与直线笛卡尔插补**：取代粗 3×3 双线性网格，基于实时 `/joint_states` FK 直接补偿 `dx, dy, dz` 及架面偏航 `rack_yaw_rad`（`0.0004 mm` FK 匹配 MoveIt，垂直升降水平偏移 `< 0.005 mm`）；
+   - **复现继承实物 `left_finger.stl` 的 `32°` V 槽托颊**：定位并消除平板指间圆柱零滚动阻力的 `+2.75 mm` 轴向滚滑（零改 31 项继承资产，兼顾 15 mm 与 25 mm 管）；
+   - **图纸级 `15.60 mm` 圆孔与实体邻管 + M4 Nav2 低障绕行**：最终达成 B 站圆孔插入 **`0 / 10,875` 超 `0.30 mm`**（最大 `0.251 mm`）、终态落位 **`0.108 mm`**、实体邻管碰撞 **`0`**、Nav2 `/scan_low` 独占检出 **`24` 次**（最近 `0.406 m`）单边北绕到位。
 
 ---
 

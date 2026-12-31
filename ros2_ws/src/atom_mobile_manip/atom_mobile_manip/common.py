@@ -15,6 +15,35 @@ ENC_CLOSE = 2000
 ENC_OPEN = 2600
 NOMINAL_TAG_Z_MM = 240.02
 TAG_SIZE_M = 0.040
+LINK_BASE_Z_M = 0.974
+
+# Exact UF850 revolute joint chain from uf850_default_kinematics.yaml (verified <0.0005 mm vs MoveIt FK).
+UF850_JOINTS = (
+    ((0.0, 0.0, 0.364), (0.0, 0.0, 0.0)),
+    ((0.0, 0.0, 0.0), (1.5708, -1.5708, 0.0)),
+    ((0.39, 0.0, 0.0), (-3.1416, 0.0, -1.5708)),
+    ((0.15, 0.426, 0.0), (-1.5708, 0.0, 0.0)),
+    ((0.0, 0.0, 0.0), (-1.5708, 0.0, 0.0)),
+    ((0.0, -0.09, 0.0), (1.5708, 0.0, 0.0)),
+)
+UF850_JOINT_LIMITS = (
+    (-6.10, 6.10), (-2.25, 2.25), (-4.15, 0.05),
+    (-6.10, 6.10), (-2.15, 2.15), (-6.10, 6.10),
+)
+# Nominal horizontal gripper orientation: +Z_flange -> +X_base, +X_flange -> +Y_base, +Y_flange -> +Z_base.
+R_HORIZ_NOM = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0]], dtype=np.float64)
+# Wrist camera optical frame (+X right, +Y down, +Z forward) in tool_flange frame (provisional A05).
+T_FLANGE_OPT = np.array([
+    [-1.0, 0.0, 0.0, 0.0325],
+    [0.0, -1.0, 0.0, -0.0730],
+    [0.0, 0.0, 1.0, 0.16205],
+    [0.0, 0.0, 0.0, 1.0],
+], dtype=np.float64)
+# Tube axis center inside closed gripper jaws in tool_flange frame (exact match to small_centre_seat.sdf).
+P_FLANGE_TUBE = np.array([-0.00184, -0.01650, 0.20905], dtype=np.float64)
+# Small rack Tag-face center -> Slot tube center in rack frame (+X into rack, +Y left, +Z up).
+TAG_TO_TUBE_DEPTH_M = 0.03898
+TAG_TO_TUBE_UP_M = 0.05650
 
 # Verified physical/CAD rack tag layouts (from hardware/试管架/v1/parameters.json and four-slot spec).
 # signed_pitch_mm = d(optical_x_mm) / d(tag_id) when viewing the front face upright.
@@ -66,6 +95,131 @@ def enc_to_jaw_m(position: int) -> float:
 def jaw_m_to_enc(q_m: float) -> int:
     frac = max(0.0, min(1.0, (float(q_m) - Q_GRASP_M) / (Q_OPEN_M - Q_GRASP_M)))
     return int(round(ENC_CLOSE + frac * (ENC_OPEN - ENC_CLOSE)))
+
+
+def _rpy_mat(r: float, p: float, y: float) -> np.ndarray:
+    cr, sr = math.cos(r), math.sin(r)
+    cp, sp = math.cos(p), math.sin(p)
+    cy, sy = math.cos(y), math.sin(y)
+    return np.array([
+        [cy * cp, cy * sp * sr - sy * cr, cy * sp * cr + sy * sr],
+        [sy * cp, sy * sp * sr + cy * cr, sy * sp * cr - cy * sr],
+        [-sp, cp * sr, cp * cr],
+    ], dtype=np.float64)
+
+
+def _rot_z3(a: float) -> np.ndarray:
+    c, s = math.cos(a), math.sin(a)
+    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+
+
+def _tf4(xyz: Sequence[float], rpy: Sequence[float]) -> np.ndarray:
+    T = np.eye(4, dtype=np.float64)
+    T[:3, :3] = _rpy_mat(rpy[0], rpy[1], rpy[2])
+    T[:3, 3] = xyz
+    return T
+
+
+def _rotz4(q: float) -> np.ndarray:
+    c, s = math.cos(q), math.sin(q)
+    T = np.eye(4, dtype=np.float64)
+    T[0, 0], T[0, 1], T[1, 0], T[1, 1] = c, -s, s, c
+    return T
+
+
+_UF850_FIXED_TF = tuple(_tf4(xyz, rpy) for xyz, rpy in UF850_JOINTS)
+
+
+def uf850_fk_eef(q: Sequence[float], link_base_z: float = LINK_BASE_Z_M) -> np.ndarray:
+    """Exact 4x4 homogeneous transform T_base_from_flange for UF850 in base_link frame."""
+    T = np.eye(4, dtype=np.float64)
+    T[2, 3] = float(link_base_z)
+    for qi, Tf in zip(q, _UF850_FIXED_TF):
+        T = T @ Tf @ _rotz4(float(qi))
+    return T
+
+
+def uf850_jacobian(q: Sequence[float], link_base_z: float = LINK_BASE_Z_M) -> Tuple[np.ndarray, np.ndarray]:
+    """Compute exact 6x6 geometric Jacobian [Jv; Jw] and T_base_from_flange."""
+    T = np.eye(4, dtype=np.float64)
+    T[2, 3] = float(link_base_z)
+    origins = []
+    axes = []
+    for qi, Tf in zip(q, _UF850_FIXED_TF):
+        T = T @ Tf
+        origins.append(T[:3, 3].copy())
+        axes.append(T[:3, 2].copy())
+        T = T @ _rotz4(float(qi))
+    p_eef = T[:3, 3]
+    J = np.zeros((6, 6), dtype=np.float64)
+    for i in range(6):
+        J[:3, i] = np.cross(axes[i], p_eef - origins[i])
+        J[3:, i] = axes[i]
+    return J, T
+
+
+def uf850_solve_ik(target_xyz: Sequence[float], target_R: np.ndarray, q_seed: Sequence[float],
+                   link_base_z: float = LINK_BASE_Z_M, max_iter: int = 40,
+                   pos_tol_m: float = 1e-6, rot_tol_rad: float = 1e-5) -> List[float]:
+    """Fast damped-least-squares 6-DOF IK seeded from MoveIt-verified configuration (<1 ms)."""
+    q = np.array(q_seed, dtype=np.float64)
+    p_des = np.array(target_xyz, dtype=np.float64)
+    R_des = np.array(target_R, dtype=np.float64)
+    lam2 = 1e-6
+    I6 = np.eye(6, dtype=np.float64)
+    for _ in range(max_iter):
+        J, T = uf850_jacobian(q, link_base_z=link_base_z)
+        e_p = p_des - T[:3, 3]
+        R_err = R_des @ T[:3, :3].T
+        # Exact axis-angle orientation error via Rodrigues
+        tr = max(-1.0, min(1.0, 0.5 * (float(np.trace(R_err)) - 1.0)))
+        ang = math.acos(tr)
+        if ang < 1e-9:
+            e_w = np.zeros(3, dtype=np.float64)
+        else:
+            e_w = (ang / (2.0 * math.sin(ang))) * np.array([
+                R_err[2, 1] - R_err[1, 2],
+                R_err[0, 2] - R_err[2, 0],
+                R_err[1, 0] - R_err[0, 1],
+            ], dtype=np.float64)
+        if float(np.linalg.norm(e_p)) < pos_tol_m and float(np.linalg.norm(e_w)) < rot_tol_rad:
+            break
+        err = np.concatenate([e_p, e_w])
+        dq = J.T @ np.linalg.solve(J @ J.T + lam2 * I6, err)
+        step_max = float(np.max(np.abs(dq)))
+        if step_max > 0.25:
+            dq *= 0.25 / step_max
+        q = q + dq
+        for i, (lo, hi) in enumerate(UF850_JOINT_LIMITS):
+            q[i] = max(lo, min(hi, float(q[i])))
+    T_fin = uf850_fk_eef(q, link_base_z=link_base_z)
+    fin_p = float(np.linalg.norm(p_des - T_fin[:3, 3]))
+    if fin_p > 5e-4:
+        raise ValueError(f'UF850 IK failed to converge: pos_err={fin_p*1000:.3f}mm')
+    return [float(v) for v in q]
+
+
+def cartesian_ik_trajectory(p_start: Sequence[float], p_end: Sequence[float],
+                            yaw_start: float, yaw_end: float, q_seed: Sequence[float],
+                            duration_s: float, hz: int = 25,
+                            link_base_z: float = LINK_BASE_Z_M) -> List[Tuple[float, List[float]]]:
+    """Generate a smooth cosine-timed strict straight-line Cartesian 6-DOF IK trajectory."""
+    n = max(16, int(round(duration_s * hz)))
+    p0 = np.array(p_start, dtype=np.float64)
+    p1 = np.array(p_end, dtype=np.float64)
+    dyaw = wrap_angle(yaw_end - yaw_start)
+    pts = []
+    q_prev = list(q_seed)
+    for i in range(n + 1):
+        f = i / n
+        s = 0.5 * (1.0 - math.cos(math.pi * f))
+        p_i = p0 + s * (p1 - p0)
+        yaw_i = yaw_start + s * dyaw
+        R_i = _rot_z3(yaw_i) @ R_HORIZ_NOM
+        q_i = uf850_solve_ik(p_i, R_i, q_prev, link_base_z=link_base_z)
+        q_prev = q_i
+        pts.append((duration_s * f, q_i))
+    return pts
 
 
 def interp_grid_q(grid_for_pose: Dict[str, dict], dx_mm: float, dy_mm: float) -> List[float]:
@@ -165,6 +319,8 @@ def detect_apriltags_36h11(gray: np.ndarray, K: np.ndarray,
         out.append(dict(
             id=tid,
             offset_px=[round(float(mean_uv[0] - cx), 2), round(float(mean_uv[1] - cy), 2)],
+            center_px=[round(float(mean_uv[0]), 3), round(float(mean_uv[1]), 3)],
+            corners_px=[[round(float(pt[0]), 3), round(float(pt[1]), 3)] for pt in quad.reshape(4, 2)],
             optical_mm=[round(float(t_mm[0]), 2), round(float(t_mm[1]), 2), round(float(t_mm[2]), 2)],
             tag_yaw_rad=round(float(tag_yaw_rad), 4),
         ))
@@ -238,6 +394,102 @@ def validate_rack_observations(observations: Sequence[dict],
     else:
         dyaw_to_normal = 0.0
     return True, 'ok', round(float(dyaw_to_normal), 5)
+
+
+def estimate_rack_pose_in_base(observations: Sequence[dict], K: np.ndarray,
+                               T_base_flange: np.ndarray,
+                               rack_type: str, expected_id: int) -> Tuple[bool, dict]:
+    """High-precision multi-tag rack pose in base_link frame using tag-centroid pinhole Gauss-Newton
+    (immune to black-border anti-aliasing erosion for N>=3 tags) with multi-tag corner solvePnP
+    fallback for N==2.
+
+    Returns (ok, info) with exact 3D tag_base_xyz, tube_base_xyz, rack_yaw_rad, reproj_rmse_px.
+    """
+    ok, reason, dyaw_init = validate_rack_observations(observations, rack_type=rack_type, expected_id=expected_id)
+    if not ok:
+        return False, dict(reason=reason)
+
+    spec = RACK_SPECS[rack_type]
+    pitch_m = float(spec['signed_pitch_mm']) / 1000.0
+    ordered = sorted(observations, key=lambda o: int(o['id']))
+    by_id = {int(o['id']): o for o in ordered}
+    target_obs = by_id[int(expected_id)]
+
+    T_base_opt = np.array(T_base_flange, dtype=np.float64) @ T_FLANGE_OPT
+    R_opt_base = T_base_opt[:3, :3].T
+    t_opt_base = -R_opt_base @ T_base_opt[:3, 3]
+
+    fx, fy = float(K[0, 0]), float(K[1, 1])
+    cx, cy = float(K[0, 2]), float(K[1, 2])
+
+    # Initial seed in base_link from single-tag optical_mm and multi-tag slope fit
+    t_opt_init = np.array(target_obs['optical_mm'], dtype=np.float64) / 1000.0
+    p_base_init = T_base_opt[:3, :3] @ t_opt_init + T_base_opt[:3, 3]
+    # Note: for robot turned +theta (CCW), rack normal in base_link has yaw = dyaw_init
+    yaw_init = float(dyaw_init or 0.0)
+
+    has_centers = all('center_px' in o for o in ordered)
+    if has_centers and len(ordered) >= 3:
+        # 4-DOF Gauss-Newton over horizontal rack model (tx_b, ty_b, tz_b, yaw_b):
+        # Tag i center in base_link = [tx_b, ty_b, tz_b] + s_i * [sin(yaw_b), -cos(yaw_b), 0]
+        # (At yaw_b=0, positive pitch_m moves along -Y_base = +X_opt = right in image!)
+        s_vals = np.array([(int(o['id']) - int(expected_id)) * pitch_m for o in ordered], dtype=np.float64)
+        uv_obs = np.array([o['center_px'] for o in ordered], dtype=np.float64)
+        state = np.array([p_base_init[0], p_base_init[1], p_base_init[2], yaw_init], dtype=np.float64)
+
+        def _residual(st):
+            tx, ty, tz, yaw = st
+            sy, cy_a = math.sin(yaw), math.cos(yaw)
+            res = np.zeros(2 * len(ordered), dtype=np.float64)
+            for k, sv in enumerate(s_vals):
+                pb = np.array([tx + sv * sy, ty - sv * cy_a, tz], dtype=np.float64)
+                po = R_opt_base @ pb + t_opt_base
+                if po[2] <= 0.02:
+                    res[2 * k] = 1e4
+                    res[2 * k + 1] = 1e4
+                else:
+                    res[2 * k] = (cx + fx * po[0] / po[2]) - uv_obs[k, 0]
+                    res[2 * k + 1] = (cy + fy * po[1] / po[2]) - uv_obs[k, 1]
+            return res
+
+        eps = np.array([1e-5, 1e-5, 1e-5, 1e-5], dtype=np.float64)
+        for _ in range(15):
+            r0 = _residual(state)
+            J = np.zeros((len(r0), 4), dtype=np.float64)
+            for j in range(4):
+                st_p = state.copy()
+                st_p[j] += eps[j]
+                J[:, j] = (_residual(st_p) - r0) / eps[j]
+            H = J.T @ J + 1e-8 * np.eye(4)
+            dx = -np.linalg.solve(H, J.T @ r0)
+            state += dx
+            if float(np.linalg.norm(dx[:3])) < 1e-7 and abs(dx[3]) < 1e-7:
+                break
+
+        r_fin = _residual(state).reshape(-1, 2)
+        rmse_px = float(np.sqrt(np.mean(np.sum(r_fin * r_fin, axis=1))))
+        if rmse_px > 2.0 or abs(state[3]) > math.radians(20.0):
+            return False, dict(reason=f'rack_pnp_high_reproj:{rmse_px:.2f}px')
+        tag_base = state[:3]
+        rack_yaw = wrap_angle(float(state[3]))
+        method = 'multi_tag_centroid_gn'
+    else:
+        # Fallback when only 2 tags or legacy observations without center_px
+        tag_base = p_base_init
+        rack_yaw = wrap_angle(yaw_init)
+        rmse_px = 0.0
+        method = 'multi_tag_slope_fallback'
+
+    u_in = np.array([math.cos(rack_yaw), math.sin(rack_yaw), 0.0], dtype=np.float64)
+    tube_base = tag_base + TAG_TO_TUBE_DEPTH_M * u_in + np.array([0.0, 0.0, TAG_TO_TUBE_UP_M], dtype=np.float64)
+    return True, dict(
+        method=method,
+        tag_base_xyz=[round(float(v), 6) for v in tag_base],
+        tube_base_xyz=[round(float(v), 6) for v in tube_base],
+        rack_yaw_rad=round(float(rack_yaw), 5),
+        reproj_rmse_px=round(float(rmse_px), 3),
+        tag_count=len(ordered),
+    )
 
 
 def visual_residual_mm(tag_obs: dict, nominal_z_mm: float = NOMINAL_TAG_Z_MM) -> Tuple[float, float]:

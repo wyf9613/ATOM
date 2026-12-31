@@ -229,7 +229,7 @@ class MobileManipCoordinatorNode(Node):
         except Exception:  # noqa: BLE001
             return None
 
-    def _nav_to_pose(self, label: str, xyz_yaw, timeout_s: float = 1200.0) -> bool:
+    def _nav_to_pose(self, label: str, xyz_yaw, timeout_s: float = 2400.0) -> bool:
         with self.lock:
             if self.system_stopped:
                 return False
@@ -367,6 +367,13 @@ class MobileManipCoordinatorNode(Node):
 
     def _dock_and_observe(self, station_key: str, tag_id: int, holding: bool):
         st = self.stations[station_key]
+        for wp_i, wp in enumerate(st.get('transit_via') or []):
+            self._set_state(
+                f'NAV_TO_{station_key.upper()}',
+                f'Nav2 -> {station_key} corridor via[{wp_i}] {wp}',
+            )
+            if not self._nav_to_pose(f'{station_key}_via_{wp_i}', wp):
+                return None
         self._set_state(f'NAV_TO_{station_key.upper()}', f'Nav2 -> {station_key} pre_dock {st["pre_dock"]}')
         if not self._nav_to_pose(f'{station_key}_pre', st['pre_dock']):
             return None
@@ -437,7 +444,7 @@ class MobileManipCoordinatorNode(Node):
                 return
 
             self._set_state('PICK_A', f'Picking Tag {src["tag_id"]} comp=({obs_a["dx_vis_mm"]:+.1f},{obs_a["dy_vis_mm"]:+.1f})mm')
-            r_pick = self._call_manip(ExecuteTask.Goal.PICK, int(src['tag_id']), timeout_s=180.0)
+            r_pick = self._call_manip(ExecuteTask.Goal.PICK, int(src['tag_id']), timeout_s=300.0)
             if r_pick is None or not r_pick.success:
                 self._set_state('FAULT_HOLD', f'Pick A failed: {r_pick.message if r_pick else "timeout"}')
                 return
@@ -452,7 +459,7 @@ class MobileManipCoordinatorNode(Node):
                 return
 
             self._set_state('PLACE_B', f'Placing Tag {dst["tag_id"]} comp=({obs_b["dx_vis_mm"]:+.1f},{obs_b["dy_vis_mm"]:+.1f})mm')
-            r_place = self._call_manip(ExecuteTask.Goal.PLACE, int(dst['tag_id']), timeout_s=180.0)
+            r_place = self._call_manip(ExecuteTask.Goal.PLACE, int(dst['tag_id']), timeout_s=300.0)
             if r_place is None or not r_place.success:
                 # Keep holding_tube=True on failure so a subsequent start can never auto-open the gripper!
                 self._set_state('FAULT_HOLD', f'Place B failed: {r_place.message if r_place else "timeout"}')

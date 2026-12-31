@@ -21,6 +21,7 @@ Talks ONLY to standard ROS 2 interfaces (FollowJointTrajectory, ControlGripper, 
 Zero Gazebo imports.
 """
 import json
+import math
 from pathlib import Path
 import threading
 import time
@@ -29,6 +30,7 @@ from ament_index_python.packages import get_package_share_directory
 from atom_operator_interfaces.action import ControlGripper, ExecuteTask
 from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory
+import numpy as np
 import rclpy
 from rclpy.action import ActionClient, ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
@@ -41,9 +43,15 @@ from trajectory_msgs.msg import JointTrajectoryPoint
 
 from .common import (
     ARM_JOINTS,
+    P_FLANGE_TUBE,
+    R_HORIZ_NOM,
+    cartesian_ik_trajectory,
     cosine_joint_trajectory,
+    estimate_rack_pose_in_base,
     interp_grid_q,
     shifted_cartesian_trajectory,
+    uf850_fk_eef,
+    uf850_solve_ik,
     validate_rack_observations,
     visual_residual_mm,
 )
@@ -175,6 +183,15 @@ class ManipSkillServerNode(Node):
         except json.JSONDecodeError:
             pass
 
+    def _sleep_sim(self, dur_s: float, handle=None):
+        """Wait for dur_s in ROS clock (sim time under Gazebo, wall time on real hardware)."""
+        t_end = self.get_clock().now().nanoseconds + int(dur_s * 1e9)
+        t_wall_max = time.monotonic() + max(5.0, dur_s * 10.0)
+        while self.get_clock().now().nanoseconds < t_end and time.monotonic() < t_wall_max:
+            if self._aborted_or_canceled(handle):
+                return
+            time.sleep(0.02)
+
     def _aborted_or_canceled(self, handle) -> bool:
         if handle is not None and handle.is_cancel_requested:
             return True
@@ -272,8 +289,13 @@ class ManipSkillServerNode(Node):
                         if ok_rack:
                             for o in obs_list:
                                 if int(o['id']) == int(expected_id):
+                                    with self.lock:
+                                        q_obs = list(getattr(self, 'arm_q', [0.0] * 6))
                                     return dict(
                                         tag=o,
+                                        observations=list(obs_list),
+                                        camera_K=det.get('camera_K'),
+                                        q_obs=q_obs,
                                         rack_type=rack,
                                         rack_dyaw_rad=dyaw_normal,
                                         seq=int(det.get('seq', 0)),
@@ -283,6 +305,69 @@ class ManipSkillServerNode(Node):
                                     )
             time.sleep(0.05)
         return None
+
+    def _plan_precision_slot_motion(self, hit: dict, slot_id: int, is_place: bool):
+        """Compute exact 6-DOF Cartesian poses (compensating dx, dy, dz & rack yaw normal)
+        from multi-tag centroid PnP + live /joint_states FK. Returns (ok, plan_or_err)."""
+        cam_K = hit.get('camera_K')
+        obs_list = hit.get('observations', [])
+        q_obs = hit.get('q_obs')
+        if cam_K is None or not obs_list or not q_obs or not all('center_px' in o for o in obs_list):
+            return False, 'fallback_grid'
+        K = np.array(cam_K, dtype=np.float64)
+        T_base_flange = uf850_fk_eef(q_obs)
+        ok, pose_info = estimate_rack_pose_in_base(
+            obs_list, K, T_base_flange, rack_type=hit['rack_type'], expected_id=slot_id)
+        if not ok:
+            return False, pose_info.get('reason', 'rack_pnp_failed')
+
+        tube_xyz = np.array(pose_info['tube_base_xyz'], dtype=np.float64)
+        rack_yaw = float(pose_info['rack_yaw_rad'])
+        if abs(rack_yaw) > math.radians(6.0):
+            return False, f'rack_yaw_out_of_envelope:{math.degrees(rack_yaw):.2f}deg'
+
+        # Verify target tube lies within MoveIt-verified +/-30 mm envelope around nominal slot
+        nom_y = 0.032500 if is_place else -0.027500
+        nom_xyz = np.array([0.921050, nom_y, 1.063500], dtype=np.float64)
+        diff_mm = (tube_xyz - nom_xyz) * 1000.0
+        if abs(diff_mm[0]) > self.MAX_COMP_MM or abs(diff_mm[1]) > self.MAX_COMP_MM or abs(diff_mm[2]) > 15.0:
+            return False, f'OUT_OF_COMP_ENVELOPE:{diff_mm.round(2).tolist()}'
+
+        cy, sy = math.cos(rack_yaw), math.sin(rack_yaw)
+        Rz = np.array([[cy, -sy, 0.0], [sy, cy, 0.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+        R_des = Rz @ R_HORIZ_NOM
+        u_in = np.array([cy, sy, 0.0], dtype=np.float64)
+        p_seat = tube_xyz - R_des @ P_FLANGE_TUBE
+        p_high = p_seat + np.array([0.0, 0.0, 0.038], dtype=np.float64)
+        p_seat_standoff = p_seat - 0.232 * u_in
+        p_high_standoff = p_high - 0.232 * u_in
+
+        try:
+            if not is_place:
+                q_align = uf850_solve_ik(p_seat_standoff, R_des, self.poses['align_src']['q'])
+                q_grasp = uf850_solve_ik(p_seat, R_des, q_align)
+                q_lift = uf850_solve_ik(p_high, R_des, q_grasp)
+                q_retreat = uf850_solve_ik(p_high_standoff, R_des, q_lift)
+                return True, dict(
+                    mode='exact_6dof_pnp_ik',
+                    pose_info=pose_info,
+                    p_align=p_seat_standoff, p_grasp=p_seat, p_lift=p_high, p_retreat=p_high_standoff,
+                    rack_yaw=rack_yaw,
+                    q_align=q_align, q_grasp=q_grasp, q_lift=q_lift, q_retreat=q_retreat,
+                )
+            q_align = uf850_solve_ik(p_high_standoff, R_des, self.poses['align_dst']['q'])
+            q_over = uf850_solve_ik(p_high, R_des, q_align)
+            q_place = uf850_solve_ik(p_seat, R_des, q_over)
+            q_retreat = uf850_solve_ik(p_seat_standoff, R_des, q_place)
+            return True, dict(
+                mode='exact_6dof_pnp_ik',
+                pose_info=pose_info,
+                p_align=p_high_standoff, p_over=p_high, p_place=p_seat, p_retreat=p_seat_standoff,
+                rack_yaw=rack_yaw,
+                q_align=q_align, q_over=q_over, q_place=q_place, q_retreat=q_retreat,
+            )
+        except Exception as exc:  # noqa: BLE001
+            return False, f'ik_failed:{exc}'
 
     def _on_goal(self, req: ExecuteTask.Goal):
         with self.lock:
@@ -378,7 +463,7 @@ class ManipSkillServerNode(Node):
                 self._publish_fb(handle, 'DEPLOY_OBSERVE', 0.3, f'Moving to {pose_key} for Tag {slot}')
                 if slot == 1:
                     pts = shifted_cartesian_trajectory(
-                        self.segs['carry_stow_to_reobs_dst']['points'], q_cur, self.poses[pose_key]['q'], 3.0)
+                        self.segs['carry_stow_to_reobs_dst']['points'], q_cur, self.poses[pose_key]['q'], 4.5)
                 else:
                     pts = cosine_joint_trajectory(q_cur, self.poses[pose_key]['q'], 2.2)
                 if not self._send_arm_pts(pts, handle=handle):
@@ -425,25 +510,56 @@ class ManipSkillServerNode(Node):
                     handle.abort()
                     return res
                 self._set_arm_state('DEPLOYED')
-                q_align = interp_grid_q(self.grids['align_src'], dx_mm, dy_mm)
-                q_grasp = interp_grid_q(self.grids['grasp_src'], dx_mm, dy_mm)
-                q_lift = interp_grid_q(self.grids['lift_src'], dx_mm, dy_mm)
-                q_retreat = interp_grid_q(self.grids['retreat_src'], dx_mm, dy_mm)
+                ok_pnp, plan = self._plan_precision_slot_motion(hit, slot, is_place=False)
+                if not ok_pnp and plan != 'fallback_grid':
+                    res.success = False
+                    res.error_code = 'OUT_OF_COMP_ENVELOPE' if 'OUT_OF_COMP_ENVELOPE' in str(plan) else 'PRECISION_PLAN_FAILED'
+                    res.message = str(plan)
+                    handle.abort()
+                    return res
+
+                if ok_pnp:
+                    q_align, q_grasp, q_lift, q_retreat = (
+                        plan['q_align'], plan['q_grasp'], plan['q_lift'], plan['q_retreat'])
+                    yaw_r = plan['rack_yaw']
+                    pts_align = cosine_joint_trajectory(q_cur, q_align, 1.4)
+                    pts_approach = cartesian_ik_trajectory(
+                        plan['p_align'], plan['p_grasp'], yaw_r, yaw_r, q_align, 3.2)
+                    pts_lift = cartesian_ik_trajectory(
+                        plan['p_grasp'], plan['p_lift'], yaw_r, yaw_r, q_grasp, 4.2)
+                    pts_retreat = cartesian_ik_trajectory(
+                        plan['p_lift'], plan['p_retreat'], yaw_r, yaw_r, q_lift, 2.6)
+                    pts_carry = cosine_joint_trajectory(q_retreat, self.poses['carry_stow']['q'], 2.6)
+                else:
+                    q_align = interp_grid_q(self.grids['align_src'], dx_mm, dy_mm)
+                    q_grasp = interp_grid_q(self.grids['grasp_src'], dx_mm, dy_mm)
+                    q_lift = interp_grid_q(self.grids['lift_src'], dx_mm, dy_mm)
+                    q_retreat = interp_grid_q(self.grids['retreat_src'], dx_mm, dy_mm)
+                    pts_align = cosine_joint_trajectory(self.poses['pre_obs_src']['q'], q_align, 1.0)
+                    pts_approach = shifted_cartesian_trajectory(
+                        self.segs['align_to_grasp_src']['points'], q_align, q_grasp, 2.8)
+                    pts_lift = shifted_cartesian_trajectory(
+                        self.segs['grasp_to_lift_src']['points'], q_grasp, q_lift, 2.0)
+                    pts_retreat = shifted_cartesian_trajectory(
+                        self.segs['lift_to_retreat_src']['points'], q_lift, q_retreat, 2.6)
+                    pts_carry = shifted_cartesian_trajectory(
+                        self.segs['retreat_to_carry_stow']['points'], q_retreat, self.poses['carry_stow']['q'], 2.6)
 
                 self._publish_fb(handle, 'APPROACH_A', 0.25, f'Pick comp=({dx_mm:+.1f},{dy_mm:+.1f})mm')
-                if not self._send_arm_pts(cosine_joint_trajectory(self.poses['pre_obs_src']['q'], q_align, 1.0), handle=handle):
+                if not self._send_arm_pts(pts_align, handle=handle):
                     if handle.is_cancel_requested:
                         return self._finish_canceled(handle, res, 'Canceled during align_src')
                     res.success, res.error_code, res.message = False, 'ALIGN_FAILED', 'align_src failed'
                     handle.abort()
                     return res
-                if not self._send_arm_pts(shifted_cartesian_trajectory(
-                        self.segs['align_to_grasp_src']['points'], q_align, q_grasp, 2.8), handle=handle):
+                if not self._send_arm_pts(pts_approach, handle=handle):
                     if handle.is_cancel_requested:
                         return self._finish_canceled(handle, res, 'Canceled during grasp approach')
                     res.success, res.error_code, res.message = False, 'GRASP_APPROACH_FAILED', 'approach failed'
                     handle.abort()
                     return res
+                if ok_pnp:
+                    self._sleep_sim(0.50, handle=handle)
                 self._publish_fb(handle, 'GRASP_CLOSE', 0.55, 'Closing gripper with strict grasp_verified check')
                 g_res = self._call_gripper('close', handle=handle)
                 if handle.is_cancel_requested:
@@ -455,9 +571,9 @@ class ManipSkillServerNode(Node):
                     return res
                 self._publish_fb(handle, 'LIFT_RETREAT', 0.80, 'Lifting +38mm and retracting to carry_stow')
                 for seg_name, pts in (
-                    ('lift_src', shifted_cartesian_trajectory(self.segs['grasp_to_lift_src']['points'], q_grasp, q_lift, 2.0)),
-                    ('retreat_src', shifted_cartesian_trajectory(self.segs['lift_to_retreat_src']['points'], q_lift, q_retreat, 2.6)),
-                    ('carry_stow', shifted_cartesian_trajectory(self.segs['retreat_to_carry_stow']['points'], q_retreat, self.poses['carry_stow']['q'], 2.6)),
+                    ('lift_src', pts_lift),
+                    ('retreat_src', pts_retreat),
+                    ('carry_stow', pts_carry),
                 ):
                     if not self._send_arm_pts(pts, handle=handle):
                         if handle.is_cancel_requested:
@@ -467,8 +583,12 @@ class ManipSkillServerNode(Node):
                         return res
                 self._set_arm_state('CARRY_STOW')
                 res.success, res.error_code = True, ''
-                res.message = json.dumps(dict(dx_vis_mm=round(dx_mm, 2), dy_vis_mm=round(dy_mm, 2),
-                                              grasp_msg=g_res.message))
+                res.message = json.dumps(dict(
+                    dx_vis_mm=round(dx_mm, 2), dy_vis_mm=round(dy_mm, 2),
+                    precision_mode=plan['mode'] if ok_pnp else 'grid_fallback',
+                    rack_pose=plan['pose_info'] if ok_pnp else None,
+                    grasp_msg=g_res.message,
+                ))
                 handle.succeed()
                 return res
 
@@ -488,17 +608,52 @@ class ManipSkillServerNode(Node):
                     handle.abort()
                     return res
                 self._set_arm_state('DEPLOYED')
-                q_align = interp_grid_q(self.grids['align_dst'], dx_mm, dy_mm)
-                q_over = interp_grid_q(self.grids['over_dst'], dx_mm, dy_mm)
-                q_place = interp_grid_q(self.grids['place_dst'], dx_mm, dy_mm)
-                q_retreat = interp_grid_q(self.grids['retreat_dst'], dx_mm, dy_mm)
+                ok_pnp, plan = self._plan_precision_slot_motion(hit, slot, is_place=True)
+                if not ok_pnp and plan != 'fallback_grid':
+                    res.success = False
+                    res.error_code = 'OUT_OF_COMP_ENVELOPE' if 'OUT_OF_COMP_ENVELOPE' in str(plan) else 'PRECISION_PLAN_FAILED'
+                    res.message = str(plan)
+                    handle.abort()
+                    return res
+
+                if ok_pnp:
+                    q_align, q_over, q_place, q_retreat = (
+                        plan['q_align'], plan['q_over'], plan['q_place'], plan['q_retreat'])
+                    yaw_r = plan['rack_yaw']
+                    T_cur = uf850_fk_eef(q_cur)
+                    Re_cur = T_cur[:3, :3] @ R_HORIZ_NOM.T
+                    yaw_cur = math.atan2(float(Re_cur[1, 0]), float(Re_cur[0, 0]))
+                    pts_align = cartesian_ik_trajectory(
+                        T_cur[:3, 3], plan['p_align'], yaw_cur, yaw_r, q_cur, 3.6)
+                    pts_over = cartesian_ik_trajectory(
+                        plan['p_align'], plan['p_over'], yaw_r, yaw_r, q_align, 4.5)
+                    pts_place = cartesian_ik_trajectory(
+                        plan['p_over'], plan['p_place'], yaw_r, yaw_r, q_over, 4.2)
+                    pts_retreat = cartesian_ik_trajectory(
+                        plan['p_place'], plan['p_retreat'], yaw_r, yaw_r, q_place, 2.4)
+                    pts_stow = cosine_joint_trajectory(q_retreat, self.poses['stow']['q'], 2.4)
+                else:
+                    q_align = interp_grid_q(self.grids['align_dst'], dx_mm, dy_mm)
+                    q_over = interp_grid_q(self.grids['over_dst'], dx_mm, dy_mm)
+                    q_place = interp_grid_q(self.grids['place_dst'], dx_mm, dy_mm)
+                    q_retreat = interp_grid_q(self.grids['retreat_dst'], dx_mm, dy_mm)
+                    pts_align = cosine_joint_trajectory(self.poses['reobs_dst']['q'], q_align, 2.2)
+                    pts_over = shifted_cartesian_trajectory(
+                        self.segs['align_to_over_dst']['points'], q_align, q_over, 3.6)
+                    pts_place = shifted_cartesian_trajectory(
+                        self.segs['over_to_place_dst']['points'], q_over, q_place, 2.4)
+                    pts_retreat = shifted_cartesian_trajectory(
+                        self.segs['place_to_retreat_dst']['points'], q_place, q_retreat, 2.4)
+                    pts_stow = cosine_joint_trajectory(q_retreat, self.poses['stow']['q'], 2.4)
 
                 self._publish_fb(handle, 'PLACE_DESCENT', 0.35, f'Place comp=({dx_mm:+.1f},{dy_mm:+.1f})mm')
                 for seg_name, pts in (
-                    ('align_dst', cosine_joint_trajectory(self.poses['reobs_dst']['q'], q_align, 2.2)),
-                    ('over_dst', shifted_cartesian_trajectory(self.segs['align_to_over_dst']['points'], q_align, q_over, 3.6)),
-                    ('place_dst', shifted_cartesian_trajectory(self.segs['over_to_place_dst']['points'], q_over, q_place, 2.4)),
+                    ('align_dst', pts_align),
+                    ('over_dst', pts_over),
+                    ('place_dst', pts_place),
                 ):
+                    if seg_name == 'place_dst' and ok_pnp:
+                        self._sleep_sim(1.00, handle=handle)
                     if not self._send_arm_pts(pts, handle=handle):
                         if handle.is_cancel_requested:
                             return self._finish_canceled(handle, res, f'Canceled during {seg_name}')
@@ -515,8 +670,8 @@ class ManipSkillServerNode(Node):
                     return res
                 self._publish_fb(handle, 'RETREAT_STOW', 0.85, 'Retreating and stowing arm')
                 for seg_name, pts in (
-                    ('retreat_dst', shifted_cartesian_trajectory(self.segs['place_to_retreat_dst']['points'], q_place, q_retreat, 2.4)),
-                    ('stow', cosine_joint_trajectory(q_retreat, self.poses['stow']['q'], 2.4)),
+                    ('retreat_dst', pts_retreat),
+                    ('stow', pts_stow),
                 ):
                     if not self._send_arm_pts(pts, handle=handle):
                         if handle.is_cancel_requested:
@@ -526,7 +681,11 @@ class ManipSkillServerNode(Node):
                         return res
                 self._set_arm_state('STOW')
                 res.success, res.error_code = True, ''
-                res.message = json.dumps(dict(dx_vis_mm=round(dx_mm, 2), dy_vis_mm=round(dy_mm, 2)))
+                res.message = json.dumps(dict(
+                    dx_vis_mm=round(dx_mm, 2), dy_vis_mm=round(dy_mm, 2),
+                    precision_mode=plan['mode'] if ok_pnp else 'grid_fallback',
+                    rack_pose=plan['pose_info'] if ok_pnp else None,
+                ))
                 handle.succeed()
                 return res
 

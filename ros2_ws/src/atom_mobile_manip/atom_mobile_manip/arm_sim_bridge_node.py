@@ -46,7 +46,8 @@ def _make_gz_arm_msg(pts):
 
 class ArmSimBridgeNode(Node):
     GOAL_TOL_RAD = 0.045
-    SETTLE_TOL_RAD = 0.010
+    SETTLE_TOL_RAD = 0.0012
+    WRIST_ROLL_SETTLE_TOL_RAD = 0.015
     JOINT_STALE_S = 0.50
 
     def __init__(self):
@@ -201,8 +202,11 @@ class ArmSimBridgeNode(Node):
                 elapsed_s = (now_ns - t0_ns) * 1e-9
                 feedback_fresh = bool(seen and (j_stamp == 0 or (now_ns - j_stamp) * 1e-9 <= stale_limit))
                 max_err = max(abs(a - b) for a, b in zip(q_cur, q_goal))
+                pos_err_j15 = max(abs(a - b) for a, b in zip(q_cur[:5], q_goal[:5]))
+                roll_err_j6 = abs(q_cur[5] - q_goal[5])
+                roll_tol = getattr(self, 'WRIST_ROLL_SETTLE_TOL_RAD', settle_tol)
                 if elapsed_s >= deadline_s:
-                    if feedback_fresh and max_err <= settle_tol:
+                    if feedback_fresh and pos_err_j15 <= settle_tol and roll_err_j6 <= max(settle_tol, roll_tol):
                         reached = True
                         break
                     if elapsed_s >= max_wait_s:

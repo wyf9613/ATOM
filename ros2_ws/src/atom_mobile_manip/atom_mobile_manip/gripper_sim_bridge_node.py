@@ -250,7 +250,7 @@ class GripperSimBridgeNode(Node):
                     self.q_hold_ref_mm = None
                     self.fault = None
             elif cmd == 'close':
-                q_tgt_m, dur_s = Q_GRASP_M, 1.0
+                q_tgt_m, dur_s = Q_GRASP_M, 2.0
                 with self.lock:
                     self.fault = None
             else:

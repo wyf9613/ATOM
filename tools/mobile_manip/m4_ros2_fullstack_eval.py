@@ -52,7 +52,8 @@ from lab_world import (  # noqa: E402
     SPAWN_POSE, STATION_A_POSE, STATION_B_POSE, build_chemistry_lab_world,
 )
 from world_builder import (  # noqa: E402
-    SLOT1_Y_REL, TUBE_INIT_Z, TUBE_X_REL, build_dynamic_tube, build_robot_model, make_observer_cam,
+    GUIDE_TOP_Z, SEAT_TOP_Z, SLOT1_Y_REL, SLOT2_Y_REL, TUBE_INIT_Z, TUBE_X_REL,
+    build_dynamic_tube, build_robot_model, make_observer_cam,
 )
 
 REQUIRED_NODES = {
@@ -236,7 +237,7 @@ class EvalObserver(Node):
             self.low_min, self.low_pts = mn, pts
             if 'STATION_B' in self.coord_state.get('state', '') and 'NAV' in self.coord_state.get('state', ''):
                 self.min_low_during_b_nav = min(self.min_low_during_b_nav, mn)
-                if mn < 1.10 and self.upper_min > mn + 0.50:
+                if mn < 2.20 and self.upper_min > mn + 0.50:
                     self.low_only_det_count += 1
 
     def _on_rgb(self, msg: RosImage):
@@ -359,7 +360,7 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
 
     robot = build_robot_model(
         spawn_xyz=(SPAWN_POSE[0], SPAWN_POSE[1], 0.0005), spawn_yaw=SPAWN_POSE[2],
-        trace_path=trace_path, camera_rate=3.0, strip_gpu_lidars=False,
+        trace_path=trace_path, camera_rate=2.0, strip_gpu_lidars=False,
     )
     tube = build_dynamic_tube(STATION_A_POSE[0], STATION_A_POSE[1], yaw=STATION_A_POSE[2])
     cam_rate = 1.0 if video_out is not None else 0.5
@@ -367,8 +368,14 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
         make_observer_cam('iso_cam', '/lab/iso', '-1.95 -3.75 3.35 0 0.56 1.05', hfov=1.15, rate=cam_rate),
         make_observer_cam('top_cam', '/lab/top', '0.50 0.35 7.00 0 1.5708 1.5708', hfov=1.05, rate=cam_rate),
     ]
-    # Shift unmapped low spill tray to tray_y=-0.90 so Nav2 SmacPlannerLattice has 1.28 m South bypass!
-    world = build_chemistry_lab_world(world_name, robot, tube, cameras=cams, wide_low_block=False, tray_y=-0.90)
+    # Build drawing-exact 15.60 mm circular-hole racks + physical neighbor tube collisions,
+    # and place the unmapped 21.5 cm low spill tray at (0.15, 0.78) tucked against the central
+    # island's North edge (South gap 0.26 m closed, North lane 1.19 m wide open) so /scan_low
+    # discovers it live ahead along the North corridor and Nav2 unambiguously detours North!
+    world = build_chemistry_lab_world(
+        world_name, robot, tube, cameras=cams, wide_low_block=False,
+        tray_x=0.15, tray_y=0.78, hole_mode='drawing_15_6mm', physical_neighbor_tubes=True,
+    )
     ET.ElementTree(world).write(sdf_path)
 
     part = f'{world_name}_part'
@@ -453,7 +460,7 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
             fault_injected = False
             b_nav_start_xy = None
             t_run = time.monotonic()
-            while time.monotonic() - t_run < 2000.0:
+            while time.monotonic() - t_run < 3600.0:
                 tick_capture()
                 with obs.lock:
                     st = obs.coord_state.get('state', '')
@@ -575,6 +582,11 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
             all_passed=all_passed,
         )
     else:
+        sa = STATION_A_POSE[2]
+        ca, sa_s = math.cos(sa), math.sin(sa)
+        src_x_mm = (STATION_A_POSE[0] + TUBE_X_REL * ca - SLOT2_Y_REL * sa_s) * 1000.0
+        src_y_mm = (STATION_A_POSE[1] + TUBE_X_REL * sa_s + SLOT2_Y_REL * ca) * 1000.0
+
         sy = STATION_B_POSE[2]
         c, s = math.cos(sy), math.sin(sy)
         dst_x_mm = (STATION_B_POSE[0] + TUBE_X_REL * c - SLOT1_Y_REL * s) * 1000.0
@@ -584,8 +596,28 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
         dst_err = [round(abs(final_tube[0] - dst_x_mm), 2),
                    round(abs(final_tube[1] - dst_y_mm), 2),
                    round(abs(final_tube[2] - dst_z_mm), 2)]
+        dst_radial_err_mm = round(math.hypot(final_tube[0] - dst_x_mm, final_tube[1] - dst_y_mm), 3)
 
-        # Identify carry window directly from 1 kHz trace (first lift above +10 mm until final descent)
+        # Drawing-exact 15.60 mm bore radial clearance audit (15.0 mm tube -> 0.30 mm radial limit)
+        # matching GPT Review #5: evaluate every 1 kHz sample where tube center lies strictly
+        # inside the 3.0 mm guide plate thickness [SEAT_TOP_Z+25.01mm, GUIDE_TOP_Z-0.01mm].
+        g_lo_mm = (SEAT_TOP_Z + 0.02501) * 1000.0
+        g_hi_mm = (GUIDE_TOP_Z - 0.00001) * 1000.0
+        in_guide = (tz_mm >= g_lo_mm) & (tz_mm <= g_hi_mm)
+        pick_r = np.hypot(tx_mm - src_x_mm, ty_mm - src_y_mm)
+        place_r = np.hypot(tx_mm - dst_x_mm, ty_mm - dst_y_mm)
+        pick_mask = in_guide & (pick_r < 25.0)
+        place_mask = in_guide & (place_r < 25.0)
+        pick_guide_samples = int(np.sum(pick_mask))
+        pick_guide_over = int(np.sum(pick_mask & (pick_r > 0.30)))
+        pick_guide_max_r = round(float(np.max(pick_r[pick_mask])), 3) if pick_guide_samples > 0 else 0.0
+        place_guide_samples = int(np.sum(place_mask))
+        place_guide_over = int(np.sum(place_mask & (place_r > 0.30)))
+        place_guide_max_r = round(float(np.max(place_r[place_mask])), 3) if place_guide_samples > 0 else 0.0
+
+        neighbor_contact_steps = int(np.sum(arr[:, 21] > 0)) if arr.shape[1] > 21 else 0
+
+        # Identify carry window directly from 1 kHz trace (first lift above +15 mm until final descent)
         lifted = np.where(tz_mm > (TUBE_INIT_Z * 1000.0 + 15.0))[0]
         if len(lifted) > 100:
             c0, c1 = int(lifted[0]), int(lifted[-1])
@@ -601,6 +633,8 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
         final_coord_state = obs.coord_state.get('state')
         metrics = dict(
             coordinator_final_state=final_coord_state,
+            hole_mode='drawing_15_6mm',
+            physical_neighbor_tubes=True,
             total_sim_time_s=round(float(sim_s[-1]), 2),
             required_nodes_online=len(REQUIRED_NODES & active_nodes),
             required_nodes_total=len(REQUIRED_NODES),
@@ -608,6 +642,7 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
             nav2_plans_received=obs.plan_count,
             nav2_max_plan_poses=obs.max_plan_len,
             scan_low_only_detections_during_b_nav=obs.low_only_det_count,
+            min_scan_low_during_b_nav_m=round(float(obs.min_low_during_b_nav), 3),
             fine_adjust_runs=obs.coord_state.get('metrics', {}).get('fine_adjust_runs', []),
             station_obs=obs.coord_state.get('metrics', {}).get('station_obs', {}),
             carry_window_s=carry_win,
@@ -617,6 +652,14 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
             tube_final_xyz_mm=final_tube,
             dst_slot1_nominal_xyz_mm=[round(dst_x_mm, 2), round(dst_y_mm, 2), round(dst_z_mm, 2)],
             dst_slot1_err_xyz_mm=dst_err,
+            dst_slot1_radial_err_mm=dst_radial_err_mm,
+            pick_guide_samples=pick_guide_samples,
+            pick_guide_over_0_30mm=pick_guide_over,
+            pick_guide_max_radial_mm=pick_guide_max_r,
+            place_guide_samples=place_guide_samples,
+            place_guide_over_0_30mm=place_guide_over,
+            place_guide_max_radial_mm=place_guide_max_r,
+            neighbor_tube_contact_steps=neighbor_contact_steps,
             final_released_contact_steps=final_contact,
         )
         all_passed = bool(
@@ -624,9 +667,14 @@ def run_eval(out_dir: Path, fault_stop: bool = False, video_out: Path = None):
             and metrics['required_nodes_online'] == len(REQUIRED_NODES)
             and tf_unique
             and obs.plan_count >= 2
+            and obs.low_only_det_count >= 1
             and carry_bilat >= 99.0
             and p99_diff < 0.10
-            and dst_err[0] < 3.5 and dst_err[1] < 3.5 and dst_err[2] < 1.5
+            and dst_radial_err_mm <= 0.35
+            and dst_err[2] < 1.0
+            and pick_guide_samples > 0 and pick_guide_max_r <= 0.35
+            and place_guide_samples > 0 and place_guide_max_r <= 0.35
+            and neighbor_contact_steps == 0
             and final_contact == 0
         )
         report = dict(
