@@ -58,6 +58,8 @@ class GripperSimBridgeNode(Node):
     OVERTRAVEL_MM = 1.0
     CONTACT_DEBOUNCE_S = 0.15
     FEEDBACK_STALE_S = 0.50
+    OPEN_POS_TOL_MM = 1.5
+    MOVE_POS_TOL_MM = 1.5
 
     def __init__(self):
         super().__init__('atom_gripper_sim_bridge')
@@ -66,6 +68,7 @@ class GripperSimBridgeNode(Node):
         self.lock = threading.RLock()
         self.armed = False
         self.holding = False
+        self.releasing = False
         self.q_hold_ref_mm = None
         self.q_left_mm = 0.0
         self.left_pts = 0
@@ -138,13 +141,15 @@ class GripperSimBridgeNode(Node):
             bilateral_now = (self.left_pts > 0 and self.right_pts > 0 and feedback_fresh)
             since_bilat_s = (now_ns - self.last_bilateral_ns) * 1e-9 if self.last_bilateral_ns > 0 else 99.0
             fault = self.fault
+            releasing = getattr(self, 'releasing', False)
             if self.holding:
                 if not feedback_fresh:
                     fault = f'contact_feedback_stale(age={sample_age_s:.2f}s)'
-                elif self.q_hold_ref_mm is not None and self.q_left_mm < self.q_hold_ref_mm - self.OVERTRAVEL_MM:
-                    fault = f'jaw_overtravel(q={self.q_left_mm:.2f}mm,ref={self.q_hold_ref_mm:.2f}mm)'
-                elif not bilateral_now and since_bilat_s >= self.CONTACT_DEBOUNCE_S:
-                    fault = f'contact_lost(L={self.left_pts},R={self.right_pts},dt={since_bilat_s:.2f}s)'
+                elif not releasing:
+                    if self.q_hold_ref_mm is not None and self.q_left_mm < self.q_hold_ref_mm - self.OVERTRAVEL_MM:
+                        fault = f'jaw_overtravel(q={self.q_left_mm:.2f}mm,ref={self.q_hold_ref_mm:.2f}mm)'
+                    elif not bilateral_now and since_bilat_s >= self.CONTACT_DEBOUNCE_S:
+                        fault = f'contact_lost(L={self.left_pts},R={self.right_pts},dt={since_bilat_s:.2f}s)'
                 self.fault = fault
             payload = dict(
                 source='gazebo_dart_sim_bridge',
@@ -246,21 +251,22 @@ class GripperSimBridgeNode(Node):
             if cmd == 'open':
                 q_tgt_m, dur_s = Q_OPEN_M, 0.9
                 with self.lock:
-                    self.holding = False
-                    self.q_hold_ref_mm = None
-                    self.fault = None
+                    # Do NOT clear self.holding before waiting & verifying open position + 0/0 contact!
+                    self.releasing = True
             elif cmd == 'close':
                 q_tgt_m, dur_s = Q_GRASP_M, 2.0
                 with self.lock:
                     self.fault = None
             else:
                 q_tgt_m, dur_s = enc_to_jaw_m(handle.request.position), 0.9
+                with self.lock:
+                    self.fault = None
 
             self.gz_pub.publish(_make_gz_jaw_msg(q_cur_m, q_tgt_m, dur_s))
             ok, why = self._wait_sim(dur_s + (0.6 if cmd == 'close' else 0.35), handle=handle)
             if not ok:
                 with self.lock:
-                    if not self.holding:
+                    if not self.holding or cmd == 'open':
                         qc = self.q_left_mm / 1000.0
                         self.gz_pub.publish(_make_gz_jaw_msg(qc, qc, 0.1))
                 if why == 'canceled':
@@ -284,22 +290,61 @@ class GripperSimBridgeNode(Node):
                         self.fault = 'no_fresh_contact_feedback_on_close'
                     elif not bilat:
                         self.fault = f'no_bilateral_contact_on_close(L={self.left_pts},R={self.right_pts})'
+                    res.position_verified = fresh
+                    res.grasp_verified = bool(self.holding and bilat)
+                    res.success = res.grasp_verified
+                elif cmd == 'open':
+                    open_tol_mm = getattr(self, 'OPEN_POS_TOL_MM', 1.5)
+                    open_min_mm = Q_OPEN_M * 1000.0 - open_tol_mm
+                    pos_ok = bool(fresh and q_fin_mm >= open_min_mm)
+                    contacts_clear = bool(fresh and self.left_pts == 0 and self.right_pts == 0)
+                    if fresh and pos_ok and contacts_clear:
+                        self.holding = False
+                        self.q_hold_ref_mm = None
+                        self.fault = None
+                        res.position_verified = True
+                        res.grasp_verified = False
+                        res.success = True
+                    else:
+                        self.fault = (
+                            f'release_failed(q={q_fin_mm:.2f}mm,min={open_min_mm:.2f}mm,'
+                            f'L={self.left_pts},R={self.right_pts},fresh={fresh})'
+                        )
+                        res.position_verified = False
+                        res.grasp_verified = bool(self.holding and bilat)
+                        res.success = False
+                    self.releasing = False
+                else:
+                    move_tol_mm = getattr(self, 'MOVE_POS_TOL_MM', 1.5)
+                    q_tgt_mm = q_tgt_m * 1000.0
+                    pos_ok = bool(fresh and abs(q_fin_mm - q_tgt_mm) <= move_tol_mm)
+                    if pos_ok:
+                        res.position_verified = True
+                        res.success = True
+                    else:
+                        self.fault = (
+                            f'move_failed(q={q_fin_mm:.2f}mm,tgt={q_tgt_mm:.2f}mm,'
+                            f'tol={move_tol_mm:.2f}mm,fresh={fresh})'
+                        )
+                        res.position_verified = False
+                        res.success = False
+                    res.grasp_verified = bool(self.holding and bilat)
                 res.final_position = jaw_m_to_enc(q_fin_mm / 1000.0)
-                res.position_verified = fresh
-                res.grasp_verified = bool(self.holding and bilat)
-                res.success = (res.grasp_verified if cmd == 'close' else fresh)
                 res.message = (f'{cmd} ok q={q_fin_mm:.2f}mm C={self.left_pts}/{self.right_pts}'
                                if res.success else f'{cmd} failed: {self.fault}')
+            if hasattr(self, 'status_pub') and hasattr(self, '_tick_status'):
+                self._tick_status()
             if res.success:
                 handle.succeed()
             else:
                 handle.abort()
             return res
         finally:
-            if owns:
-                with self.lock:
-                    if self.active_handle is handle:
-                        self.active_handle = None
+            with self.lock:
+                if cmd == 'open':
+                    self.releasing = False
+                if owns and getattr(self, 'active_handle', None) is handle:
+                    self.active_handle = None
 
 
 def main(args=None):

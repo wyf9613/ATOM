@@ -66,6 +66,8 @@ class MobileManipCoordinatorNode(Node):
         self.gripper_status = None
         self.gripper_rx_mono = 0.0
         self.arm_state = 'UNKNOWN'
+        self.manip_phase = 'IDLE'
+        self.place_release_seen = False
         self.running = False
         self.holding_tube = False
         self.fault_latched = False
@@ -87,6 +89,7 @@ class MobileManipCoordinatorNode(Node):
         self.create_subscription(String, '/mission_event', self._on_mission_event, latched, callback_group=cb)
         self.create_subscription(String, '/atom/gripper/status', self._on_gripper, 10, callback_group=cb)
         self.create_subscription(String, '/atom/manip/arm_state', self._on_arm_state, latched, callback_group=cb)
+        self.create_subscription(String, '/atom/manip/phase', self._on_manip_phase, latched, callback_group=cb)
 
         self.reset_cli = self.create_client(Trigger, '/atom/safety/reset', callback_group=cb)
         self.select_fine_cli = self.create_client(SetBool, '/atom/base/select_fine_adjust', callback_group=cb)
@@ -108,13 +111,16 @@ class MobileManipCoordinatorNode(Node):
         with self.lock:
             self.state = state
             self.detail = detail
+            if state in ('IDLE', 'PICK_A', 'PLACE_B', 'COMPLETE'):
+                self.place_release_seen = False
             if state == 'FAULT_HOLD':
                 self.fault_latched = True
             self.history.append(dict(t_s=self._sim_s(), state=state, detail=detail))
             payload = dict(
                 state=self.state, detail=self.detail, holding_tube=self.holding_tube,
                 fault_latched=self.fault_latched, system_stopped=self.system_stopped,
-                arm_state=self.arm_state, metrics=self.metrics, history=self.history[-20:],
+                arm_state=self.arm_state, manip_phase=self.manip_phase,
+                metrics=self.metrics, history=self.history[-20:],
             )
         self.state_pub.publish(String(data=json.dumps(payload)))
         self.get_logger().info(f'[{state}] {detail}')
@@ -144,17 +150,35 @@ class MobileManipCoordinatorNode(Node):
         with self.lock:
             self.arm_state = msg.data
 
+    def _on_manip_phase(self, msg: String):
+        phase = str(msg.data or 'IDLE')
+        with self.lock:
+            self.manip_phase = phase
+            if self.state == 'PLACE_B' and phase == 'RELEASE':
+                self.place_release_seen = True
+
     def _tick_safety_monitor(self):
         now_ns = self.get_clock().now().nanoseconds
         mono_now = time.monotonic()
         use_sim = bool(self.get_parameter('use_sim_time').value)
         wall_limit = 15.0 if use_sim else 1.5
         with self.lock:
-            holding = self.holding_tube
             state = self.state
             gs = self.gripper_status
+            manip_phase = getattr(self, 'manip_phase', 'IDLE')
+            place_release_seen = bool(getattr(self, 'place_release_seen', False))
             rx_mono = self.gripper_rx_mono
             stopped = self.system_stopped
+            # Once PLACE_B has passed through authorized RELEASE and gripper confirms holding=False
+            # (no fault, fresh), the arm is retreating/stowing empty while PLACE finishes returning
+            # (covering PLACE_RETREAT -> STOW -> IDLE before _call_manip(PLACE) wakes up).
+            if (self.holding_tube and state == 'PLACE_B' and place_release_seen
+                    and manip_phase in ('PLACE_RETREAT', 'STOW', 'IDLE')
+                    and isinstance(gs, dict) and gs.get('holding') is False
+                    and not gs.get('fault') and gs.get('sensor_fresh', True)):
+                holding = False
+            else:
+                holding = bool(self.holding_tube or (isinstance(gs, dict) and gs.get('holding')))
         if not holding or stopped:
             return
         reason = None
@@ -166,8 +190,8 @@ class MobileManipCoordinatorNode(Node):
             reason = f'gripper_fault:{gs["fault"]}'
         elif not gs.get('sensor_fresh', True):
             reason = 'gripper_sensor_stale'
-        elif state != 'PLACE_B' and not gs.get('grasp_verified', True):
-            reason = 'grasp_unverified_while_holding'
+        elif manip_phase != 'RELEASE' and not gs.get('grasp_verified', True):
+            reason = f'grasp_unverified_while_holding(phase={manip_phase})'
         else:
             s_ns = int(gs.get('sensor_stamp_ns') or gs.get('stamp_ns') or 0)
             p_ns = int(gs.get('stamp_ns') or 0)
@@ -327,7 +351,14 @@ class MobileManipCoordinatorNode(Node):
                     return False
                 ps = PoseStamped()
                 ps.header.frame_id = 'odom'
-                ps.header.stamp = self.get_clock().now().to_msg()
+                goal_stamp = None
+                if bool(self.get_parameter('use_sim_time').value):
+                    try:
+                        ts_odom = self.tf_buffer.lookup_transform('odom', 'base_link', rclpy.time.Time())
+                        goal_stamp = ts_odom.header.stamp
+                    except Exception:  # noqa: BLE001
+                        goal_stamp = None
+                ps.header.stamp = goal_stamp if goal_stamp is not None else self.get_clock().now().to_msg()
                 ps.pose.position.x, ps.pose.position.y = target_odom[0], target_odom[1]
                 qx, qy, qz, qw = yaw_to_quat(target_odom[2])
                 ps.pose.orientation.x, ps.pose.orientation.y = qx, qy
@@ -388,11 +419,9 @@ class MobileManipCoordinatorNode(Node):
         self.metrics['station_obs'][f'{station_key}_pre'] = obs
 
         # If outside arm +/-20 mm micro-compensation window or rack yaw > 1.5 deg, use fine_adjust_server
-        for trim_idx in range(2):
+        for trim_idx in range(3):
             rack_dyaw_deg = abs(math.degrees(float(obs.get('rack_dyaw_rad') or 0.0)))
             if abs(dx) <= 20.0 and abs(dy) <= 20.0 and rack_dyaw_deg <= 1.5:
-                break
-            if trim_idx > 0 and dx < 15.0:
                 break
             self._set_state(f'FINE_ADJUST_{station_key.upper()}',
                             f'atom_base/fine_adjust pass={trim_idx + 1} dx={dx:+.1f} dy={dy:+.1f}mm dyaw={rack_dyaw_deg:.1f}d')
@@ -405,6 +434,15 @@ class MobileManipCoordinatorNode(Node):
             obs = json.loads(obs_res2.message)
             dx, dy = float(obs['dx_vis_mm']), float(obs['dy_vis_mm'])
             self.metrics['station_obs'][f'{station_key}_docked'] = obs
+
+        rack_dyaw_deg = abs(math.degrees(float(obs.get('rack_dyaw_rad') or 0.0)))
+        if abs(dx) > 20.0 or abs(dy) > 20.0 or rack_dyaw_deg > 1.5:
+            self.get_logger().error(
+                f'Dock release gate failed at {station_key}: '
+                f'dx={dx:+.1f}mm dy={dy:+.1f}mm dyaw={rack_dyaw_deg:.2f}deg '
+                f'(required |dx|<=20mm, |dy|<=20mm, |dyaw|<=1.5deg)'
+            )
+            return None
         return obs
 
     def _run_transfer_worker(self):
@@ -429,7 +467,26 @@ class MobileManipCoordinatorNode(Node):
                     return
                 time.sleep(0.3)
 
+            if not self._call_bool(self.enable_base_cli, False):
+                self._set_state('FAULT_HOLD', 'Failed to disable base before INIT_STOW')
+                return
             self._set_brake(True)
+            # Allow velocity_gate's 20 Hz control_state(enabled=False) to propagate to manip_skill_server.
+            time.sleep(0.20)
+            # Wait briefly for fresh gripper telemetry so manip_skill_server's unloaded guard has live state.
+            t_wait = time.monotonic() + 5.0
+            while time.monotonic() < t_wait:
+                with self.lock:
+                    gs = getattr(self, 'gripper_status', None)
+                if isinstance(gs, dict) and gs.get('sensor_fresh', False):
+                    break
+                time.sleep(0.1)
+            with self.lock:
+                gs = getattr(self, 'gripper_status', None)
+                holding_now = bool(self.holding_tube or (isinstance(gs, dict) and gs.get('holding')))
+            if holding_now:
+                self._set_state('FAULT_HOLD', 'Gripper reported holding tube before INIT_STOW; refusing OBSERVE(0)')
+                return
             self._set_state('INIT_STOW', 'Stowing arm and opening gripper via manip_skill_server')
             r0 = self._call_manip(ExecuteTask.Goal.OBSERVE, 0)
             if r0 is None or not r0.success:

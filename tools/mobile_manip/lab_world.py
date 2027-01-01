@@ -294,7 +294,8 @@ def build_low_spill_obstacle(wide_block: bool = False, tray_y: float = -1.02, tr
 def build_chemistry_lab_world(world_name, robot_model, tube_model, cameras=(), *,
                               wide_low_block: bool = False, tray_y: float = -1.02,
                               tray_x: float = -0.05, hole_mode: str = 'slotted',
-                              physical_neighbor_tubes: bool = False):
+                              physical_neighbor_tubes: bool = False,
+                              include_low_tray: bool = True):
     rack_a, _ = build_station_rack(
         'station_a_rack', STATION_A_POSE[0], STATION_A_POSE[1],
         yaw=STATION_A_POSE[2], remove_tubes=('tube1', 'tube2'),
@@ -307,18 +308,21 @@ def build_chemistry_lab_world(world_name, robot_model, tube_model, cameras=(), *
         hole_mode=hole_mode, physical_neighbor_tubes=physical_neighbor_tubes,
         active_slots=(1,) if hole_mode == 'drawing_15_6mm' else None,
     )
-    extras = (
+    extras = [
         robot_model,
         build_lab_room(),
         build_station_a_opentrons(),
         build_station_b_dynapro(),
         build_central_island(),
         build_fume_hood_and_cabinets(),
-        build_low_spill_obstacle(wide_block=wide_low_block, tray_y=tray_y, tray_x=tray_x),
+    ]
+    if include_low_tray:
+        extras.append(build_low_spill_obstacle(wide_block=wide_low_block, tray_y=tray_y, tray_x=tray_x))
+    extras.extend([
         rack_a,
         rack_b,
         tube_model,
-    )
+    ])
     world = build_base_world(world_name, extra_models=extras, cameras=cameras)
     world.find('world').append(ET.fromstring("""<light name="lab_fill" type="directional">
       <direction>0.45 -0.35 -1</direction><diffuse>0.42 0.44 0.48 1</diffuse>

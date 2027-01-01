@@ -20,6 +20,7 @@
   <xacro:arg name="gripper_mount_rpy" default="0 0 0"/>
   <xacro:arg name="camera_update_rate" default="2"/>
   <xacro:arg name="enable_lidars" default="false"/>
+  <xacro:arg name="finger_contact_model" default="v_cradle_pad"/>
 
   <xacro:include filename="$(find atom_mobile_description)/urdf/tracer_review.urdf.xacro"/>
   <xacro:include filename="$(find atom_mobile_description)/urdf/pedestal.urdf.xacro"/>
@@ -38,7 +39,8 @@
   <!-- Disable built-in coupling inside macro so we declare it strictly AFTER
        left_finger_joint JointTrajectoryController in Gazebo plugin execution order. -->
   <xacro:atom_gripper_v2_dart parent="$(arg prefix)link_eef" prefix="$(arg prefix)"
-                              enable_coupling="false" enable_contact_sensors="true">
+                              enable_coupling="false" enable_contact_sensors="true"
+                              finger_contact_model="$(arg finger_contact_model)">
     <origin xyz="$(arg gripper_mount_xyz)" rpy="$(arg gripper_mount_rpy)"/>
   </xacro:atom_gripper_v2_dart>
 
@@ -58,62 +60,68 @@
   </gazebo>
 
   <!-- Movable 6-DOF UF850 + single-input gripper Gazebo DART controllers.
-       JointTrajectoryController gains match nominal atom_xarm_dynamics PD plus bounded
-       integral terms for gravity compensation under -9.81 m/s^2. -->
+       Gains and tight anti-windup bounds are matched to UF850 URDF joint Coulomb friction,
+       implicit DART damping (j1=16.6, j2=12.5, j3=4.0, j4=3.6, j5=3.45, j6=3.4 Nms/rad),
+       and static gravity torques at 1 ms DART step:
+         - j2/j3 share matched d/p (0.0092 s), i/p (1.333 s^-1), and breakaway (~0.48 mrad)
+           to eliminate both vertical flange_x bowing/stick-slip and horizontal settle lag.
+         - Low/zero explicit D on wrist joints (j4=4, j5=6, j6=0) eliminates Gazebo
+           JointTrajectoryController waypoint derivative-kick impulses while URDF implicit
+           damping keeps j6 overdamped (zeta > 1.3) and 1 ms chatter-free. -->
   <gazebo>
     <plugin filename="gz-sim-joint-trajectory-controller-system"
             name="gz::sim::systems::JointTrajectoryController">
       <joint_name>$(arg prefix)joint1</joint_name>
-      <position_p_gain>2800</position_p_gain>
-      <position_i_gain>1200</position_i_gain>
-      <position_d_gain>100</position_d_gain>
-      <position_i_min>-60</position_i_min>
-      <position_i_max>60</position_i_max>
+      <position_p_gain>14000</position_p_gain>
+      <position_i_gain>16000</position_i_gain>
+      <position_d_gain>110</position_d_gain>
+      <position_i_min>-15</position_i_min>
+      <position_i_max>15</position_i_max>
       <position_cmd_min>-200</position_cmd_min>
       <position_cmd_max>200</position_cmd_max>
 
       <joint_name>$(arg prefix)joint2</joint_name>
-      <position_p_gain>6000</position_p_gain>
-      <position_i_gain>5000</position_i_gain>
+      <position_p_gain>24000</position_p_gain>
+      <position_i_gain>32000</position_i_gain>
       <position_d_gain>220</position_d_gain>
-      <position_i_min>-160</position_i_min>
-      <position_i_max>160</position_i_max>
+      <position_i_min>-75</position_i_min>
+      <position_i_max>75</position_i_max>
       <position_cmd_min>-200</position_cmd_min>
       <position_cmd_max>200</position_cmd_max>
 
       <joint_name>$(arg prefix)joint3</joint_name>
-      <position_p_gain>4000</position_p_gain>
-      <position_i_gain>3000</position_i_gain>
-      <position_d_gain>140</position_d_gain>
-      <position_i_min>-80</position_i_min>
-      <position_i_max>80</position_i_max>
+      <position_p_gain>12000</position_p_gain>
+      <position_i_gain>16000</position_i_gain>
+      <position_d_gain>110</position_d_gain>
+      <position_i_min>-32</position_i_min>
+      <position_i_max>32</position_i_max>
       <position_cmd_min>-90</position_cmd_min>
       <position_cmd_max>90</position_cmd_max>
 
       <joint_name>$(arg prefix)joint4</joint_name>
-      <position_p_gain>800</position_p_gain>
-      <position_i_gain>300</position_i_gain>
-      <position_d_gain>12</position_d_gain>
-      <position_i_min>-20</position_i_min>
-      <position_i_max>20</position_i_max>
+      <position_p_gain>2400</position_p_gain>
+      <position_i_gain>2400</position_i_gain>
+      <position_d_gain>4</position_d_gain>
+      <position_i_min>-5</position_i_min>
+      <position_i_max>5</position_i_max>
       <position_cmd_min>-68</position_cmd_min>
       <position_cmd_max>68</position_cmd_max>
 
       <joint_name>$(arg prefix)joint5</joint_name>
-      <position_p_gain>1200</position_p_gain>
-      <position_i_gain>800</position_i_gain>
-      <position_d_gain>18</position_d_gain>
-      <position_i_min>-18</position_i_min>
-      <position_i_max>18</position_i_max>
+      <position_p_gain>3200</position_p_gain>
+      <position_i_gain>3200</position_i_gain>
+      <position_d_gain>6</position_d_gain>
+      <position_i_min>-8</position_i_min>
+      <position_i_max>8</position_i_max>
       <position_cmd_min>-19</position_cmd_min>
       <position_cmd_max>19</position_cmd_max>
 
       <joint_name>$(arg prefix)joint6</joint_name>
-      <position_p_gain>150</position_p_gain>
-      <position_i_gain>60</position_i_gain>
-      <position_d_gain>4</position_d_gain>
-      <position_i_min>-8</position_i_min>
-      <position_i_max>8</position_i_max>
+      <position_p_gain>600</position_p_gain>
+      <position_i_gain>800</position_i_gain>
+      <position_d_gain>0</position_d_gain>
+      <position_i_min>-4</position_i_min>
+      <position_i_max>4</position_i_max>
       <position_cmd_min>-19</position_cmd_min>
       <position_cmd_max>19</position_cmd_max>
 

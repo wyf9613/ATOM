@@ -55,6 +55,11 @@ def _bridge_config():
         dict(ros_topic_name='/atom/base/brake', gz_topic_name='/atom/base/brake',
              ros_type_name='std_msgs/msg/Bool', gz_type_name='gz.msgs.Boolean',
              direction='ROS_TO_GZ', subscriber_queue=1),
+        # Offline grading telemetry only: records exact release-authorization window in mobile_trace.cc.
+        dict(ros_topic_name='/atom/manip/release_authorized',
+             gz_topic_name='/atom/manip/release_authorized',
+             ros_type_name='std_msgs/msg/Bool', gz_type_name='gz.msgs.Boolean',
+             direction='ROS_TO_GZ', subscriber_queue=10),
     ])
     return cfg
 
@@ -116,9 +121,15 @@ def setup(context):
         world_sdf = g('world_sdf')
         if not world_sdf:
             raise ValueError('backend:=gazebo requires world_sdf:=<path to generated lab SDF>')
+        finger_model = g('finger_contact_model')
+        if finger_model not in {'v_cradle_pad', 'flat_audited'}:
+            raise ValueError("finger_contact_model must be 'v_cradle_pad' or 'flat_audited'")
         urdf_xml = xacro.process_file(
             str(desc_share / 'urdf/atom_mobile_dart.urdf.xacro'),
-            mappings={'camera_update_rate': g('camera_rate')},
+            mappings={
+                'camera_update_rate': g('camera_rate'),
+                'finger_contact_model': finger_model,
+            },
         ).toxml()
         bridge_yaml = rdir / 'bridge.yaml'
         bridge_yaml.write_text(yaml.safe_dump(_bridge_config()))
@@ -272,10 +283,12 @@ def setup(context):
 
     fa_overrides = dict(scan_inputs)
     if backend == 'gazebo':
-        fa_overrides['data_timeout_s'] = 2.5
+        # Generous sim-only timeouts for CPU software-rendering RTF dips (external keeps yaml defaults).
+        fa_overrides['data_timeout_s'] = 4.0
+        fa_overrides['timeout_s'] = 240.0
         fa_overrides['v_max'] = 0.08
         fa_overrides['xy_tol'] = 0.02
-        fa_overrides['yaw_tol_deg'] = 0.6
+        fa_overrides['yaw_tol_deg'] = 0.4
     actions.append(Node(
         package='atom_base', executable='fine_adjust_server', output='screen',
         parameters=[str(base_share / 'config/fine_adjust.yaml'), fa_overrides],
@@ -316,6 +329,7 @@ def generate_launch_description():
         'use_sim_time': 'true',
         'world_sdf': '',
         'camera_rate': '3',
+        'finger_contact_model': 'v_cradle_pad',
         'map': '',
         'stations_file': '',
         'intrinsics_file': '',

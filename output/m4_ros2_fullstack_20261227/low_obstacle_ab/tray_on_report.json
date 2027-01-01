@@ -1,0 +1,85 @@
+{
+  "mode": "m4_ros2_nav_ab_control",
+  "schema_valid": true,
+  "schema_error": null,
+  "metrics": {
+    "finger_contact_model": "v_cradle_pad",
+    "required_nodes_online": 15,
+    "required_nodes_total": 15,
+    "tf_unique": true,
+    "arrived_b_pre": true,
+    "nav2_plans_received": 1054,
+    "nav2_max_plan_poses": 75,
+    "total_sim_time_s": 163.885,
+    "include_low_tray": true,
+    "tray_xy_m": [
+      0.15,
+      0.78
+    ],
+    "paired_scan_count_during_b_nav": 1347,
+    "scan_low_only_detections_during_b_nav": 54,
+    "min_paired_delta_m": -2.0775,
+    "max_paired_dt_s": 0.0,
+    "min_scan_low_during_b_nav_m": 0.709,
+    "plan_y_at_tray_x_median_m": 1.4986,
+    "plan_y_at_tray_x_samples": 371,
+    "crossed_tray_x": true,
+    "robot_xy_at_tray_x_m": [
+      0.15,
+      1.3502
+    ],
+    "robot_y_at_tray_x_m": 1.3502,
+    "min_base_to_tray_m": 0.3147
+  },
+  "checks": {
+    "schema_valid": true,
+    "required_nodes_online": true,
+    "tf_unique": true,
+    "arrived_b_pre": true,
+    "nav2_plans": true,
+    "crossed_tray_x": true,
+    "low_obstacle_paired_detected": true,
+    "tray_clearance": true
+  },
+  "tf_parents": {
+    "base_link": [
+      "odom"
+    ],
+    "link1": [
+      "link_base"
+    ],
+    "link2": [
+      "link1"
+    ],
+    "link3": [
+      "link2"
+    ],
+    "link4": [
+      "link3"
+    ],
+    "link5": [
+      "link4"
+    ],
+    "link6": [
+      "link5"
+    ],
+    "left_finger": [
+      "gripper_base"
+    ],
+    "left_wheel": [
+      "base_link"
+    ],
+    "right_finger": [
+      "gripper_base"
+    ],
+    "right_wheel": [
+      "base_link"
+    ],
+    "odom": [
+      "map"
+    ]
+  },
+  "keyframes": {},
+  "video": null,
+  "all_passed": true
+}

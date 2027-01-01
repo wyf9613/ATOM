@@ -1,10 +1,15 @@
 // 1 kHz telemetry logger for whole-robot mobile manipulation (TRACER 2.0 + UF850 + atom_gripper_gz).
-// Logs: step, sim_ns, base_x, base_y, base_z, base_yaw, qL, qR, tube_x, tube_y, tube_z,
-//       left_pts, right_pts, left_depth, right_depth, j1..j6
+// Logs 33 numeric columns with header:
+//   step sim_ns bx by bz b_roll b_pitch b_yaw qL qR tx ty tz t_roll t_pitch t_yaw
+//   left_pts right_pts left_depth right_depth guide_wall_pts guide_wall_depth
+//   seat_pts seat_depth neighbor_pts neighbor_depth j1 j2 j3 j4 j5 j6 release_auth
 #include <algorithm>
 #include <chrono>
+#include <cmath>
 #include <fstream>
 #include <iomanip>
+#include <mutex>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -23,7 +28,6 @@
 #include <gz/sim/components/Name.hh>
 #include <gz/sim/components/Pose.hh>
 #include <gz/transport/Node.hh>
-#include <mutex>
 
 namespace atom {
 
@@ -32,6 +36,13 @@ class MobileTrace final : public gz::sim::System,
                           public gz::sim::ISystemPreUpdate,
                           public gz::sim::ISystemPostUpdate {
  public:
+  ~MobileTrace() override {
+    if (this->out.is_open()) {
+      this->out.flush();
+      this->out.close();
+    }
+  }
+
   void Configure(const gz::sim::Entity &_entity,
                  const std::shared_ptr<const sdf::Element> &_sdf,
                  gz::sim::EntityComponentManager &_ecm,
@@ -63,6 +74,16 @@ class MobileTrace final : public gz::sim::System,
     else
       this->out.open("mobile_trace.tsv");
     this->out << std::setprecision(10);
+    this->rowBuf << std::setprecision(10);
+    if (this->out.is_open()) {
+      this->out
+          << "# columns: step sim_ns bx by bz b_roll b_pitch b_yaw qL qR "
+          << "tx ty tz t_roll t_pitch t_yaw "
+          << "left_pts right_pts left_depth right_depth "
+          << "guide_wall_pts guide_wall_depth seat_pts seat_depth "
+          << "neighbor_pts neighbor_depth j1 j2 j3 j4 j5 j6 release_auth\n";
+      this->out.flush();
+    }
 
     if (_sdf->HasElement("tube_model"))
       this->tubeName = _sdf->Get<std::string>("tube_model");
@@ -71,6 +92,8 @@ class MobileTrace final : public gz::sim::System,
 
     this->graspPub = this->gzNode.Advertise<gz::msgs::Vector3d>("/atom/mobile/grasp_status");
     this->gzNode.Subscribe("/atom/base/brake", &MobileTrace::OnBrake, this);
+    // Purely offline audit recording of controller release authorization window.
+    this->gzNode.Subscribe("/atom/manip/release_authorized", &MobileTrace::OnReleaseAuth, this);
   }
 
   void OnBrake(const gz::msgs::Boolean &_msg) {
@@ -79,6 +102,11 @@ class MobileTrace final : public gz::sim::System,
       this->brakeLockPending = true;
     }
     this->brakeEngaged = _msg.data();
+  }
+
+  void OnReleaseAuth(const gz::msgs::Boolean &_msg) {
+    std::lock_guard<std::mutex> lk(this->mtx);
+    this->releaseAuthorized = _msg.data();
   }
 
   void PreUpdate(const gz::sim::UpdateInfo &_info,
@@ -124,11 +152,12 @@ class MobileTrace final : public gz::sim::System,
     const double ey = y - this->lockY;
     const double eyaw = wrap(yaw - this->lockYaw);
 
-    // Critically damped planar parking brake (zeta ~ 0.97 for M~75kg, Izz~6kg*m^2 at 1ms;
-    // zero overshoot, <0.08mm static flex under arm inertia, disabled during driving).
-    const double fx = std::clamp(-200000.0 * ex - 7500.0 * vx, -800.0, 800.0);
-    const double fy = std::clamp(-200000.0 * ey - 7500.0 * vy, -800.0, 800.0);
-    const double tz = std::clamp(-35000.0 * eyaw - 900.0 * wz, -400.0, 400.0);
+    // Critically damped planar parking brake (zeta ~ 1.0 for M~75kg, Izz~6kg*m^2 at 1ms;
+    // discrete eigenvalues strictly in (0,1), <0.05mm static flex under arm reaction wrenches,
+    // disabled whenever /atom/base/brake is false during driving).
+    const double fx = std::clamp(-3000000.0 * ex - 30000.0 * vx, -3000.0, 3000.0);
+    const double fy = std::clamp(-3000000.0 * ey - 30000.0 * vy, -3000.0, 3000.0);
+    const double tz = std::clamp(-400000.0 * eyaw - 3000.0 * wz, -1500.0, 1500.0);
     bl.AddWorldWrench(_ecm, gz::math::Vector3d(fx, fy, 0.0), gz::math::Vector3d(0.0, 0.0, tz));
   }
 
@@ -143,50 +172,111 @@ class MobileTrace final : public gz::sim::System,
       return (c && !c->Data().empty()) ? c->Data()[0] : 0.0;
     };
 
-    double bx = 0.0, by = 0.0, bz = 0.0, byaw = 0.0;
+    double bx = 0.0, by = 0.0, bz = 0.0;
+    double bRoll = 0.0, bPitch = 0.0, bYaw = 0.0;
     if (auto *p = _ecm.Component<gz::sim::components::Pose>(this->modelEntity)) {
       bx = p->Data().Pos().X();
       by = p->Data().Pos().Y();
       bz = p->Data().Pos().Z();
-      byaw = p->Data().Rot().Yaw();
+      bRoll = p->Data().Rot().Roll();
+      bPitch = p->Data().Rot().Pitch();
+      bYaw = p->Data().Rot().Yaw();
     }
 
     if (!this->tubeName.empty() && this->tubeEntity == gz::sim::kNullEntity) {
       this->tubeEntity = _ecm.EntityByComponents(gz::sim::components::Name(this->tubeName));
     }
     double tx = 0.0, ty = 0.0, tz = 0.0;
+    double tRoll = 0.0, tPitch = 0.0, tYaw = 0.0;
     if (this->tubeEntity != gz::sim::kNullEntity) {
       if (auto *p = _ecm.Component<gz::sim::components::Pose>(this->tubeEntity)) {
         tx = p->Data().Pos().X();
         ty = p->Data().Pos().Y();
         tz = p->Data().Pos().Z();
+        tRoll = p->Data().Rot().Roll();
+        tPitch = p->Data().Rot().Pitch();
+        tYaw = p->Data().Rot().Yaw();
       }
     }
 
-    int leftPts = 0, rightPts = 0, neighborPts = 0;
+    int leftPts = 0, rightPts = 0;
     double leftMaxDepth = 0.0, rightMaxDepth = 0.0;
+    int guideWallPts = 0, seatPts = 0;
+    double guideWallMaxDepth = 0.0, seatMaxDepth = 0.0;
+    int neighborRackPts = 0, neighborOtherPts = 0;
+    double neighborMaxDepth = 0.0;
+
     _ecm.Each<gz::sim::components::ContactSensorData>(
         [&](const gz::sim::Entity &_ent,
             const gz::sim::components::ContactSensorData *_data) -> bool {
           const auto *nm = _ecm.Component<gz::sim::components::Name>(_ent);
           const std::string ename = nm ? nm->Data() : "";
+          const bool isRackSensor = (ename.find("rack_") != std::string::npos);
+          const bool isRackGuide = (ename == "rack_guide_contact" ||
+                                    ename.find("guide_contact") != std::string::npos);
+          const bool isRackSeat = (ename == "rack_seat_contact" ||
+                                   ename.find("seat_contact") != std::string::npos);
+          const bool isRackNeighbor = (ename == "rack_neighbor_contact" ||
+                                       ename.find("neighbor_contact") != std::string::npos);
+
           for (int i = 0; i < _data->Data().contact_size(); ++i) {
             const auto &ct = _data->Data().contact(i);
-            const std::string c1 = ct.collision1().name();
-            const std::string c2 = ct.collision2().name();
-            // Audit any unintended positive-depth contact with physical neighbor tubes!
-            if (c1.find("neighbor_tube") != std::string::npos ||
+            const std::string &c1 = ct.collision1().name();
+            const std::string &c2 = ct.collision2().name();
+
+            // 1. Audit any unintended positive-depth contact with physical neighbor tubes
+            //    from ANY robot link, finger, camera, or transfer_tube.
+            if (isRackNeighbor ||
+                c1.find("neighbor_tube") != std::string::npos ||
                 c2.find("neighbor_tube") != std::string::npos) {
               for (int k = 0; k < ct.depth_size(); ++k) {
-                if (ct.depth(k) > 0.0) ++neighborPts;
+                const double d = ct.depth(k);
+                if (d <= 0.0) continue;
+                if (isRackNeighbor) {
+                  ++neighborRackPts;
+                } else {
+                  ++neighborOtherPts;
+                }
+                if (d > neighborMaxDepth) neighborMaxDepth = d;
               }
+              if (isRackNeighbor) continue;
             }
-            // Strictly bind grasp contact count to the target tube collision pair.
+
+            // Remaining channels strictly track contacts involving the target transfer tube.
             if (!this->tubeName.empty() &&
                 c1.find(this->tubeName) == std::string::npos &&
                 c2.find(this->tubeName) == std::string::npos) {
               continue;
             }
+
+            // 2. Guide-plate wall contact vs target tube.
+            if (isRackGuide ||
+                c1.find("guide_") != std::string::npos ||
+                c2.find("guide_") != std::string::npos) {
+              for (int k = 0; k < ct.depth_size(); ++k) {
+                const double d = ct.depth(k);
+                if (d <= 0.0) continue;
+                ++guideWallPts;
+                if (d > guideWallMaxDepth) guideWallMaxDepth = d;
+              }
+              continue;
+            }
+
+            // 3. Rack seat support contact vs target tube.
+            if (isRackSeat ||
+                c1.find("seat_col") != std::string::npos ||
+                c2.find("seat_col") != std::string::npos) {
+              for (int k = 0; k < ct.depth_size(); ++k) {
+                const double d = ct.depth(k);
+                if (d <= 0.0) continue;
+                ++seatPts;
+                if (d > seatMaxDepth) seatMaxDepth = d;
+              }
+              continue;
+            }
+
+            // 4. Left / right finger contact vs target tube (ignore rack sensors).
+            if (isRackSensor) continue;
             const bool isLeft = (ename.find("left") != std::string::npos ||
                                  c1.find("left_3") != std::string::npos ||
                                  c2.find("left_3") != std::string::npos ||
@@ -218,14 +308,34 @@ class MobileTrace final : public gz::sim::System,
           return true;
         });
 
-    this->out << _info.iterations << '\t' << ns
-              << '\t' << bx << '\t' << by << '\t' << bz << '\t' << byaw
-              << '\t' << getPos(this->left) << '\t' << getPos(this->right)
-              << '\t' << tx << '\t' << ty << '\t' << tz
-              << '\t' << leftPts << '\t' << rightPts
-              << '\t' << leftMaxDepth << '\t' << rightMaxDepth;
-    for (auto j : this->arm) this->out << '\t' << getPos(j);
-    this->out << '\t' << neighborPts << '\n';
+    // Avoid double-counting if both rack_neighbor_contact and a finger sensor report the same pair,
+    // while still catching neighbor contacts even if only one sensor fires.
+    const int neighborPts = std::max(neighborRackPts, neighborOtherPts);
+
+    int relAuthInt = 0;
+    {
+      std::lock_guard<std::mutex> lk(this->mtx);
+      relAuthInt = this->releaseAuthorized ? 1 : 0;
+    }
+
+    this->rowBuf.str("");
+    this->rowBuf.clear();
+    this->rowBuf << _info.iterations << '\t' << ns
+                 << '\t' << bx << '\t' << by << '\t' << bz
+                 << '\t' << bRoll << '\t' << bPitch << '\t' << bYaw
+                 << '\t' << getPos(this->left) << '\t' << getPos(this->right)
+                 << '\t' << tx << '\t' << ty << '\t' << tz
+                 << '\t' << tRoll << '\t' << tPitch << '\t' << tYaw
+                 << '\t' << leftPts << '\t' << rightPts
+                 << '\t' << leftMaxDepth << '\t' << rightMaxDepth
+                 << '\t' << guideWallPts << '\t' << guideWallMaxDepth
+                 << '\t' << seatPts << '\t' << seatMaxDepth
+                 << '\t' << neighborPts << '\t' << neighborMaxDepth;
+    for (auto j : this->arm) this->rowBuf << '\t' << getPos(j);
+    this->rowBuf << '\t' << relAuthInt << '\n';
+    const std::string line = this->rowBuf.str();
+    this->out.write(line.data(), static_cast<std::streamsize>(line.size()));
+    this->out.flush();
 
     if (_info.iterations % 50 == 0) {
       gz::msgs::Vector3d gmsg;
@@ -251,9 +361,11 @@ class MobileTrace final : public gz::sim::System,
   bool brakeEngaged{true};
   bool brakeLockPending{true};
   bool brakeLockedInit{false};
+  bool releaseAuthorized{false};
   double lockX{0.0};
   double lockY{0.0};
   double lockYaw{0.0};
+  std::ostringstream rowBuf;
   std::ofstream out;
 };
 

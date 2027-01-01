@@ -1,5 +1,6 @@
 {
   "mode": "m4_ros2_safety_stop_interlock",
+  "finger_contact_model": "v_cradle_pad",
   "required_nodes_present": [
     "amcl",
     "atom_arm_sim_bridge",
@@ -56,10 +57,12 @@
       "map"
     ]
   },
+  "schema_valid": true,
+  "schema_error": null,
   "fault_check": {
     "injected_xy": [
-      1.515,
-      -0.698
+      1.523,
+      -0.718
     ],
     "stopped_bus_latched": true,
     "velocity_gate_stopped": true,
@@ -70,34 +73,55 @@
     "reset_cleared_stop": true,
     "reset_kept_base_disabled": true
   },
+  "trace_audit": {
+    "total_sim_time_s": 114.046,
+    "last_400ms_total_samples": 400,
+    "last_400ms_bilateral_samples": 400,
+    "last_400ms_continuous_bilateral": true,
+    "tube_z_min_last_400ms_mm": 1101.581,
+    "tube_z_max_last_400ms_mm": 1101.5813,
+    "tube_drop_mm": 0.15314,
+    "base_disp_last_100ms_mm": 0.0,
+    "neighbor_tube_contact_steps": 0
+  },
+  "checks": {
+    "schema_valid": true,
+    "tf_unique": true,
+    "fault_flags_ok": true,
+    "last_400ms_continuous_bilateral": true,
+    "tube_elevated_in_carry": true,
+    "no_tube_drop": true,
+    "base_stationary_100ms": true,
+    "neighbor_zero": true
+  },
   "keyframes": {
     "INIT_STOW": {
       "file": "01_init_stow.hud.png",
-      "sim_time_s": 1.3
+      "sim_time_s": 1.4
     },
     "NAV_TO_STATION_A_OPENTRONS": {
       "file": "02_nav_to_station_a_opentrons.hud.png",
-      "sim_time_s": 6.71
+      "sim_time_s": 5.64
     },
     "OBSERVE_STATION_A_OPENTRONS": {
       "file": "03_observe_station_a_opentrons.hud.png",
-      "sim_time_s": 14.76
+      "sim_time_s": 28.05
     },
     "FINE_ADJUST_STATION_A_OPENTRONS": {
       "file": "04_fine_adjust_station_a_opentrons.hud.png",
-      "sim_time_s": 20.6
+      "sim_time_s": 34.12
     },
     "PICK_A": {
       "file": "05_pick_a.hud.png",
-      "sim_time_s": 56.55
+      "sim_time_s": 66.14
     },
     "NAV_TO_STATION_B_DYNAPRO": {
       "file": "06_nav_to_station_b_dynapro.hud.png",
-      "sim_time_s": 84.6
+      "sim_time_s": 95.45
     },
     "FAULT_HOLD": {
       "file": "07_fault_hold.hud.png",
-      "sim_time_s": 99.73
+      "sim_time_s": 113.81
     }
   },
   "all_passed": true

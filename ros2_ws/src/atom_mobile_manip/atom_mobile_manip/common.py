@@ -45,7 +45,8 @@ P_FLANGE_TUBE = np.array([-0.00184, -0.01650, 0.20905], dtype=np.float64)
 TAG_TO_TUBE_DEPTH_M = 0.03898
 TAG_TO_TUBE_UP_M = 0.05650
 
-# Verified physical/CAD rack tag layouts (from hardware/试管架/v1/parameters.json and four-slot spec).
+# Verified physical/CAD rack tag layouts (from hardware/试管架/v1/parameters.json,
+# small_centre_seat.sdf, large_search_seat.sdf, and four-slot spec).
 # signed_pitch_mm = d(optical_x_mm) / d(tag_id) when viewing the front face upright.
 RACK_SPECS: Dict[str, dict] = {
     'small': dict(
@@ -55,6 +56,8 @@ RACK_SPECS: Dict[str, dict] = {
         min_visible_tags=2,
         max_row_dy_mm=15.0,
         max_pair_dz_mm=65.0,
+        tag_to_tube_depth_m=0.03898,
+        tag_to_tube_up_m=0.05650,
     ),
     'large': dict(
         allowed_ids=(5, 6, 7, 8, 9),
@@ -63,6 +66,8 @@ RACK_SPECS: Dict[str, dict] = {
         min_visible_tags=2,
         max_row_dy_mm=15.0,
         max_pair_dz_mm=65.0,
+        tag_to_tube_depth_m=0.03898,
+        tag_to_tube_up_m=0.06900,
     ),
     'four': dict(
         allowed_ids=(0, 1, 2, 3),
@@ -71,6 +76,8 @@ RACK_SPECS: Dict[str, dict] = {
         min_visible_tags=2,
         max_row_dy_mm=15.0,
         max_pair_dz_mm=65.0,
+        tag_to_tube_depth_m=0.03898,
+        tag_to_tube_up_m=0.05650,
     ),
 }
 
@@ -293,21 +300,47 @@ def detect_apriltags_36h11(gray: np.ndarray, K: np.ndarray,
         return []
 
     raw_ids = [int(x) for x in ids.ravel()]
-    # Strictly reject duplicate IDs in the same frame instead of silently keeping the first.
-    seen_all = set()
-    for tid in raw_ids:
-        if tid in seen_all:
+    # Group raw detections by ID: collapse strictly concentric nested inner-border contours
+    # produced by OpenCV at close range (<200 mm, >110 px tags), keeping the true outer 40 mm
+    # border quad, while STILL strictly rejecting the entire frame (return []) whenever two
+    # distinct (non-concentric) physical markers share the same ID.
+    grouped: Dict[int, List[np.ndarray]] = {}
+    for c, tid in zip(corners, raw_ids):
+        grouped.setdefault(tid, []).append(c.reshape(4, 2).astype(np.float32))
+
+    dedup_pairs: List[Tuple[np.ndarray, int]] = []
+    for tid, quads in grouped.items():
+        if len(quads) == 1:
+            dedup_pairs.append((quads[0], tid))
+            continue
+        scored = []
+        for q in quads:
+            area = abs(float(cv2.contourArea(q)))
+            perim = float(sum(np.linalg.norm(q[(i + 1) % 4] - q[i]) for i in range(4)))
+            scored.append((area, perim / 4.0, q.mean(axis=0), q))
+        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        outer_area, outer_side, outer_ctr, outer_q = scored[0]
+        if outer_side <= 1e-6 or outer_area <= 1e-6:
             return []
-        seen_all.add(tid)
+        for area_i, side_i, ctr_i, q_i in scored[1:]:
+            ctr_dist = float(np.linalg.norm(ctr_i - outer_ctr))
+            # Every duplicate must be strictly nested & concentric inside the outer border quad.
+            inside_outer = all(
+                cv2.pointPolygonTest(outer_q, (float(pt[0]), float(pt[1])), False) >= 0.0
+                for pt in q_i
+            )
+            if not (inside_outer and ctr_dist < 0.15 * outer_side and area_i < outer_area):
+                return []
+        dedup_pairs.append((outer_q, tid))
 
     dist = np.zeros(5, dtype=np.float64)
     cx, cy = float(K[0, 2]), float(K[1, 2])
     size_mm = float(tag_size_m) * 1000.0
     out = []
-    for c, tid in zip(corners, raw_ids):
+    for q_pts, tid in dedup_pairs:
         if tid not in allowed_ids:
             continue
-        quad = c.reshape(1, 4, 2).astype(np.float32)
+        quad = q_pts.reshape(1, 4, 2).astype(np.float32)
         rvec, tvec, _ = cv2.aruco.estimatePoseSingleMarkers([quad], size_mm, K, dist)
         t_mm = tvec.reshape(3)
         if not np.isfinite(t_mm).all() or float(t_mm[2]) <= 0.0:
@@ -396,14 +429,128 @@ def validate_rack_observations(observations: Sequence[dict],
     return True, 'ok', round(float(dyaw_to_normal), 5)
 
 
+def interpolate_joint_state(history: Sequence[Tuple[int, Sequence[float]]],
+                            target_stamp_ns: int,
+                            max_gap_s: float = 0.25,
+                            max_extrap_s: float = 0.05) -> Optional[List[float]]:
+    """Linearly interpolate a timestamped (stamp_ns, q) joint history at target_stamp_ns.
+
+    Returns None when history is empty, target_stamp_ns <= 0, target_stamp_ns falls
+    outside [t_min - max_extrap_s, t_max + max_extrap_s], or the bracketing sample gap
+    exceeds max_gap_s. Within [t_min - max_extrap_s, t_min) or (t_max, t_max + max_extrap_s],
+    returns the nearest boundary sample rather than extrapolating noise.
+    """
+    t_tgt = int(target_stamp_ns)
+    if not history or t_tgt <= 0 or max_gap_s <= 0.0 or max_extrap_s < 0.0:
+        return None
+
+    max_gap_ns = int(round(float(max_gap_s) * 1e9))
+    max_extrap_ns = int(round(float(max_extrap_s) * 1e9))
+
+    # Fast path for already-ordered monotonic buffers (e.g. 2500-sample 1 kHz /joint_states deque):
+    # inspect endpoints and binary-search directly without O(N log N) dict/sort overhead.
+    fast_ok = False
+    n = len(history)
+    if n >= 1:
+        first_item = history[0]
+        last_item = history[-1]
+        if (len(first_item) == 2 and len(last_item) == 2
+                and int(first_item[0]) > 0 and int(last_item[0]) >= int(first_item[0])):
+            # Check strict monotonicity only if small or validate around bracket
+            fast_ok = True
+            prev_t = 0
+            for item in history:
+                if len(item) != 2:
+                    fast_ok = False
+                    break
+                ti = int(item[0])
+                qi = item[1]
+                if ti <= prev_t or qi is None or len(qi) == 0:
+                    fast_ok = False
+                    break
+                prev_t = ti
+
+    if fast_ok:
+        t_min, t_max = int(history[0][0]), int(history[-1][0])
+        if t_tgt < t_min:
+            return [float(v) for v in history[0][1]] if (t_min - t_tgt) <= max_extrap_ns else None
+        if t_tgt > t_max:
+            return [float(v) for v in history[-1][1]] if (t_tgt - t_max) <= max_extrap_ns else None
+        lo, hi = 0, n - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if int(history[mid][0]) <= t_tgt:
+                lo = mid
+            else:
+                hi = mid - 1
+        t0 = int(history[lo][0])
+        if t0 == t_tgt:
+            return [float(v) for v in history[lo][1]]
+        t1 = int(history[lo + 1][0])
+        dt = t1 - t0
+        if dt <= 0 or dt > max_gap_ns:
+            return None
+        q0, q1 = history[lo][1], history[lo + 1][1]
+        if len(q0) != len(q1):
+            return None
+        alpha = float(t_tgt - t0) / float(dt)
+        return [float(a + alpha * (b - a)) for a, b in zip(q0, q1)]
+
+    dedup: Dict[int, List[float]] = {}
+    for item in history:
+        if len(item) != 2:
+            continue
+        t_ns, q = int(item[0]), item[1]
+        if t_ns > 0 and q is not None and len(q) > 0:
+            dedup[t_ns] = [float(v) for v in q]
+    if not dedup:
+        return None
+
+    stamps = sorted(dedup.keys())
+    t_min, t_max = stamps[0], stamps[-1]
+
+    if t_tgt < t_min:
+        if (t_min - t_tgt) <= max_extrap_ns:
+            return list(dedup[t_min])
+        return None
+    if t_tgt > t_max:
+        if (t_tgt - t_max) <= max_extrap_ns:
+            return list(dedup[t_max])
+        return None
+
+    # Exact match or bracketing linear interpolation in [t_min, t_max]
+    lo, hi = 0, len(stamps) - 1
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if stamps[mid] <= t_tgt:
+            lo = mid
+        else:
+            hi = mid - 1
+
+    t0 = stamps[lo]
+    if t0 == t_tgt:
+        return list(dedup[t0])
+    t1 = stamps[lo + 1]
+    dt = t1 - t0
+    if dt <= 0 or dt > max_gap_ns:
+        return None
+    q0, q1 = dedup[t0], dedup[t1]
+    if len(q0) != len(q1):
+        return None
+    alpha = float(t_tgt - t0) / float(dt)
+    return [float(a + alpha * (b - a)) for a, b in zip(q0, q1)]
+
+
 def estimate_rack_pose_in_base(observations: Sequence[dict], K: np.ndarray,
                                T_base_flange: np.ndarray,
-                               rack_type: str, expected_id: int) -> Tuple[bool, dict]:
+                               rack_type: str, expected_id: int,
+                               require_min_tags: int = 2) -> Tuple[bool, dict]:
     """High-precision multi-tag rack pose in base_link frame using tag-centroid pinhole Gauss-Newton
-    (immune to black-border anti-aliasing erosion for N>=3 tags) with multi-tag corner solvePnP
-    fallback for N==2.
+    (immune to black-border anti-aliasing erosion for N>=3 tags) with real 8-corner cv2.solvePnP
+    fallback for N==2 (when require_min_tags <= 2).
 
-    Returns (ok, info) with exact 3D tag_base_xyz, tube_base_xyz, rack_yaw_rad, reproj_rmse_px.
+    Returns (ok, info) with exact 3D tag_base_xyz, tube_base_xyz, rack_yaw_rad,
+    reproj_rmse_px (or None if uncomputed), rmse_computed, and tag_count.
     """
     ok, reason, dyaw_init = validate_rack_observations(observations, rack_type=rack_type, expected_id=expected_id)
     if not ok:
@@ -411,7 +558,12 @@ def estimate_rack_pose_in_base(observations: Sequence[dict], K: np.ndarray,
 
     spec = RACK_SPECS[rack_type]
     pitch_m = float(spec['signed_pitch_mm']) / 1000.0
+    depth_m = float(spec.get('tag_to_tube_depth_m', TAG_TO_TUBE_DEPTH_M))
+    up_m = float(spec.get('tag_to_tube_up_m', TAG_TO_TUBE_UP_M))
     ordered = sorted(observations, key=lambda o: int(o['id']))
+    if len(ordered) < int(require_min_tags):
+        return False, dict(reason=f'insufficient_tags_for_precision_pnp:{len(ordered)}<{int(require_min_tags)}')
+
     by_id = {int(o['id']): o for o in ordered}
     target_obs = by_id[int(expected_id)]
 
@@ -429,6 +581,12 @@ def estimate_rack_pose_in_base(observations: Sequence[dict], K: np.ndarray,
     yaw_init = float(dyaw_init or 0.0)
 
     has_centers = all('center_px' in o for o in ordered)
+    has_corners = all(
+        isinstance(o.get('corners_px'), (list, tuple)) and len(o['corners_px']) == 4
+        for o in ordered
+    )
+    rmse_px: Optional[float]
+    rmse_computed: bool
     if has_centers and len(ordered) >= 3:
         # 4-DOF Gauss-Newton over horizontal rack model (tx_b, ty_b, tz_b, yaw_b):
         # Tag i center in base_link = [tx_b, ty_b, tz_b] + s_i * [sin(yaw_b), -cos(yaw_b), 0]
@@ -472,22 +630,68 @@ def estimate_rack_pose_in_base(observations: Sequence[dict], K: np.ndarray,
             return False, dict(reason=f'rack_pnp_high_reproj:{rmse_px:.2f}px')
         tag_base = state[:3]
         rack_yaw = wrap_angle(float(state[3]))
+        rmse_computed = True
         method = 'multi_tag_centroid_gn'
+    elif has_corners:
+        # Real 8-corner (or 4*N-corner) planar cv2.solvePnP when N==2 (or center_px absent).
+        # Never fabricates reproj_rmse_px = 0.0.
+        half = TAG_SIZE_M * 0.5
+        obj_pts = []
+        img_pts = []
+        quads_valid = True
+        for o in ordered:
+            s_i = (int(o['id']) - int(expected_id)) * pitch_m
+            cpx = np.array(o['corners_px'], dtype=np.float64).reshape(4, 2)
+            mean_uv = cpx.mean(axis=0)
+            seen_quads = set()
+            for uv in cpx:
+                sx = 1.0 if float(uv[0] - mean_uv[0]) >= 0.0 else -1.0
+                sy = 1.0 if float(uv[1] - mean_uv[1]) >= 0.0 else -1.0
+                seen_quads.add((sx, sy))
+                obj_pts.append([s_i + sx * half, sy * half, 0.0])
+                img_pts.append([float(uv[0]), float(uv[1])])
+            if len(seen_quads) != 4:
+                quads_valid = False
+                break
+        if not quads_valid:
+            return False, dict(reason='corner_pnp_degenerate_quad')
+        obj_arr = np.array(obj_pts, dtype=np.float64)
+        img_arr = np.array(img_pts, dtype=np.float64)
+        dist = np.zeros(5, dtype=np.float64)
+        ok_pnp, rvec, tvec = cv2.solvePnP(obj_arr, img_arr, K, dist, flags=cv2.SOLVEPNP_ITERATIVE)
+        if not ok_pnp or tvec is None or not np.isfinite(tvec).all():
+            return False, dict(reason='corner_pnp_failed')
+        t_opt = tvec.reshape(3)
+        if float(t_opt[2]) <= 0.02:
+            return False, dict(reason='corner_pnp_failed')
+        proj, _ = cv2.projectPoints(obj_arr, rvec, tvec, K, dist)
+        err_px = proj.reshape(-1, 2) - img_arr
+        rmse_px = float(np.sqrt(np.mean(np.sum(err_px * err_px, axis=1))))
+        R_opt_rack, _ = cv2.Rodrigues(rvec)
+        tag_base = T_base_opt[:3, :3] @ t_opt + T_base_opt[:3, 3]
+        x_rack_b = T_base_opt[:3, :3] @ R_opt_rack[:, 0]
+        rack_yaw = wrap_angle(math.atan2(float(x_rack_b[0]), float(-x_rack_b[1])))
+        if rmse_px > 2.5 or abs(rack_yaw) > math.radians(20.0):
+            return False, dict(reason=f'corner_pnp_high_reproj:{rmse_px:.2f}px')
+        rmse_computed = True
+        method = 'multi_tag_corner_pnp_fallback'
     else:
-        # Fallback when only 2 tags or legacy observations without center_px
+        # Legacy observations without corners_px/center_px: never fabricate 0.0 px RMSE.
         tag_base = p_base_init
         rack_yaw = wrap_angle(yaw_init)
-        rmse_px = 0.0
+        rmse_px = None
+        rmse_computed = False
         method = 'multi_tag_slope_fallback'
 
     u_in = np.array([math.cos(rack_yaw), math.sin(rack_yaw), 0.0], dtype=np.float64)
-    tube_base = tag_base + TAG_TO_TUBE_DEPTH_M * u_in + np.array([0.0, 0.0, TAG_TO_TUBE_UP_M], dtype=np.float64)
+    tube_base = tag_base + depth_m * u_in + np.array([0.0, 0.0, up_m], dtype=np.float64)
     return True, dict(
         method=method,
         tag_base_xyz=[round(float(v), 6) for v in tag_base],
         tube_base_xyz=[round(float(v), 6) for v in tube_base],
         rack_yaw_rad=round(float(rack_yaw), 5),
-        reproj_rmse_px=round(float(rmse_px), 3),
+        reproj_rmse_px=None if rmse_px is None else round(float(rmse_px), 3),
+        rmse_computed=bool(rmse_computed),
         tag_count=len(ordered),
     )
 

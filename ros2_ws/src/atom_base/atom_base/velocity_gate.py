@@ -16,11 +16,19 @@ from .velocity_policy import VelocityPolicy
 
 
 class VelocityGate(Node):
+    # Under use_sim_time, conservatively lag published control_state stamp_ns by 20 ms
+    # (strictly post-enable and strictly monotonic) to avoid cross-process /clock DDS races
+    # without relaxing atom_base.measurements.fresh(). Real hardware (use_sim_time=False) uses exact now.
+    SIM_CLOCK_SKEW_GUARD_NS = 20_000_000
+
     def __init__(self):
         super().__init__('base_velocity_gate')
         self.declare_parameter('require_scan', True)
         self.declare_parameter('stop_dist', 0.40)
         self.scan_stamp_ns = 0
+        self._last_status_stamp_ns = 0
+        self._last_status_state = None
+        self._state_change_ns = 0
         self.policy = VelocityPolicy(require_scan=self.get_parameter('require_scan').value)
         self.scan_pair = configure_gazebo_pair(self, required=self.policy.require_scan)
         self.pub = self.create_publisher(Twist, '/atom/base/cmd_vel', 10)
@@ -51,21 +59,26 @@ class VelocityGate(Node):
     def stop(self, msg):
         if msg.data:
             self.policy.stop()
+            self._state_change_ns = self.get_clock().now().nanoseconds
             self.tick()
 
     def reset(self, req, resp):
         self.policy.reset()
+        self._state_change_ns = self.get_clock().now().nanoseconds
         resp.success, resp.message = True, 'Stop reset; base remains disabled, select owner then enable explicitly'
         self.tick()
         return resp
 
     def select(self, req, resp):
         self.policy.select('fine' if req.data else 'nav')
+        self._state_change_ns = self.get_clock().now().nanoseconds
         resp.success, resp.message = True, 'Source selected; base disabled and buffered commands cleared'
         return resp
 
     def enable(self, req, resp):
         resp.success = self.policy.enable(req.data)
+        if resp.success:
+            self._state_change_ns = self.get_clock().now().nanoseconds
         resp.message = 'Updated; a fresh command is required' if resp.success else 'Reset software stop first'
         return resp
 
@@ -106,11 +119,31 @@ class VelocityGate(Node):
         stopped = Bool(data=self.policy.stopped)
         self.stopped_pub.publish(stopped)
         self.legacy_pub.publish(stopped)
-        self.status_pub.publish(String(data=json.dumps({
-            'stamp_ns': now, 'stopped': self.policy.stopped, 'enabled': self.policy.enabled,
-            'owner': self.policy.source, 'v': msg.linear.x, 'w': msg.angular.z,
-            'scope': 'base output and integrated gripper; no physical arm driver started',
-        })))
+        use_sim = bool(self.get_parameter('use_sim_time').value)
+        skew_guard = getattr(self, 'SIM_CLOCK_SKEW_GUARD_NS', 20_000_000)
+        pub_ns = (now - skew_guard) if (use_sim and now > skew_guard) else now
+        state_key = (self.policy.stopped, self.policy.enabled, self.policy.source)
+        last_ns = getattr(self, '_last_status_stamp_ns', 0)
+        last_state = getattr(self, '_last_status_state', None)
+        change_ns = getattr(self, '_state_change_ns', 0)
+        if self.policy.stopped or not self.policy.enabled:
+            if pub_ns > last_ns or state_key != last_state or self.policy.stopped:
+                emit_ns = pub_ns if pub_ns > last_ns else now
+                self._last_status_stamp_ns = max(last_ns, emit_ns)
+                self._last_status_state = state_key
+                self.status_pub.publish(String(data=json.dumps({
+                    'stamp_ns': emit_ns, 'stopped': self.policy.stopped, 'enabled': self.policy.enabled,
+                    'owner': self.policy.source, 'v': msg.linear.x, 'w': msg.angular.z,
+                    'scope': 'base output and integrated gripper; no physical arm driver started',
+                })))
+        elif pub_ns > last_ns and (not use_sim or pub_ns > change_ns):
+            self._last_status_stamp_ns = pub_ns
+            self._last_status_state = state_key
+            self.status_pub.publish(String(data=json.dumps({
+                'stamp_ns': pub_ns, 'stopped': self.policy.stopped, 'enabled': self.policy.enabled,
+                'owner': self.policy.source, 'v': msg.linear.x, 'w': msg.angular.z,
+                'scope': 'base output and integrated gripper; no physical arm driver started',
+            })))
 
 
 def main(args=None):

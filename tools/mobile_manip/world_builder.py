@@ -54,13 +54,21 @@ def resolve_mesh_uri(uri_text: str) -> str:
 
 def build_robot_model(spawn_xyz=(0.0, 0.0, 0.0005), spawn_yaw=0.0,
                       trace_path: Path = None, camera_rate: float = 2.0,
-                      strip_gpu_lidars: bool = True):
+                      strip_gpu_lidars: bool = True,
+                      finger_contact_model: str = 'v_cradle_pad'):
+    if finger_contact_model not in ('v_cradle_pad', 'flat_audited'):
+        raise ValueError(
+            f'Unsupported finger_contact_model={finger_contact_model!r}; '
+            "expected 'v_cradle_pad' or 'flat_audited'"
+        )
     xacro_path = (
         WS_INSTALL / 'atom_mobile_description/share/atom_mobile_description/urdf/'
         'atom_mobile_dart.urdf.xacro'
     )
     urdf_xml = subprocess.check_output([
-        'xacro', str(xacro_path), f'camera_update_rate:={camera_rate}',
+        'xacro', str(xacro_path),
+        f'camera_update_rate:={camera_rate}',
+        f'finger_contact_model:={finger_contact_model}',
     ])
     with tempfile.NamedTemporaryFile('wb', suffix='.urdf', delete=False) as tf:
         tf.write(urdf_xml)
@@ -271,6 +279,34 @@ def build_station_rack(name: str, base_x: float, base_y: float, *, yaw: float = 
                   <geometry><cylinder><radius>{TUBE_RAD:.6f}</radius><length>{TUBE_LEN:.6f}</length></cylinder></geometry>
                   <surface><friction><ode><mu>0.4</mu><mu2>0.4</mu2></ode></friction></surface>
                 </collision>"""))
+
+    # Offline-audit-only Gazebo contact sensors on rack panel (never consumed by any controller!):
+    #   (a) rack_guide_contact    : tube vs guide-plate wall collisions (all guide_*)
+    #   (b) rack_seat_contact     : tube vs seat_col support contact
+    #   (c) rack_neighbor_contact : ANY robot link or transfer_tube vs neighbor_tube*_col
+    def _add_rack_contact_sensor(sensor_name: str, topic_suffix: str, col_names):
+        if not col_names:
+            return
+        cols_xml = '\n'.join(f'          <collision>{cn}</collision>' for cn in col_names)
+        panel.append(ET.fromstring(f"""
+        <sensor name="{sensor_name}" type="contact">
+          <always_on>true</always_on>
+          <update_rate>1000</update_rate>
+          <topic>/atom/audit/{name}/{topic_suffix}</topic>
+          <contact>
+{cols_xml}
+          </contact>
+        </sensor>"""))
+
+    guide_cols = [c.get('name') for c in panel.findall('collision') if c.get('name', '').startswith('guide_')]
+    _add_rack_contact_sensor('rack_guide_contact', 'guide_contact', guide_cols)
+    _add_rack_contact_sensor('rack_seat_contact', 'seat_contact', ['seat_col'])
+    if physical_neighbor_tubes:
+        neighbor_cols = [
+            c.get('name') for c in panel.findall('collision')
+            if c.get('name', '').startswith('neighbor_tube')
+        ]
+        _add_rack_contact_sensor('rack_neighbor_contact', 'neighbor_contact', neighbor_cols)
 
     # Add lab workbench pedestal beneath rack (front edge X_world = base_x + 0.888 m,
     # flush with rack front panel -> +13.5 mm clearance to d435i_body and >0.54 m to TRACER bumper)

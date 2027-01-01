@@ -1,68 +1,41 @@
 {
   "mode": "m4_ros2_fullstack_nominal",
+  "schema_valid": true,
+  "schema_error": null,
   "metrics": {
     "coordinator_final_state": "COMPLETE",
+    "finger_contact_model": "v_cradle_pad",
     "hole_mode": "drawing_15_6mm",
     "physical_neighbor_tubes": true,
-    "total_sim_time_s": 353.11,
     "required_nodes_online": 15,
     "required_nodes_total": 15,
     "tf_unique": true,
-    "nav2_plans_received": 922,
-    "nav2_max_plan_poses": 73,
-    "scan_low_only_detections_during_b_nav": 24,
-    "min_scan_low_during_b_nav_m": 0.406,
+    "nav2_plans_received": 1169,
+    "nav2_max_plan_poses": 74,
     "fine_adjust_runs": [
       {
-        "dx_req_mm": 260.22,
-        "dy_req_mm": -13.44,
-        "dyaw_deg": -0.36,
+        "dx_req_mm": 221.87,
+        "dy_req_mm": -229.04,
+        "dyaw_deg": -8.59,
         "yaw_source": "multi_tag_normal",
         "holding": false,
-        "attempts": 3,
-        "retries": 2,
+        "attempts": 1,
+        "retries": 0,
         "attempt_statuses": [
-          "status_6",
-          "status_6",
           "succeeded"
         ],
         "ok": true
       },
       {
-        "dx_req_mm": 22.77,
-        "dy_req_mm": 10.8,
-        "dyaw_deg": 0.08,
-        "yaw_source": "multi_tag_normal",
-        "holding": false,
-        "attempts": 5,
-        "retries": 4,
-        "attempt_statuses": [
-          "status_6",
-          "status_6",
-          "status_6",
-          "status_6",
-          "succeeded"
-        ],
-        "ok": true
-      },
-      {
-        "dx_req_mm": 187.14,
-        "dy_req_mm": -15.1,
-        "dyaw_deg": -10.28,
+        "dx_req_mm": 176.09,
+        "dy_req_mm": -96.78,
+        "dyaw_deg": -12.96,
         "yaw_source": "multi_tag_normal",
         "holding": true,
-        "attempts": 10,
-        "retries": 9,
+        "attempts": 2,
+        "retries": 1,
         "attempt_statuses": [
-          "status_6",
-          "status_6",
-          "status_6",
-          "status_6",
-          "status_6",
-          "rejected",
-          "status_6",
-          "status_6",
-          "status_6",
+          "status_timeout",
           "succeeded"
         ],
         "ok": true
@@ -72,106 +45,124 @@
       "station_a_opentrons_pre": {
         "tag_id": 2,
         "rack_type": "small",
-        "dx_vis_mm": 260.22,
-        "dy_vis_mm": -13.44,
+        "dx_vis_mm": 221.87,
+        "dy_vis_mm": -229.04,
         "optical_mm": [
-          13.44,
-          0.6,
-          500.24
+          229.04,
+          0.43,
+          461.89
         ],
-        "tag_yaw_rad": -0.1573,
-        "rack_dyaw_rad": -0.00633,
-        "seq": 15,
-        "stamp_ns": 20000000000,
-        "visible_ids": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
-        "age_s": 0.116
-      },
-      "station_a_opentrons_docked": {
-        "tag_id": 2,
-        "rack_type": "small",
-        "dx_vis_mm": 17.88,
-        "dy_vis_mm": 0.61,
-        "optical_mm": [
-          -0.61,
-          0.16,
-          257.9
-        ],
-        "tag_yaw_rad": -0.009,
-        "rack_dyaw_rad": -0.00159,
-        "seq": 51,
-        "stamp_ns": 66000000000,
-        "visible_ids": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
-        "age_s": 0.108
-      },
-      "station_b_dynapro_pre": {
-        "tag_id": 1,
-        "rack_type": "small",
-        "dx_vis_mm": 187.14,
-        "dy_vis_mm": -15.1,
-        "optical_mm": [
-          15.1,
-          38.65,
-          427.16
-        ],
-        "tag_yaw_rad": -0.168,
-        "rack_dyaw_rad": -0.17935,
-        "seq": 213,
-        "stamp_ns": 272500000000,
-        "visible_ids": [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
-        "age_s": 0.022
-      },
-      "station_b_dynapro_docked": {
-        "tag_id": 1,
-        "rack_type": "small",
-        "dx_vis_mm": 10.03,
-        "dy_vis_mm": 6.43,
-        "optical_mm": [
-          -6.43,
-          37.96,
-          250.05
-        ],
-        "tag_yaw_rad": 0.0005,
-        "rack_dyaw_rad": -0.00735,
-        "seq": 252,
-        "stamp_ns": 322500000000,
+        "tag_yaw_rad": -0.1729,
+        "rack_dyaw_rad": -0.14988,
+        "seq": 30,
+        "stamp_ns": 31500000000,
         "visible_ids": [
           0,
           1,
           2,
           3
         ],
-        "age_s": 0.029
+        "age_s": 0.031
+      },
+      "station_a_opentrons_docked": {
+        "tag_id": 2,
+        "rack_type": "small",
+        "dx_vis_mm": 11.94,
+        "dy_vis_mm": -7.27,
+        "optical_mm": [
+          7.27,
+          0.37,
+          251.96
+        ],
+        "tag_yaw_rad": -0.0151,
+        "rack_dyaw_rad": -0.01541,
+        "seq": 54,
+        "stamp_ns": 62000000000,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "age_s": 0.105
+      },
+      "station_b_dynapro_pre": {
+        "tag_id": 1,
+        "rack_type": "small",
+        "dx_vis_mm": 176.09,
+        "dy_vis_mm": -96.78,
+        "optical_mm": [
+          96.78,
+          38.4,
+          416.11
+        ],
+        "tag_yaw_rad": -0.2424,
+        "rack_dyaw_rad": -0.22612,
+        "seq": 271,
+        "stamp_ns": 301500000000,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "age_s": 0.036
+      },
+      "station_b_dynapro_docked": {
+        "tag_id": 1,
+        "rack_type": "small",
+        "dx_vis_mm": 13.77,
+        "dy_vis_mm": 9.77,
+        "optical_mm": [
+          -9.77,
+          38.16,
+          253.79
+        ],
+        "tag_yaw_rad": -0.0003,
+        "rack_dyaw_rad": 0.00901,
+        "seq": 307,
+        "stamp_ns": 345000000000,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "age_s": 0.103
       }
     },
-    "carry_window_s": [
-      80.92,
-      342.22
+    "include_low_tray": true,
+    "tray_xy_m": [
+      0.15,
+      0.78
     ],
-    "carry_bilateral_contact_pct": 99.839,
-    "carry_median_pair_diff_mm": 0.0013,
-    "carry_p99_pair_diff_mm": 0.04584,
+    "paired_scan_count_during_b_nav": 1781,
+    "scan_low_only_detections_during_b_nav": 38,
+    "min_paired_delta_m": -3.6765,
+    "max_paired_dt_s": 0.0,
+    "min_scan_low_during_b_nav_m": 0.379,
+    "plan_y_at_tray_x_median_m": 1.4571,
+    "plan_y_at_tray_x_samples": 393,
+    "crossed_tray_x": true,
+    "robot_xy_at_tray_x_m": [
+      0.15,
+      1.3392
+    ],
+    "robot_y_at_tray_x_m": 1.3392,
+    "min_base_to_tray_m": 0.2975,
+    "total_sim_time_s": 376.75,
+    "carry_window_s": [
+      79.588,
+      363.677
+    ],
+    "carry_bilateral_contact_pct": 99.9993,
+    "carry_median_pair_diff_mm": 0.00168,
+    "carry_p99_pair_diff_mm": 0.05177,
     "tube_final_xyz_mm": [
-      -682.41,
-      2171.11,
-      1064.31
+      -682.5021,
+      2171.2434,
+      1063.5
     ],
     "dst_slot1_nominal_xyz_mm": [
       -682.5,
@@ -179,19 +170,60 @@
       1063.5
     ],
     "dst_slot1_err_xyz_mm": [
-      0.09,
-      0.06,
-      0.81
+      0.00207,
+      0.19344,
+      0.0
     ],
-    "dst_slot1_radial_err_mm": 0.108,
-    "pick_guide_samples": 1842,
-    "pick_guide_over_0_30mm": 94,
-    "pick_guide_max_radial_mm": 0.324,
-    "place_guide_samples": 10875,
+    "dst_slot1_radial_err_mm": 0.19346,
+    "pick_guide_samples": 80577,
+    "pick_guide_over_0_30mm": 0,
+    "pick_guide_max_radial_mm": 0.13631,
+    "place_guide_samples": 14173,
     "place_guide_over_0_30mm": 0,
-    "place_guide_max_radial_mm": 0.251,
+    "place_guide_max_radial_mm": 0.25778,
+    "entered_bore_while_held": true,
+    "seat_supported_before_release": true,
+    "release_auth_seen": true,
+    "bore_entry_s": 362.578,
+    "seat_first_support_s": 365.448,
+    "release_auth_first_s": 366.682,
+    "last_bilateral_contact_s": 366.744,
+    "last_any_contact_s": 366.745,
+    "release_drop_mm": 0.00446,
+    "release_max_abs_vz_m_s": 0.00984,
+    "max_insert_axial_slip_mm": 0.6735,
+    "guide_wall_pts": 0,
+    "guide_wall_contact_steps": 0,
+    "guide_wall_max_depth_mm": 0.0,
+    "seat_contact_steps": 89188,
+    "seat_max_depth_mm": 0.00975,
     "neighbor_tube_contact_steps": 0,
+    "neighbor_max_depth_mm": 0.0,
     "final_released_contact_steps": 0
+  },
+  "checks": {
+    "schema_valid": true,
+    "carry_bilateral": true,
+    "carry_sync": true,
+    "dst_radial_err": true,
+    "dst_z_err": true,
+    "pick_guide_present": true,
+    "pick_guide_clearance": true,
+    "place_guide_present": true,
+    "place_guide_clearance": true,
+    "entered_bore_while_held": true,
+    "seat_supported_before_release": true,
+    "release_auth_seen": true,
+    "release_drop": true,
+    "release_vz": true,
+    "insert_axial_slip": true,
+    "neighbor_zero": true,
+    "final_released_zero": true,
+    "coordinator_complete": true,
+    "required_nodes_online": true,
+    "tf_unique": true,
+    "nav2_plans": true,
+    "low_obstacle_paired_detected": true
   },
   "tf_parents": {
     "base_link": [
@@ -238,67 +270,62 @@
       "detail": "Coordinator ready"
     },
     {
-      "t_s": 1.207,
+      "t_s": 1.258,
       "state": "SAFETY_RESET",
       "detail": "Clearing initial software stop via /atom/safety/reset"
     },
     {
-      "t_s": 1.28,
+      "t_s": 1.356,
       "state": "INIT_STOW",
       "detail": "Stowing arm and opening gripper via manip_skill_server"
     },
     {
-      "t_s": 6.695,
+      "t_s": 5.633,
       "state": "NAV_TO_STATION_A_OPENTRONS",
       "detail": "Nav2 -> station_a_opentrons pre_dock [1.43, -1.05, 0.0]"
     },
     {
-      "t_s": 14.67,
+      "t_s": 26.215,
       "state": "OBSERVE_STATION_A_OPENTRONS",
       "detail": "Observing Tag 2 at pre_dock"
     },
     {
-      "t_s": 20.118,
+      "t_s": 31.539,
       "state": "FINE_ADJUST_STATION_A_OPENTRONS",
-      "detail": "atom_base/fine_adjust pass=1 dx=+260.2 dy=-13.4mm dyaw=0.4d"
+      "detail": "atom_base/fine_adjust pass=1 dx=+221.9 dy=-229.0mm dyaw=8.6d"
     },
     {
-      "t_s": 40.556,
-      "state": "FINE_ADJUST_STATION_A_OPENTRONS",
-      "detail": "atom_base/fine_adjust pass=2 dx=+22.8 dy=+10.8mm dyaw=0.1d"
-    },
-    {
-      "t_s": 66.113,
+      "t_s": 62.108,
       "state": "PICK_A",
-      "detail": "Picking Tag 2 comp=(+17.9,+0.6)mm"
+      "detail": "Picking Tag 2 comp=(+11.9,-7.3)mm"
     },
     {
-      "t_s": 94.163,
+      "t_s": 89.638,
       "state": "NAV_TO_STATION_B_DYNAPRO",
       "detail": "Nav2 -> station_b_dynapro corridor via[0] [1.55, 0.85, 2.85]"
     },
     {
-      "t_s": 156.349,
+      "t_s": 164.564,
       "state": "NAV_TO_STATION_B_DYNAPRO",
       "detail": "Nav2 -> station_b_dynapro pre_dock [-0.65, 1.13, 1.5707963]"
     },
     {
-      "t_s": 264.721,
+      "t_s": 294.702,
       "state": "OBSERVE_STATION_B_DYNAPRO",
       "detail": "Observing Tag 1 at pre_dock"
     },
     {
-      "t_s": 272.527,
+      "t_s": 301.542,
       "state": "FINE_ADJUST_STATION_B_DYNAPRO",
-      "detail": "atom_base/fine_adjust pass=1 dx=+187.1 dy=-15.1mm dyaw=10.3d"
+      "detail": "atom_base/fine_adjust pass=1 dx=+176.1 dy=-96.8mm dyaw=13.0d"
     },
     {
-      "t_s": 322.536,
+      "t_s": 345.114,
       "state": "PLACE_B",
-      "detail": "Placing Tag 1 comp=(+10.0,+6.4)mm"
+      "detail": "Placing Tag 1 comp=(+13.8,+9.8)mm"
     },
     {
-      "t_s": 352.937,
+      "t_s": 376.523,
       "state": "COMPLETE",
       "detail": "End-to-end ROS 2 transfer station_a_opentrons -> station_b_dynapro succeeded"
     }
@@ -306,53 +333,53 @@
   "keyframes": {
     "INIT_STOW": {
       "file": "01_init_stow.hud.png",
-      "sim_time_s": 1.29
+      "sim_time_s": 1.36
     },
     "NAV_TO_STATION_A_OPENTRONS": {
       "file": "02_nav_to_station_a_opentrons.hud.png",
-      "sim_time_s": 6.72
+      "sim_time_s": 5.66
     },
     "OBSERVE_STATION_A_OPENTRONS": {
       "file": "03_observe_station_a_opentrons.hud.png",
-      "sim_time_s": 14.67
+      "sim_time_s": 26.23
     },
     "FINE_ADJUST_STATION_A_OPENTRONS": {
       "file": "04_fine_adjust_station_a_opentrons.hud.png",
-      "sim_time_s": 20.14
+      "sim_time_s": 31.58
     },
     "PICK_A": {
       "file": "05_pick_a.hud.png",
-      "sim_time_s": 66.12
+      "sim_time_s": 62.11
     },
     "NAV_TO_STATION_B_DYNAPRO": {
       "file": "06_nav_to_station_b_dynapro.hud.png",
-      "sim_time_s": 94.21
+      "sim_time_s": 89.65
     },
     "OBSERVE_STATION_B_DYNAPRO": {
       "file": "07_observe_station_b_dynapro.hud.png",
-      "sim_time_s": 264.75
+      "sim_time_s": 294.71
     },
     "FINE_ADJUST_STATION_B_DYNAPRO": {
       "file": "08_fine_adjust_station_b_dynapro.hud.png",
-      "sim_time_s": 272.56
+      "sim_time_s": 301.55
     },
     "PLACE_B": {
       "file": "09_place_b.hud.png",
-      "sim_time_s": 322.56
+      "sim_time_s": 345.12
     },
     "COMPLETE": {
       "file": "10_complete.hud.png",
-      "sim_time_s": 352.97
+      "sim_time_s": 376.53
     }
   },
   "video": {
-    "file": "/video_out/ATOM_ros2_fullstack_lab_20261227.mp4",
+    "file": "/workspace/tmp/m4_repeat_run1_20270101/ATOM_ros2_fullstack_lab_20270101.mp4",
     "codec": "avc1",
     "width": 1280,
     "height": 720,
     "fps": 10.0,
-    "decoded_frames": 681,
-    "bytes": 1869791
+    "decoded_frames": 728,
+    "bytes": 1995587
   },
   "all_passed": true
 }

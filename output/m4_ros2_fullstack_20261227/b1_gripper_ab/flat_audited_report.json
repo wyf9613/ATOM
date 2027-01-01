@@ -1,0 +1,548 @@
+{
+  "mode": "b1_fixed_base_insertion_bench",
+  "config": {
+    "finger_model": "flat_audited",
+    "dx_mm": 10.0,
+    "dy_mm": 6.4,
+    "dyaw_deg": -0.12,
+    "base_spawn_xyz_yaw": [
+      -0.009985,
+      -0.00835,
+      0.0005,
+      0.002094
+    ],
+    "camera_rate": 4.0
+  },
+  "total_wall_s": 293.06,
+  "sequence_ok": true,
+  "steps": [
+    {
+      "request_id": "init_stow",
+      "operation": 0,
+      "slot_id": 0,
+      "accepted": true,
+      "success": true,
+      "status": 4,
+      "error_code": "",
+      "message": "Arm in STOW, gripper open",
+      "sim_s": 5.44,
+      "wall_s": 20.1
+    },
+    {
+      "request_id": "observe_a2",
+      "operation": 0,
+      "slot_id": 2,
+      "accepted": true,
+      "success": true,
+      "status": 4,
+      "error_code": "",
+      "message": {
+        "tag_id": 2,
+        "rack_type": "small",
+        "dx_vis_mm": 11.25,
+        "dy_vis_mm": 6.61,
+        "optical_mm": [
+          -6.61,
+          0.26,
+          251.27
+        ],
+        "tag_yaw_rad": -0.0066,
+        "rack_dyaw_rad": -0.00023,
+        "seq": 18,
+        "stamp_ns": 11500000000,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "age_s": 0.034
+      },
+      "sim_s": 5.18,
+      "wall_s": 18.58
+    },
+    {
+      "request_id": "pick_a2",
+      "operation": 1,
+      "slot_id": 2,
+      "accepted": true,
+      "success": true,
+      "status": 4,
+      "error_code": "",
+      "message": {
+        "dx_vis_mm": 11.3,
+        "dy_vis_mm": 6.61,
+        "precision_mode": "exact_6dof_pnp_ik",
+        "rack_pose": {
+          "method": "multi_tag_centroid_gn_avg2",
+          "tag_base_xyz": [
+            0.891995,
+            -0.021011,
+            1.006972
+          ],
+          "tube_base_xyz": [
+            0.930975,
+            -0.021109,
+            1.063472
+          ],
+          "rack_yaw_rad": -0.00255,
+          "reproj_rmse_px": 0.123,
+          "rmse_computed": true,
+          "tag_count": 4,
+          "frame_spread_mm": 0.024
+        },
+        "vis_refine_jump_mm": 0.074,
+        "grasp_msg": "close ok q=-11.84mm C=2/2"
+      },
+      "sim_s": 27.64,
+      "wall_s": 103.16
+    },
+    {
+      "request_id": "observe_b1",
+      "operation": 0,
+      "slot_id": 1,
+      "accepted": true,
+      "success": true,
+      "status": 4,
+      "error_code": "",
+      "message": {
+        "tag_id": 1,
+        "rack_type": "small",
+        "dx_vis_mm": 11.54,
+        "dy_vis_mm": 6.61,
+        "optical_mm": [
+          -6.61,
+          38.51,
+          251.56
+        ],
+        "tag_yaw_rad": -0.0024,
+        "rack_dyaw_rad": -0.00209,
+        "seq": 73,
+        "stamp_ns": 44750000000,
+        "visible_ids": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "age_s": 0.028
+      },
+      "sim_s": 5.61,
+      "wall_s": 21.16
+    },
+    {
+      "request_id": "place_b1",
+      "operation": 2,
+      "slot_id": 1,
+      "accepted": true,
+      "success": true,
+      "status": 4,
+      "error_code": "",
+      "message": {
+        "dx_vis_mm": 11.55,
+        "dy_vis_mm": 6.61,
+        "precision_mode": "exact_6dof_pnp_ik",
+        "rack_pose": {
+          "method": "multi_tag_centroid_gn_avg2",
+          "tag_base_xyz": [
+            0.892015,
+            0.039008,
+            1.007067
+          ],
+          "tube_base_xyz": [
+            0.930994,
+            0.038937,
+            1.063567
+          ],
+          "rack_yaw_rad": -0.00183,
+          "reproj_rmse_px": 0.009,
+          "rmse_computed": true,
+          "tag_count": 3,
+          "frame_spread_mm": 0.049
+        },
+        "vis_refine_jump_mm": 0.101
+      },
+      "sim_s": 32.23,
+      "wall_s": 117.23
+    }
+  ],
+  "phase_history": [
+    {
+      "sim_s": 0.0,
+      "phase": "IDLE"
+    },
+    {
+      "sim_s": 0.923,
+      "phase": "STOW"
+    },
+    {
+      "sim_s": 6.354,
+      "phase": "IDLE"
+    },
+    {
+      "sim_s": 6.364,
+      "phase": "OBSERVE"
+    },
+    {
+      "sim_s": 11.534,
+      "phase": "IDLE"
+    },
+    {
+      "sim_s": 11.546,
+      "phase": "PICK_APPROACH"
+    },
+    {
+      "sim_s": 23.696,
+      "phase": "GRASP_CLOSE"
+    },
+    {
+      "sim_s": 26.319,
+      "phase": "PICK_LIFT_RETREAT"
+    },
+    {
+      "sim_s": 39.178,
+      "phase": "IDLE"
+    },
+    {
+      "sim_s": 39.201,
+      "phase": "OBSERVE"
+    },
+    {
+      "sim_s": 44.781,
+      "phase": "IDLE"
+    },
+    {
+      "sim_s": 44.792,
+      "phase": "PLACE_APPROACH"
+    },
+    {
+      "sim_s": 61.234,
+      "phase": "PLACE_DESCENT"
+    },
+    {
+      "sim_s": 67.073,
+      "phase": "RELEASE"
+    },
+    {
+      "sim_s": 68.342,
+      "phase": "PLACE_RETREAT"
+    },
+    {
+      "sim_s": 77.005,
+      "phase": "STOW"
+    },
+    {
+      "sim_s": 77.006,
+      "phase": "IDLE"
+    }
+  ],
+  "release_auth_events": [
+    {
+      "sim_s": 0.0,
+      "authorized": false
+    },
+    {
+      "sim_s": 67.073,
+      "authorized": true
+    },
+    {
+      "sim_s": 68.342,
+      "authorized": false
+    }
+  ],
+  "recent_tags": [
+    {
+      "sim_s": 67.77,
+      "seq": 113,
+      "stamp_s": 67.75,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 68.519,
+      "seq": 114,
+      "stamp_s": 68.5,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 70.515,
+      "seq": 115,
+      "stamp_s": 70.5,
+      "visible_ids": [
+        0,
+        1,
+        2
+      ],
+      "obs_summary": [
+        {
+          "id": 0,
+          "opt": [
+            -25.44,
+            -0.06,
+            236.55
+          ]
+        },
+        {
+          "id": 1,
+          "opt": [
+            34.84,
+            -0.06,
+            236.81
+          ]
+        },
+        {
+          "id": 2,
+          "opt": [
+            95.17,
+            -0.05,
+            236.74
+          ]
+        }
+      ]
+    },
+    {
+      "sim_s": 71.021,
+      "seq": 116,
+      "stamp_s": 71.0,
+      "visible_ids": [
+        0,
+        1,
+        2
+      ],
+      "obs_summary": [
+        {
+          "id": 0,
+          "opt": [
+            -25.49,
+            -0.09,
+            242.33
+          ]
+        },
+        {
+          "id": 1,
+          "opt": [
+            34.81,
+            -0.06,
+            242.1
+          ]
+        },
+        {
+          "id": 2,
+          "opt": [
+            95.1,
+            -0.08,
+            242.05
+          ]
+        }
+      ]
+    },
+    {
+      "sim_s": 71.27,
+      "seq": 117,
+      "stamp_s": 71.25,
+      "visible_ids": [
+        0,
+        1,
+        2
+      ],
+      "obs_summary": [
+        {
+          "id": 0,
+          "opt": [
+            -25.5,
+            0.08,
+            242.05
+          ]
+        },
+        {
+          "id": 1,
+          "opt": [
+            34.82,
+            0.08,
+            242.05
+          ]
+        },
+        {
+          "id": 2,
+          "opt": [
+            95.25,
+            0.08,
+            242.04
+          ]
+        }
+      ]
+    },
+    {
+      "sim_s": 73.775,
+      "seq": 118,
+      "stamp_s": 73.75,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 74.271,
+      "seq": 119,
+      "stamp_s": 74.25,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 74.521,
+      "seq": 120,
+      "stamp_s": 74.5,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 75.017,
+      "seq": 121,
+      "stamp_s": 75.0,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 76.269,
+      "seq": 122,
+      "stamp_s": 76.25,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 76.779,
+      "seq": 123,
+      "stamp_s": 76.75,
+      "visible_ids": [],
+      "obs_summary": []
+    },
+    {
+      "sim_s": 77.519,
+      "seq": 124,
+      "stamp_s": 77.5,
+      "visible_ids": [],
+      "obs_summary": []
+    }
+  ],
+  "diagnostics": {
+    "rows": 78648,
+    "cols": 33,
+    "sim_end_s": 78.648,
+    "max_1ms_dq_mrad": [
+      0.6511,
+      2.7195,
+      1.9163,
+      3.14,
+      3.14,
+      3.14
+    ],
+    "p99_1ms_dq_mrad": [
+      0.1676,
+      1.2424,
+      0.9228,
+      0.2594,
+      3.14,
+      1.8798
+    ],
+    "release_auth_steps": 1269
+  },
+  "breakdown": {
+    "schema_valid": true,
+    "pick_guide_samples": 29245,
+    "pick_guide_over_0_30mm": 0,
+    "pick_guide_max_radial_mm": 0.26369,
+    "place_guide_samples": 0,
+    "place_guide_over_0_30mm": 0,
+    "place_guide_max_radial_mm": 0.0,
+    "entered_bore_while_held": false,
+    "seat_supported_before_release": false,
+    "release_auth_seen": false,
+    "release_drop_mm": null,
+    "release_max_abs_vz_m_s": null,
+    "max_insert_axial_slip_mm": null,
+    "guide_wall_pts": 50879,
+    "guide_wall_contact_steps": 15464,
+    "guide_wall_max_depth_mm": 0.36869,
+    "seat_contact_steps": 25820,
+    "neighbor_tube_contact_steps": 179,
+    "final_released_contact_steps": 0,
+    "dst_slot1_radial_err_mm": 108.02775,
+    "all_passed": false
+  },
+  "grade_nominal_trace": {
+    "schema_valid": true,
+    "schema_error": null,
+    "metrics": {
+      "total_sim_time_s": 78.648,
+      "carry_window_s": [
+        28.255,
+        67.307
+      ],
+      "carry_bilateral_contact_pct": 99.4546,
+      "carry_median_pair_diff_mm": 0.00044,
+      "carry_p99_pair_diff_mm": 0.05831,
+      "tube_final_xyz_mm": [
+        899.4232,
+        -73.3408,
+        1074.0
+      ],
+      "dst_slot1_nominal_xyz_mm": [
+        921.05,
+        32.5,
+        1063.5
+      ],
+      "dst_slot1_err_xyz_mm": [
+        21.6268,
+        105.84081,
+        10.49999
+      ],
+      "dst_slot1_radial_err_mm": 108.02775,
+      "pick_guide_samples": 29245,
+      "pick_guide_over_0_30mm": 0,
+      "pick_guide_max_radial_mm": 0.26369,
+      "place_guide_samples": 0,
+      "place_guide_over_0_30mm": 0,
+      "place_guide_max_radial_mm": 0.0,
+      "entered_bore_while_held": false,
+      "seat_supported_before_release": false,
+      "release_auth_seen": false,
+      "bore_entry_s": null,
+      "seat_first_support_s": null,
+      "release_auth_first_s": null,
+      "last_bilateral_contact_s": null,
+      "last_any_contact_s": null,
+      "release_drop_mm": null,
+      "release_max_abs_vz_m_s": null,
+      "max_insert_axial_slip_mm": null,
+      "guide_wall_pts": 50879,
+      "guide_wall_contact_steps": 15464,
+      "guide_wall_max_depth_mm": 0.36869,
+      "seat_contact_steps": 25820,
+      "seat_max_depth_mm": 0.0077,
+      "neighbor_tube_contact_steps": 179,
+      "neighbor_max_depth_mm": 0.00496,
+      "final_released_contact_steps": 0
+    },
+    "checks": {
+      "schema_valid": true,
+      "carry_bilateral": true,
+      "carry_sync": true,
+      "dst_radial_err": false,
+      "dst_z_err": false,
+      "pick_guide_present": true,
+      "pick_guide_clearance": true,
+      "place_guide_present": false,
+      "place_guide_clearance": true,
+      "entered_bore_while_held": false,
+      "seat_supported_before_release": false,
+      "release_auth_seen": false,
+      "release_drop": false,
+      "release_vz": false,
+      "insert_axial_slip": false,
+      "neighbor_zero": false,
+      "final_released_zero": true
+    },
+    "all_passed": false
+  },
+  "all_passed": false
+}

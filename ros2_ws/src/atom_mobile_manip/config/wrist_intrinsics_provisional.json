@@ -1,6 +1,7 @@
 {
   "provisional_a05_pending": true,
   "pixel_center_convention": "ogre2_half_pixel",
+  "principal_point_verification": "Empirically verified on Gazebo Ogre2 800x600 sightline ground truth (small_centre_seat.rgb.png & large_centre_seat.rgb.png, optical-axis tag): detected center_px=(399.500, 299.500), yielding 0.000 px center residual (-0.013 mm Y_base) with (399.5, 299.5) vs -0.500 px (+0.197 mm Y_base, +0.210 mm Z_base) with (400.0, 300.0).",
   "width": 800,
   "height": 600,
   "K": [

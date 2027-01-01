@@ -23,6 +23,7 @@
 
   <xacro:macro name="atom_gripper_v2_dart"
                params="parent prefix:='' enable_coupling:=true enable_contact_sensors:=true
+                       finger_contact_model:=v_cradle_pad
                        coupling_kp:=9000.0 coupling_kd:=20.0 coupling_ki:=200000.0
                        coupling_max_int:=25.0 coupling_max_force:=40.0 *origin">
     <link name="${prefix}tool_flange"/>
@@ -86,16 +87,21 @@
         <origin xyz="0.029689656 0.000499999 0.140035998"/>
         <geometry><box size="0.024379313 0.020999998 0.056999997"/></geometry>
       </collision>
-      <!-- Symmetric 32 deg V-cradle cheeks matching inherited left_finger.stl notch at Z_flange=209.05 mm:
-           prevents zero-resistance cylinder rolling along flat pad while preserving left_3 primary contact. -->
-      <collision name="${prefix}left_v_front">
-        <origin xyz="0.017700 0.000500 0.161898" rpy="0 -0.558505 0"/>
-        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
-      </collision>
-      <collision name="${prefix}left_v_rear">
-        <origin xyz="0.017700 0.000500 0.152274" rpy="0 0.558505 0"/>
-        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
-      </collision>
+      <!-- Provisional compliant-pad approximation (NOT a direct reproduction of bare left_finger.stl):
+           Bare inherited left_finger.stl inner faces are straight walls (X=21 mm at Y=0.5/6 mm and
+           X=18 mm at Y=-6 mm; audited left_3 inner face is at X=17.50 mm). These 32 deg V-cradle
+           cheeks are a provisional compliant-pad approximation pending physical pad CAD/measurement,
+           and are omitted when finger_contact_model == 'flat_audited' for flat-vs-pad A/B comparison. -->
+      <xacro:if value="${finger_contact_model == 'v_cradle_pad'}">
+        <collision name="${prefix}left_v_front">
+          <origin xyz="0.017700 0.000500 0.161898" rpy="0 -0.558505 0"/>
+          <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+        </collision>
+        <collision name="${prefix}left_v_rear">
+          <origin xyz="0.017700 0.000500 0.152274" rpy="0 0.558505 0"/>
+          <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+        </collision>
+      </xacro:if>
     </link>
     <joint name="${prefix}left_finger_joint" type="prismatic">
       <parent link="${prefix}gripper_base"/>
@@ -131,15 +137,20 @@
         <origin xyz="-0.033370204 0.000450000 0.140035998"/>
         <geometry><box size="0.024379309 0.020999999 0.056999997"/></geometry>
       </collision>
-      <!-- Mirror 32 deg V-cradle cheeks matching inherited right_finger.stl notch at Z_flange=209.05 mm. -->
-      <collision name="${prefix}right_v_front">
-        <origin xyz="-0.021380 0.000450 0.161898" rpy="0 0.558505 0"/>
-        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
-      </collision>
-      <collision name="${prefix}right_v_rear">
-        <origin xyz="-0.021380 0.000450 0.152274" rpy="0 -0.558505 0"/>
-        <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
-      </collision>
+      <!-- Mirror provisional compliant-pad approximation (NOT a direct reproduction of bare right_finger.stl):
+           Bare inherited right_finger.stl inner faces are straight walls (X=-24.68 mm at Y=0.5 mm and
+           X=-21.68 mm at Y=-6/6 mm; audited right_3 inner face is at X=-21.18 mm). Omitted when
+           finger_contact_model == 'flat_audited' so only the 4 audited flat boxes remain. -->
+      <xacro:if value="${finger_contact_model == 'v_cradle_pad'}">
+        <collision name="${prefix}right_v_front">
+          <origin xyz="-0.021380 0.000450 0.161898" rpy="0 0.558505 0"/>
+          <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+        </collision>
+        <collision name="${prefix}right_v_rear">
+          <origin xyz="-0.021380 0.000450 0.152274" rpy="0 -0.558505 0"/>
+          <geometry><box size="0.0030 0.0210 0.0060"/></geometry>
+        </collision>
+      </xacro:if>
     </link>
     <joint name="${prefix}right_finger_joint" type="prismatic">
       <parent link="${prefix}gripper_base"/>
@@ -167,8 +178,10 @@
           <topic>/atom/gripper/contact/left</topic>
           <contact>
             <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_3_collision_3</collision>
-            <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_v_front_collision_4</collision>
-            <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_v_rear_collision_5</collision>
+            <xacro:if value="${finger_contact_model == 'v_cradle_pad'}">
+              <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_v_front_collision_4</collision>
+              <collision>${prefix}left_finger_fixed_joint_lump__${prefix}left_v_rear_collision_5</collision>
+            </xacro:if>
           </contact>
         </sensor>
       </xacro:if>
@@ -183,8 +196,10 @@
           <topic>/atom/gripper/contact/right</topic>
           <contact>
             <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_3_collision_3</collision>
-            <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_v_front_collision_4</collision>
-            <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_v_rear_collision_5</collision>
+            <xacro:if value="${finger_contact_model == 'v_cradle_pad'}">
+              <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_v_front_collision_4</collision>
+              <collision>${prefix}right_finger_fixed_joint_lump__${prefix}right_v_rear_collision_5</collision>
+            </xacro:if>
           </contact>
         </sensor>
       </xacro:if>

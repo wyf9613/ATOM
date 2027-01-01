@@ -27,7 +27,7 @@ from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Bool
 
-from .common import ARM_JOINTS
+from .common import ARM_JOINTS, uf850_fk_eef
 
 
 def _make_gz_arm_msg(pts):
@@ -38,17 +38,22 @@ def _make_gz_arm_msg(pts):
         pt = msg.points.add()
         for v in q:
             pt.positions.append(float(v))
-        sec = int(t_s)
-        pt.time_from_start.sec = sec
-        pt.time_from_start.nsec = int(round((t_s - sec) * 1e9))
+        t_ns = max(0, int(round(float(t_s) * 1e9)))
+        pt.time_from_start.sec = t_ns // 1_000_000_000
+        pt.time_from_start.nsec = t_ns % 1_000_000_000
     return msg
 
 
 class ArmSimBridgeNode(Node):
-    GOAL_TOL_RAD = 0.045
-    SETTLE_TOL_RAD = 0.0012
-    WRIST_ROLL_SETTLE_TOL_RAD = 0.015
+    GOAL_TOL_RAD = 0.005
+    SETTLE_TOL_RAD = 0.0005
+    WRIST_ROLL_SETTLE_TOL_RAD = 0.003
+    SETTLE_POS_TOL_M = 0.00025
+    SETTLE_ROT_TOL_RAD = 0.0025
+    GOAL_POS_TOL_M = 0.0012
+    GOAL_ROT_TOL_RAD = 0.008
     JOINT_STALE_S = 0.50
+    GZ_RESAMPLE_HZ = 200.0
 
     def __init__(self):
         super().__init__('atom_arm_sim_bridge')
@@ -155,18 +160,37 @@ class ArmSimBridgeNode(Node):
                 q = [float(pt.positions[i]) for i in idx_map]
                 raw_pts.append((t_s, q))
 
-            # Ensure dense smooth >= 20 Hz trajectory to eliminate DART step-torque impulses
+            # Densely resample to >= 200 Hz (dt <= 5 ms, matching real xArm's internal spline)
+            # to eliminate Gazebo JointTrajectoryController ZOH staircase impulses between coarse waypoints.
+            resample_hz = float(getattr(self, 'GZ_RESAMPLE_HZ', 200.0))
+            max_dt = 1.0 / max(1.0, resample_hz)
             if len(raw_pts) == 1:
                 dur = max(0.5, raw_pts[0][0])
                 q1 = raw_pts[0][1]
-                n = max(12, int(round(dur * 20)))
+                n = max(12, int(math.ceil(dur / max_dt - 1e-9)))
                 pts = [
                     (dur * (i / n),
                      [a + 0.5 * (1.0 - math.cos(math.pi * i / n)) * (b - a) for a, b in zip(q0, q1)])
                     for i in range(n + 1)
                 ]
             else:
-                pts = raw_pts
+                pts = [raw_pts[0]]
+                for (t_a, q_a), (t_b, q_b) in zip(raw_pts, raw_pts[1:]):
+                    dt = t_b - t_a
+                    if dt <= 1e-9:
+                        if dt >= 0.0:
+                            pts[-1] = (t_b, q_b)
+                        continue
+                    steps = max(1, int(math.ceil(dt / max_dt - 1e-9)))
+                    for k in range(1, steps + 1):
+                        if k == steps:
+                            pts.append((t_b, q_b))
+                        else:
+                            u = k / steps
+                            pts.append((
+                                t_a + u * dt,
+                                [a + u * (b - a) for a, b in zip(q_a, q_b)],
+                            ))
             total_dur = pts[-1][0]
             q_goal = pts[-1][1]
 
@@ -176,10 +200,36 @@ class ArmSimBridgeNode(Node):
             # Wait in ROS clock (sim time) for genuine goal attainment; abort on timeout/stale/tolerance miss.
             deadline_s = total_dur + 0.50
             max_wait_s = total_dur + 2.50
-            goal_tol = getattr(self, 'GOAL_TOL_RAD', 0.025)
-            settle_tol = getattr(self, 'SETTLE_TOL_RAD', 0.008)
+            goal_tol = getattr(self, 'GOAL_TOL_RAD', 0.005)
+            settle_tol = getattr(self, 'SETTLE_TOL_RAD', 0.0005)
+            roll_tol = getattr(self, 'WRIST_ROLL_SETTLE_TOL_RAD', 0.003)
+            settle_pos_tol = getattr(self, 'SETTLE_POS_TOL_M', 0.00025)
+            settle_rot_tol = getattr(self, 'SETTLE_ROT_TOL_RAD', 0.0025)
+            goal_pos_tol = getattr(self, 'GOAL_POS_TOL_M', 0.0012)
+            goal_rot_tol = getattr(self, 'GOAL_ROT_TOL_RAD', 0.008)
             stale_limit = getattr(self, 'JOINT_STALE_S', 0.50)
+
+            custom_pos_tol = None
+            custom_rot_tol = None
+            raw_tols = getattr(handle.request, 'goal_tolerance', None)
+            if isinstance(raw_tols, (list, tuple)):
+                for jt in raw_tols:
+                    jname = getattr(jt, 'name', '')
+                    jpos = float(getattr(jt, 'position', 0.0) or 0.0)
+                    if jname == '__cartesian_pos__' and jpos > 0.0:
+                        custom_pos_tol = jpos
+                    elif jname == '__cartesian_rot__' and jpos > 0.0:
+                        custom_rot_tol = jpos
+
+            eff_settle_pos_tol = min(settle_pos_tol, custom_pos_tol) if custom_pos_tol is not None else settle_pos_tol
+            eff_settle_rot_tol = min(settle_rot_tol, custom_rot_tol) if custom_rot_tol is not None else settle_rot_tol
+            eff_goal_pos_tol = min(goal_pos_tol, custom_pos_tol) if custom_pos_tol is not None else goal_pos_tol
+            eff_goal_rot_tol = min(goal_rot_tol, custom_rot_tol) if custom_rot_tol is not None else goal_rot_tol
+
+            T_goal = uf850_fk_eef(q_goal)
             reached = False
+            fk_pos_err = math.inf
+            fk_rot_err = math.inf
             while True:
                 if handle.is_cancel_requested:
                     self._hold_current_pose()
@@ -200,17 +250,37 @@ class ArmSimBridgeNode(Node):
                     res.error_string = 'System software stop latched'
                     return res
                 elapsed_s = (now_ns - t0_ns) * 1e-9
-                feedback_fresh = bool(seen and (j_stamp == 0 or (now_ns - j_stamp) * 1e-9 <= stale_limit))
+                feedback_fresh = bool(
+                    seen and (
+                        (j_stamp == 0 and now_ns == 0)
+                        or (j_stamp > 0 and 0.0 <= (now_ns - j_stamp) * 1e-9 <= stale_limit)
+                    )
+                )
                 max_err = max(abs(a - b) for a, b in zip(q_cur, q_goal))
                 pos_err_j15 = max(abs(a - b) for a, b in zip(q_cur[:5], q_goal[:5]))
                 roll_err_j6 = abs(q_cur[5] - q_goal[5])
-                roll_tol = getattr(self, 'WRIST_ROLL_SETTLE_TOL_RAD', settle_tol)
+                T_cur = uf850_fk_eef(q_cur)
+                dx = float(T_cur[0, 3] - T_goal[0, 3])
+                dy = float(T_cur[1, 3] - T_goal[1, 3])
+                dz = float(T_cur[2, 3] - T_goal[2, 3])
+                fk_pos_err = math.sqrt(dx * dx + dy * dy + dz * dz)
+                tr = sum(float(T_goal[i, j]) * float(T_cur[i, j]) for i in range(3) for j in range(3))
+                fk_rot_err = math.acos(max(-1.0, min(1.0, 0.5 * (tr - 1.0))))
                 if elapsed_s >= deadline_s:
-                    if feedback_fresh and pos_err_j15 <= settle_tol and roll_err_j6 <= max(settle_tol, roll_tol):
+                    if (feedback_fresh
+                            and pos_err_j15 <= settle_tol
+                            and roll_err_j6 <= max(settle_tol, roll_tol)
+                            and fk_pos_err <= eff_settle_pos_tol
+                            and fk_rot_err <= eff_settle_rot_tol):
                         reached = True
                         break
                     if elapsed_s >= max_wait_s:
-                        reached = bool(feedback_fresh and max_err <= goal_tol)
+                        reached = bool(
+                            feedback_fresh
+                            and max_err <= goal_tol
+                            and fk_pos_err <= eff_goal_pos_tol
+                            and fk_rot_err <= eff_goal_rot_tol
+                        )
                         break
                 time.sleep(0.02)
 
@@ -218,7 +288,10 @@ class ArmSimBridgeNode(Node):
                 self._hold_current_pose()
                 handle.abort()
                 res.error_code = getattr(FollowJointTrajectory.Result, 'GOAL_TOLERANCE_VIOLATED', -5)
-                res.error_string = f'Goal not reached (max_err={max_err:.4f}rad, fresh={feedback_fresh})'
+                res.error_string = (
+                    f'Goal not reached (max_err={max_err:.4f}rad, '
+                    f'fk_pos={fk_pos_err * 1000.0:.3f}mm, fk_rot={fk_rot_err:.4f}rad, fresh={feedback_fresh})'
+                )
                 return res
 
             handle.succeed()
